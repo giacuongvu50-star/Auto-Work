@@ -65,7 +65,7 @@ describe("createDeepSeekProvider —— 非流式响应解析", () => {
     expect((await createDeepSeekProvider(deps).complete(req)).reasoning).toBeUndefined();
   });
 });
-it.each(['flash','pro'] as const)('直连 %s 任务统一请求 Flash 1017 官方别名',async tier=>{
+it.each(['flash','pro'] as const)('直连 %s 任务统一请求 Flash 1214 官方别名',async tier=>{
  const calls=stubFetch(nonStreamBody({content:'完成'}));
  await createDeepSeekProvider(deps).complete({...req,tier});
  expect(JSON.parse(calls[0].init!.body as string).model).toBe('deepseek-flash');

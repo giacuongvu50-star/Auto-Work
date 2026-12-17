@@ -15,7 +15,7 @@ function setup(action=vi.fn()){
  return {action,input,submit:()=>fireEvent.submit(screen.getByRole('form',{name:'DeepSeek 服务配置'}))};
 }
 it('renders the shared current model label and lets administrators edit before verification',()=>{
- setup();expect(screen.getByText(AI_SERVICES.deepseek.models)).toBeTruthy();expect(AI_SERVICES.deepseek.models).toBe('DeepSeek V4.1 Flash 1017');expect(screen.queryByRole('dialog')).toBeNull();
+ setup();expect(screen.getByText(AI_SERVICES.deepseek.models)).toBeTruthy();expect(AI_SERVICES.deepseek.models).toBe('DeepSeek V4.1 Flash 1214');expect(screen.queryByRole('dialog')).toBeNull();
 });
 it('preserves the same save through failed verification and resumes exactly once after success',async()=>{
  const action=vi.fn().mockResolvedValueOnce({status:'reauth'}).mockResolvedValueOnce(saved);

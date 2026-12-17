@@ -1,3 +1,4 @@
+import { TEXT_MODEL_LABEL } from "@gravity/core";
 import type { Profile } from "@gravity/core";
 import ThemeToggle from "@/components/layout/ThemeToggle";
 import { useEffect, useRef, useState, type ReactNode } from "react";
@@ -405,7 +406,7 @@ export default function Settings({ onSignOut, initialSection, onOpenWorkspace, w
               <div className="flex shrink-0 flex-wrap items-center gap-2">
                 <Button size="sm" variant="outline" disabled={busy} onClick={() => void test()}>
                   {testing ? <Loader2 className="size-3.5 animate-spin" /> : <Sparkles className="size-3.5" />}
-                  {testing ? "检测中…" : "检测连通性"}
+                  {testing ? "检测中…" : "检测直连模型（少量计费）"}
                 </Button>
                 {(!llmReady || !mediaReady) && section !== "models" && (
                   <Button size="sm" onClick={() => setSection("models")}>
@@ -570,7 +571,7 @@ export default function Settings({ onSignOut, initialSection, onOpenWorkspace, w
       <div className="rounded-xl border border-border bg-muted/30 px-4 py-3 text-xs leading-relaxed text-muted-foreground">
         <p className="font-semibold text-foreground">快速上手配置建议</p>
         <p className="mt-1">
-          1. <strong className="text-foreground">必填（文案/规划/AI 导演）</strong>：在下方填入 DeepSeek Key 并点「测试连接」；
+          1. <strong className="text-foreground">必填（文案/规划/AI 导演）</strong>：在下方填入 DeepSeek Key 并点「测试直连模型（少量计费）」；
           2. <strong className="text-foreground">按需（AI 生图/生视频）</strong>：需要云端出图出视频时再填 MiniMax Key；创作画布中的本地 FFmpeg 标题卡/裁剪/合片免 Key 即可直接用。
         </p>
       </div>
@@ -617,7 +618,7 @@ export default function Settings({ onSignOut, initialSection, onOpenWorkspace, w
           </div>
           <div className="flex gap-2">
             <Button variant="outline" size="sm" onClick={() => void test()} loading={testing} disabled={busy || !status?.configured}>
-              {testing ? "连接测试中…" : "测试连接"}
+              {testing ? "连接测试中…" : "测试直连模型（少量计费）"}
             </Button>
             <Button variant="ghost" size="sm" onClick={() => void clear()} disabled={busy || !status?.configured}>
               清除
@@ -635,7 +636,7 @@ export default function Settings({ onSignOut, initialSection, onOpenWorkspace, w
             </div>
           )}
           <p className="text-xs text-muted-foreground">
-            文字模型：DeepSeek V4.1 Flash 1017（对话、内容生成、诊断、策略、复盘统一使用）。
+            文字模型：{TEXT_MODEL_LABEL}（官方动态别名）（对话、内容生成、诊断、策略、复盘统一使用）。
           </p>
         </CardContent>
       </Card>

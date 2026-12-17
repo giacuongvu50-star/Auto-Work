@@ -1,3 +1,4 @@
+import { checkDeepSeekRoute } from "./checkDeepSeekRoute";
 import { app, dialog, shell } from "electron";
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -60,12 +61,7 @@ export function registerSettingsAndAuthIpc(): void {
     const key = getDeepseekKey();
     if (!key) return { ok: false, message: "未配置 Key" };
     try {
-      const res = await fetch("https://api.deepseek.com/models", {
-        headers: { Authorization: `Bearer ${key}` },
-      });
-      if (res.ok) return { ok: true, message: "连接成功,Key 有效" };
-      if (res.status === 401) return { ok: false, message: "Key 无效(401),请检查是否复制完整" };
-      return { ok: false, message: `连接异常:HTTP ${res.status}` };
+      return await checkDeepSeekRoute(key);
     } catch (err) {
       return { ok: false, message: `网络错误:${sanitizeAndLog(err, "settings:test-key")}` };
     }

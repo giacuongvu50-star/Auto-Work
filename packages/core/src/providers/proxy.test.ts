@@ -285,7 +285,7 @@ describe("HTTP 状态码归类", () => {
     expect(err).not.toBeInstanceOf(ProxyUnavailableError);
   });
 });
-it.each(['flash','pro'] as const)('平台代理 %s 任务统一请求 Flash 1017 官方别名',async tier=>{
+it.each(['flash','pro'] as const)('平台代理 %s 任务统一请求 Flash 1214 官方别名',async tier=>{
  const fetchImpl=vi.fn(async()=>new Response('data: [DONE]\n\n',{headers:{'Content-Type':'text/event-stream'}}));
  await providerWith(fetchImpl as typeof fetch).complete({...req,tier});
  const init=fetchImpl.mock.calls[0] as unknown as [string,RequestInit];
