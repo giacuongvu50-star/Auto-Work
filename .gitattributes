@@ -1,0 +1,5 @@
+# 源码、文档和生成的提示词固定换行，避免 Windows checkout 改变快照内容。
+* text=auto eol=lf
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.ps1 text eol=crlf

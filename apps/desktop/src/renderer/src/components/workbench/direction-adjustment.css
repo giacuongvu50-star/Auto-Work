@@ -1,0 +1,8 @@
+.gravity-direction-adjustment { padding: 20px 24px; background: var(--card); border-bottom: 1px solid var(--border); }
+.gravity-direction-adjustment header { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.gravity-direction-adjustment h2 { font-size: 20px; font-weight: 650; color: var(--foreground); }
+.gravity-direction-adjustment p { margin: 4px 0 16px; color: var(--muted-foreground); line-height: 1.7; }
+.gravity-direction-adjustment > div { display: flex; flex-wrap: wrap; gap: 8px; }
+.gravity-direction-adjustment .gravity-ui-button { white-space: normal; height: auto; min-height: 40px; }
+.gravity-app-shell.gravity-glass-workspace .gravity-app-main .gravity-direction-adjustment .gravity-ui-button { color: var(--foreground); }
+@media (max-width: 760px) { .gravity-direction-adjustment { padding: 16px; } }

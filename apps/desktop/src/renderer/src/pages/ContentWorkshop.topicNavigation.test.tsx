@@ -1,0 +1,31 @@
+// @vitest-environment jsdom
+import {it,expect,vi,afterEach} from 'vitest';
+import {render,screen,waitFor,act,cleanup} from '@testing-library/react';
+vi.mock('@/components/content/workspace/drafts/WorkshopDraft',()=>({default:()=>null}));
+vi.mock('@/components/content/workspace/conversation/AssistedCreativePanel',()=>({default:()=> <div>选题的素材制作</div>}));
+vi.mock('@/components/content/video/studio/StudioPanel',()=>({default:()=>null}));
+vi.mock('@/components/content/video/studio/ExplainerPanel',()=>({default:()=>null}));
+vi.mock('@/components/content/video/studio/MarketingVideoPanel',()=>({default:()=>null}));
+import ContentWorkshop from './ContentWorkshop';
+afterEach(()=>{cleanup();localStorage.clear();});
+it('保留的工坊等待新任务列表，再应用选题跳转；后续刷新不抢回选择',async()=>{
+ const old={id:'old',format:'note',channel:'xiaohongshu',topic:'旧任务',status:'todo'};
+ let finish!: (v:any)=>void;
+ const get=vi.fn().mockResolvedValue({plan:{id:'p'},tasks:[old]});let changed!:()=>void;
+ Object.defineProperty(window,'gravity',{configurable:true,value:{plan:{get,onEvent:(f:()=>void)=>{changed=f;return ()=>{};}},content:{list:vi.fn().mockResolvedValue([])}}});
+ localStorage.setItem('gravity:workshop:task:image','old');
+ const view=render(<ContentWorkshop onNavigate={vi.fn()}/>);
+ await waitFor(()=>expect(get).toHaveBeenCalledTimes(1));
+ get.mockImplementationOnce(()=>new Promise(resolve=>{finish=resolve}));
+ const props={onNavigate:vi.fn(),mediaTaskRequest:{taskId:'new',kind:'image' as const,nonce:1}};
+ view.rerender(<ContentWorkshop {...props}/>);
+ await waitFor(()=>expect(get).toHaveBeenCalledTimes(2));
+ expect(localStorage.getItem('gravity:workshop:task:image')).toBe('old');
+ await act(async()=>finish({plan:{id:'p'},tasks:[old,{...old,id:'new',topic:'新选题'}]}));
+ await screen.findByText('选题的素材制作');
+ expect(localStorage.getItem('gravity:workshop:task:image')).toBe('new');
+ expect(localStorage.getItem('gravity:workshop:mode')).toBe('image');
+ localStorage.setItem('gravity:workshop:task:image','old');
+ await act(async()=>changed());
+ expect(localStorage.getItem('gravity:workshop:task:image')).toBe('old');
+});

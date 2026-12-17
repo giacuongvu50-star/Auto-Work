@@ -1,0 +1,6 @@
+import {expect,it} from 'vitest';
+import {validateCommentTask,validateCommentResult,type CommentReadTask} from './comment-collection';
+const task:CommentReadTask={protocolVersion:'1.0',taskId:'t',profileId:'p',accountId:'a',publishRecordId:'r',platform:'xiaohongshu',expectedAccountId:'aaaaaaaaaaaaaaaaaaaaaaaa',noteId:'bbbbbbbbbbbbbbbbbbbbbbbb',url:'https://www.xiaohongshu.com/explore/bbbbbbbbbbbbbbbbbbbbbbbb',maxItems:60};
+const result=()=>({...task,loggedAccountId:task.expectedAccountId,sourceAccountId:task.expectedAccountId,capturedAt:Date.now(),items:[{id:'c',author:'读者',text:'原话',publishedAt:null}],complete:false});
+it('只接受确切平台作品URL和限量任务',()=>{expect(validateCommentTask(task)).toBe(task);for(const patch of [{url:'https://evil.example/explore/'+task.noteId},{platform:'zhihu'},{maxItems:61},{url:'http://www.xiaohongshu.com/explore/'+task.noteId}])expect(()=>validateCommentTask({...task,...patch})).toThrow();});
+it('拒绝外账号、外作品、旧结果、重复评论与未确认零条',()=>{for(const patch of [{accountId:'q'},{loggedAccountId:'other'},{sourceAccountId:'other'},{publishRecordId:'q'},{capturedAt:Date.now()-3600_000},{items:[]},{items:[...result().items,...result().items]}])expect(()=>validateCommentResult({...result(),...patch},task)).toThrow();expect(validateCommentResult({...result(),items:[],complete:true},task).items).toEqual([]);});

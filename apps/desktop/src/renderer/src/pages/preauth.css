@@ -1,0 +1,62 @@
+/* 客户端认证页样式(登录 / 注册 / 找回密码 / 重置已发送)。
+ *
+ * 只保留 Electron 端真正渲染到的规则:官网独有的 hero / workflow / feature /
+ * price / footer / 站点导航等几百行已删,微信第三方登录样式(.gravity-auth-tabs /
+ * .gravity-wechat)一并删除 —— PRD §5「第三方登录完全隐藏」(issue #16)。
+ * 官网自己的样式在 apps/site/app/site.css,两边不再互相拷贝。
+ * 页面骨架(两栏布局、左侧品牌视觉)已改由 AuthShell 用 Tailwind 实现。 */
+
+.gravity-primary-button{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:10px;padding:11px 16px;font-weight:750;color:#fff;background:#7c3aed;box-shadow:0 12px 34px rgba(124,58,237,.13);cursor:pointer}
+.gravity-kicker{display:inline-flex;align-items:center;gap:7px;color:#7c3aed;font-size:11px;letter-spacing:.13em}
+.gravity-auth-form-wrap{position:relative;display:grid;place-items:center;padding:70px;background:#fbfaf6;color:#1a241e}
+.gravity-auth-form{width:min(420px,100%)}
+.gravity-auth-form .gravity-kicker{color:#7c3aed}
+.gravity-auth-form h2{font-size:30px;letter-spacing:-.025em;margin:13px 0 8px}
+.gravity-auth-form>p{color:#6d7d75;font-size:13px}
+.gravity-provider{width:100%;height:45px;margin-bottom:9px;display:flex;align-items:center;justify-content:center;gap:10px;border:1px solid #d7dfd9;border-radius:10px;background:white;color:#26362e;cursor:pointer}
+.gravity-auth-form label{display:grid;gap:7px;margin-bottom:13px;color:#53665c;font-size:11px}
+/* width:100% 必须显式写:input 不写宽度时按浏览器默认尺寸(≈20 字符)渲染,
+ * 而密码框的 padding-right:42px(给眼睛按钮让位)会加在默认宽度之外 ——
+ * 结果密码框比账号框宽一圈。写死满宽后两者一致,额外的右内边距落在框内。 */
+.gravity-auth-form input{width:100%;height:45px;padding:0 13px;border:1px solid #d5ddd7;border-radius:10px;background:white;outline:none}
+.gravity-auth-submit{width:100%;height:47px;margin-top:5px;color:#fff}
+@media(max-width:680px){.gravity-auth-form-wrap{padding:70px 24px}}
+.gravity-form-links{display:flex;justify-content:flex-end;margin:2px 0 8px}
+.gravity-form-link{border:0;background:none;padding:0;color:#7c3aed;font-size:12px;cursor:pointer}
+.gravity-form-error{margin-bottom:10px;padding:9px 12px;border:1px solid #f3c2b8;border-radius:9px;background:#fdf0ed;color:#b4412c;font-size:11px;display:flex;align-items:center;gap:8px}
+.gravity-form-error .gravity-error-icon{flex-shrink:0}
+.gravity-form-error[data-kind="server"]{border-color:#f3c2b8;background:#fdf0ed;color:#b4412c}
+.gravity-auth-footer{display:flex;justify-content:center;align-items:center;gap:4px;margin-top:18px;color:#8a9991;font-size:11px}
+.gravity-auth-submit{position:relative}
+.gravity-auth-submit:disabled{opacity:.55;cursor:not-allowed}
+.gravity-auth-submit .gravity-spinner{width:14px;height:14px;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;animation:gravity-spin .7s linear infinite}
+@keyframes gravity-spin{to{transform:rotate(360deg)}}
+/* 字段实时校验状态 */
+.gravity-auth-form input[data-validation="invalid"]{border-color:#b4412c;box-shadow:0 0 0 3px rgba(180,65,44,.12)}
+.gravity-auth-form input[data-validation="invalid"]:focus{border-color:#b4412c}
+.gravity-auth-form input:disabled{background:#faf9fc;cursor:not-allowed;opacity:.7}
+.gravity-field-wrap{position:relative}
+/* 校验图标(✓/✗)绝对定位在容器右侧。输入框改成满宽后文字会压到图标下面,留出右侧内边距 */
+.gravity-field-wrap input{padding-right:38px}
+.gravity-field-status{position:absolute;right:13px;top:50%;transform:translateY(-50%);display:flex;align-items:center;justify-content:center;width:18px;height:18px;pointer-events:none}
+.gravity-field-status[data-state="valid"]{color:#8b5cf6}
+.gravity-field-status[data-state="invalid"]{color:#b4412c}
+/* 密码可见切换 */
+.gravity-password-wrap{position:relative}
+.gravity-password-wrap input{padding-right:42px}
+.gravity-password-toggle{position:absolute;right:8px;top:50%;transform:translateY(-50%);display:flex;align-items:center;justify-content:center;width:28px;height:28px;border:0;background:none;color:#66786e;cursor:pointer;border-radius:6px}
+.gravity-password-toggle:hover{background:#f1efe8;color:#1a241e}
+
+/* ---- 紫色品牌覆盖层:同名选择器有意重复,靠后写覆盖上面的基础值 ---- */
+.gravity-auth-form input[data-validation="valid"]{border-color:#8b5cf6}
+.gravity-form-error[data-kind="network"]{border-color:#f5d78f;background:#fff8e8;color:#9a5a12}
+.gravity-password-toggle:hover{background:rgba(139,92,246,.12);color:#6d28d9}
+@media(prefers-reduced-motion:reduce){.gravity-spinner{animation-duration:1.4s}}
+.gravity-auth-form-wrap{background:radial-gradient(circle at 100% 0,rgba(139,92,246,.09),transparent 30%),#faf9fc}
+.gravity-auth-form{padding:34px;border:1px solid #e5e1ec;border-radius:20px;background:rgba(255,255,255,.82);box-shadow:0 25px 65px rgba(48,34,75,.09);backdrop-filter:blur(18px)}
+.gravity-auth-form .gravity-kicker,.gravity-form-link{color:#6d28d9}
+.gravity-auth-form h2{font-size:32px}
+.gravity-auth-form input{border-color:#ddd8e7;background:#fff}
+.gravity-auth-form input:focus{border-color:#8b5cf6;box-shadow:0 0 0 3px rgba(139,92,246,.12)}
+.gravity-primary-button{background:linear-gradient(110deg,#5420b5,#7c3aed 62%,#9f4be8);box-shadow:0 14px 32px rgba(109,40,217,.23)}
+.gravity-provider{border-color:#ddd8e7}

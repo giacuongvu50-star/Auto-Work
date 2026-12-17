@@ -1,0 +1,65 @@
+name: collector macOS
+
+# ⚠️ 2026-09-23 起本 workflow 已 `gh workflow disable`(Actions 预算用尽,Owner 决定只 push)。
+# **文件保留、可一键恢复**:`gh workflow enable collector macOS`。
+# 在那之前,下面这些触发条件都不会生效 —— 读到它们时别以为这条 CI 还在跑。
+# 替代做法见 CLAUDE.md「main 怎么更新」的本地自检清单。
+
+on:
+  pull_request:
+    paths:
+      - 'apps/native-host/**'
+      - 'apps/desktop/src/main/collection/**'
+      - 'apps/extension/**'
+      - 'packages/core/**'
+      - 'vitest.collector.config.mts'
+      - 'pnpm-lock.yaml'
+      - '.github/workflows/collector-macos.yml'
+  workflow_dispatch:
+
+# macOS runner 按 10 倍额度计费,同一 PR 连续 push 会堆叠多份 —— 取消在跑的旧运行。
+concurrency:
+  group: collector-macos-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  native-host:
+    strategy:
+      fail-fast: false
+      matrix:
+        # PR 上只跑 macos-14(Apple Silicon,主力目标),Intel 回归留给发布前手动
+        # 触发 workflow_dispatch —— 那时才跑满矩阵。
+        #
+        # 起因:macOS runner 按 10 倍额度计费,双 runner × 15 分钟 timeout =
+        # 单条 PR 最多吃 300 分钟,是 2026-09 月度 3000 分钟耗尽的主因。
+        runner: ${{ github.event_name == 'workflow_dispatch' && fromJSON('["macos-14","macos-15-intel"]') || fromJSON('["macos-14"]') }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 15
+    env:
+      ELECTRON_SKIP_BINARY_DOWNLOAD: '1'
+      GRAVITY_MACOS_REGISTRATION_TEST: '1'
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: bash apps/native-host/build-macos.sh
+      - run: pnpm exec vitest run --config vitest.collector.config.mts
+      - run: pnpm exec vitest run --config vitest.publishing.config.mts
+      - run: pnpm --filter @gravity/extension build
+      - uses: actions/upload-artifact@v7
+        with:
+          name: gravity-extension-${{ matrix.runner }}
+          path: apps/extension/dist
+      - name: Package development host
+        run: tar -czf gravity-macos-host.tar.gz -C apps/native-host dist/gravity-collector-macos register-macos.sh unregister-macos.sh build-macos.sh src/macos-host.m
+      - uses: actions/upload-artifact@v7
+        with:
+          name: gravity-macos-host-${{ matrix.runner }}
+          path: gravity-macos-host.tar.gz

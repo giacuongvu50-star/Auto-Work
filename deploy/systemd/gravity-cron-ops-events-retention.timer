@@ -1,0 +1,18 @@
+# 引力场 cron:运维事件保留期清理(每天 04:37,Asia/Shanghai)
+# 配套:lib/opsEvents.ts + issue #343
+# 安装:sudo cp deploy/systemd/gravity-cron-ops-events-retention.{timer,service} /etc/systemd/system/
+#      sudo systemctl daemon-reload && sudo systemctl enable --now gravity-cron-ops-events-retention.timer
+#
+# 为什么是 04:37 而不是 04:00:04:00 已经有一条 `check-expirations`(订阅到期扫描),
+# 两条同时起会一起抢 PG 连接。错开半小时,也顺带避开整点。
+[Unit]
+Description=Gravity cron: ops_events retention cleanup (4:37 daily)
+
+[Timer]
+OnCalendar=*-*-* 04:37:00
+Asia/Shanghai
+# 停机跨过 04:37 时,开机后补跑一次 —— 清理漏一次没关系,但补跑更省心
+Persistent=true
+
+[Install]
+WantedBy=timers.target

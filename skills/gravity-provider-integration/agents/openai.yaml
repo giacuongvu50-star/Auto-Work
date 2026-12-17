@@ -1,0 +1,3 @@
+interface:
+  display_name: "Gravity 模型服务接入"
+  short_description: "密钥额度、模型错误与生成任务恢复"

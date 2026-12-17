@@ -1,0 +1,12 @@
+// @vitest-environment jsdom
+import {beforeEach,afterEach,expect,it,vi} from 'vitest';
+import {readVisibleReaderComments} from './reader-comments';
+import type {CommentReadTask} from '../../../../packages/core/src/collection/comments/comment-collection';
+const task:CommentReadTask={protocolVersion:'1.0',taskId:'t',profileId:'p',accountId:'a',publishRecordId:'r',platform:'xiaohongshu',expectedAccountId:'aaaaaaaaaaaaaaaaaaaaaaaa',noteId:'bbbbbbbbbbbbbbbbbbbbbbbb',url:'https://www.xiaohongshu.com/explore/bbbbbbbbbbbbbbbbbbbbbbbb',maxItems:60};
+beforeEach(()=>{vi.spyOn(Element.prototype,'getClientRects').mockReturnValue({length:1} as DOMRectList);document.body.innerHTML=`<a href="https://www.xiaohongshu.com/user/profile/${task.expectedAccountId}">我</a><div id="noteContainer"><div class="author-container"><a href="https://www.xiaohongshu.com/user/profile/${task.expectedAccountId}">作者</a></div><div class="interaction-container"><span class="like-wrapper"><span class="count">2</span></span><span class="chat-wrapper"><span class="count">3</span></span></div><div class="comments-container"><div class="comment-item" data-comment-id="c1"><span class="author-name">读者</span><div class="content">能给一个模板吗？</div></div></div></div>`;});
+afterEach(()=>vi.restoreAllMocks());
+it('读取已核验作品内的原话，其他页面段落不混入，部分加载保持明确',async()=>{document.body.insertAdjacentHTML('beforeend','<p>广告文案</p><div class="comment-item"><div class="content">别的作品</div></div>');const r=await readVisibleReaderComments(document,task.url,task);expect(r.items).toEqual([{id:'c1',author:'读者',text:'能给一个模板吗？',publishedAt:null}]);expect(r.complete).toBe(false);});
+it('安全验证和登录页面拒绝，不返回零条',async()=>{document.body.textContent='请完成安全验证';await expect(readVisibleReaderComments(document,task.url,task)).rejects.toThrow('安全验证');document.body.textContent='扫码登录';await expect(readVisibleReaderComments(document,task.url,task)).rejects.toThrow('尚未登录');});
+it('缺少评论结构不能当零评论，用户评论中的空态文字不能冒充平台空态',async()=>{document.querySelector('.comments-container')!.innerHTML='<p>暂无评论</p>';await expect(readVisibleReaderComments(document,task.url,task)).rejects.toThrow(/不能|不会当作/);});
+it('不能把作者当本人，也不能读取另一作品',async()=>{document.body.firstElementChild!.remove();await expect(readVisibleReaderComments(document,task.url,task)).rejects.toThrow('登录');});
+it('仅当平台精确显示零条时确认空态',async()=>{document.querySelector('.chat-wrapper .count')!.textContent='0';document.querySelector('.comments-container')!.remove();expect((await readVisibleReaderComments(document,task.url,task)).complete).toBe(true);});

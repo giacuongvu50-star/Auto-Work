@@ -1,0 +1,108 @@
+{
+  "last_node_id": 2,
+  "last_link_id": 1,
+  "nodes": [
+    {
+      "id": 1,
+      "type": "GravityGenerate",
+      "pos": [
+        100,
+        160
+      ],
+      "size": [
+        390,
+        160
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "job_id",
+          "type": "STRING",
+          "widget": {
+            "name": "job_id"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "GRAVITY_MEDIA",
+          "type": "GRAVITY_MEDIA",
+          "links": [
+            1
+          ],
+          "slot_index": 0
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "GravityGenerate"
+      },
+      "widgets_values": [
+        "00000000-0000-4000-8000-000000000001"
+      ],
+      "title": "Gravity · 执行已确认的媒体任务"
+    },
+    {
+      "id": 2,
+      "type": "GravityDeliver",
+      "pos": [
+        620,
+        160
+      ],
+      "size": [
+        390,
+        160
+      ],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "job_id",
+          "type": "STRING",
+          "widget": {
+            "name": "job_id"
+          },
+          "link": null
+        },
+        {
+          "name": "media",
+          "type": "GRAVITY_MEDIA",
+          "link": 1
+        }
+      ],
+      "outputs": [],
+      "properties": {
+        "Node name for S&R": "GravityDeliver"
+      },
+      "widgets_values": [
+        "00000000-0000-4000-8000-000000000001"
+      ],
+      "title": "Gravity · 合成、检查与交付"
+    }
+  ],
+  "links": [
+    [
+      1,
+      1,
+      0,
+      2,
+      1,
+      "GRAVITY_MEDIA"
+    ]
+  ],
+  "groups": [],
+  "config": {},
+  "extra": {
+    "ds": {
+      "scale": 1,
+      "offset": [
+        0,
+        0
+      ]
+    }
+  },
+  "version": 0.4
+}

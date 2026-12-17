@@ -1,0 +1,21 @@
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { EventEmitter } from 'node:events';
+import { Writable } from 'node:stream';
+import { mkdtempSync, rmSync, writeFileSync, existsSync } from 'node:fs';
+import { join } from 'node:path';
+import { tmpdir } from 'node:os';
+const h=vi.hoisted(()=>({spawn:vi.fn(),execute:vi.fn(),load:vi.fn(),destroy:vi.fn(),resize:vi.fn(),closed:false}));
+vi.mock('electron',()=>({BrowserWindow:class{webContents={executeJavaScript:h.execute,capturePage:async()=>({resize:h.resize})};loadFile=h.load;isDestroyed=()=>h.closed;destroy=()=>{h.closed=true;h.destroy();};},nativeImage:{createFromDataURL:()=>({getSize:()=>({width:1000,height:2100})})}}));
+vi.mock('../../media/video/videoEncoderPath',()=>({videoEncoderPath:()=>String.raw`C:\用户\张 三\编码器\ffmpeg.exe`}));
+vi.mock('node:child_process',()=>({spawn:h.spawn}));
+import { creativeMotionHtml, renderCreativeMotionClip } from './creativeMotionRender';
+const plan={title:'案例',body:'过程',aspect:'square' as const,palette:'dark' as const,layout:'hero' as const,shots:[{assetId:'a',durationSec:2,heading:'看方案',caption:'共15页',narration:'方案',reason:'原图'}]};
+const dirs:string[]=[];
+function setup(){const dir=mkdtempSync(join(tmpdir(),'动效 中文 空格-'));dirs.push(dir);const child=Object.assign(new EventEmitter(),{stdin:new Writable({write(_c,_e,cb){cb();}}),stderr:new EventEmitter(),exitCode:null as number|null,signalCode:null as string|null,kill:vi.fn()});child.stdin.on('finish',()=>{child.exitCode=0;child.emit('close',0);});child.kill.mockImplementation(()=>{child.signalCode='SIGTERM';queueMicrotask(()=>child.emit('close',null));return true;});h.spawn.mockReturnValue(child);return {dir,child,options:{plan,index:0,image:'data:image/png;base64,dGVzdA==',duration:.12,dir,silent:true,check:()=>{}}};}
+beforeEach(()=>{vi.resetAllMocks();h.closed=false;h.execute.mockResolvedValue(false);h.load.mockResolvedValue(undefined);h.resize.mockReturnValue({toPNG:()=>Buffer.from('png')});});
+afterEach(()=>dirs.splice(0).forEach(d=>rmSync(d,{recursive:true,force:true})));
+it('中文空格路径安全传给本地窗口和编码器，固定帧数且归一化高DPI',async()=>{const {dir,options}=setup();await renderCreativeMotionClip(options);expect(h.load).toHaveBeenCalledWith(join(dir,'motion-0.html'));expect(h.resize).toHaveBeenCalledTimes(3);expect(h.resize).toHaveBeenCalledWith({width:720,height:720,quality:'best'});expect(h.spawn).toHaveBeenCalledWith(String.raw`C:\用户\张 三\编码器\ffmpeg.exe`,expect.arrayContaining(['pipe:0','anullsrc=channel_layout=stereo:sample_rate=44100','clip-0.mp4']),{cwd:dir,windowsHide:true,stdio:['pipe','ignore','pipe']});expect(h.destroy).toHaveBeenCalledOnce();});
+it('有配音时沿用已有音轨，不重新调用生成接口',async()=>{const {options}=setup();await renderCreativeMotionClip({...options,silent:false});expect(h.spawn.mock.calls[0][1]).toContain('voice-0.mp3');expect(h.spawn.mock.calls[0][1]).not.toContain('anullsrc=channel_layout=stereo:sample_rate=44100');});
+it('工作空间切换中断渲染，关闭窗口和编码器并移除半成品',async()=>{const {dir,child,options}=setup();writeFileSync(join(dir,'clip-0.mp4'),'partial');let checks=0;await expect(renderCreativeMotionClip({...options,check:()=>{if(++checks>4)throw Error('工作空间已切换');}})).rejects.toThrow('工作空间已切换');expect(child.kill).toHaveBeenCalled();expect(h.destroy).toHaveBeenCalledOnce();expect(existsSync(join(dir,'clip-0.mp4'))).toBe(false);});
+it('编码器启动失败明确报错，不继续截图或遗留输出',async()=>{const {child,options}=setup();h.spawn.mockImplementation(()=>{queueMicrotask(()=>child.emit('error',Error('ENOENT')));return child;});await expect(renderCreativeMotionClip(options)).rejects.toThrow('ENOENT');expect(h.destroy).toHaveBeenCalledOnce();});
+it('标题说明溢出在编码前拒绝，保留素材文本的转义',async()=>{const {options}=setup();h.execute.mockResolvedValueOnce(false).mockResolvedValueOnce(true);await expect(renderCreativeMotionClip(options)).rejects.toThrow('溢出');expect(h.spawn).not.toHaveBeenCalled();const html=creativeMotionHtml({...plan,shots:[{...plan.shots[0],heading:'<script>坏</script>',caption:'A & B'}]},0,'data:image/png;base64,dGVzdA==');expect(html).toContain('&lt;script&gt;');expect(html).not.toContain('<script>');expect(html).toContain('A &amp; B');});

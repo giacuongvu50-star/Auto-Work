@@ -1,0 +1,38 @@
+.gravity-plan-task-card {
+  cursor: pointer;
+  transition: transform 140ms ease-out, border-color 140ms ease-out,
+    background-color 140ms ease-out, box-shadow 140ms ease-out;
+}
+.gravity-plan-task-footer { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.gravity-plan-task-channel { display: flex; align-items: center; gap: 7px; min-height: 26px; }
+.gravity-plan-task-channel time { margin-left: auto; font-variant-numeric: tabular-nums; }
+.gravity-plan-task-channel .gravity-channel-icon,
+.gravity-plan-calendar-task .gravity-channel-icon { flex-shrink: 0; border-radius: 6px; }
+.gravity-plan-calendar-task { display: flex; align-items: center; gap: 7px; min-height: 34px; cursor: pointer; }
+.gravity-plan-calendar-topic { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gravity-plan-calendar-task:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.gravity-calendar-event .gravity-channel-icon { flex-shrink: 0; border-radius: 5px; }
+.gravity-plan-task-footer p { min-width: 0; }
+.gravity-plan-task-open { flex-shrink: 0; color: var(--primary); opacity: 0; transition: opacity 100ms ease-out; }
+.gravity-plan-task-card:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+  border-color: var(--primary);
+  background: var(--primary-soft, var(--accent));
+  transition: none;
+}
+.gravity-plan-task-card:focus-visible .gravity-plan-task-open { opacity: 1; transition: none; }
+@media (hover: hover) and (pointer: fine) {
+  .gravity-plan-task-card:hover {
+    transform: translateY(-2px);
+    border-color: var(--primary);
+    background: var(--primary-soft, var(--accent));
+    box-shadow: 0 5px 14px #7452ec1a;
+  }
+  .gravity-plan-task-card:hover .gravity-plan-task-open { opacity: 1; }
+}
+.gravity-plan-task-card:active { transform: translateY(0); background: var(--accent); }
+@media (prefers-reduced-motion: reduce) {
+  .gravity-plan-task-card, .gravity-plan-task-open { transition: none; }
+  .gravity-plan-task-card:hover, .gravity-plan-task-card:active { transform: none; }
+}

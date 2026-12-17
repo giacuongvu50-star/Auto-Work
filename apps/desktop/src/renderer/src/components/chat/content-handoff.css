@@ -1,0 +1,21 @@
+.chat-content-handoff { max-width:620px; border:1px solid var(--border); border-radius:12px; background:var(--card); color:var(--foreground); padding:18px; font-size:14px; }
+.chat-content-handoff header { display:flex; gap:8px; align-items:center; color:var(--primary); }
+.chat-content-handoff-meta,.chat-content-handoff-hint { color:var(--muted-foreground); font-size:12px; line-height:1.7; margin:8px 0; }
+.chat-content-handoff h3 { font-size:16px; font-weight:600; margin:12px 0; overflow-wrap:anywhere; }
+.chat-content-handoff summary { cursor:pointer; min-height:36px; padding:8px 0; }
+.chat-content-handoff-body { white-space:pre-wrap; overflow-wrap:anywhere; max-height:320px; overflow:auto; line-height:1.7; }
+.chat-content-handoff details p,.chat-content-handoff li { margin:8px 0; overflow-wrap:anywhere; }
+.chat-content-handoff ol { padding-left:22px; list-style:decimal; }
+.chat-content-handoff-actions { display:flex; gap:8px; flex-wrap:wrap; margin-top:14px; }
+.chat-content-handoff button { display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:40px; padding:8px 12px; border:1px solid var(--border); border-radius:8px; cursor:pointer; }
+.chat-content-handoff-actions button:first-child { background:var(--primary); color:var(--primary-foreground); border-color:var(--primary); }
+.chat-content-handoff button:hover { filter:brightness(.95); }
+.chat-content-handoff button:disabled { opacity:.55; cursor:default; }
+.chat-content-handoff :is(button,summary,textarea):focus-visible { outline:2px solid var(--primary); outline-offset:3px; }
+.chat-content-handoff [role=alert] { color:var(--warning-text,var(--foreground)); margin:12px 0; }
+.chat-content-handoff form { margin-top:14px; }
+.chat-content-handoff textarea { display:block; width:100%; min-height:80px; margin:8px 0; padding:10px; border:1px solid var(--border); background:var(--background); border-radius:8px; color:var(--foreground); resize:vertical; }
+@media(max-width:600px) { .chat-content-handoff { padding:14px; } .chat-content-handoff-actions { flex-direction:column; } }
+.chat-content-handoff-prerequisite{margin:12px 0;padding:14px 16px;border:1px solid var(--border);border-left:3px solid var(--primary);border-radius:8px;background:var(--background);font-size:13px;line-height:1.7}
+.chat-content-handoff-prerequisite p{margin:6px 0 12px;color:var(--muted-foreground)}
+.chat-content-handoff .chat-content-handoff-prerequisite button{color:var(--primary);border-color:var(--primary)}

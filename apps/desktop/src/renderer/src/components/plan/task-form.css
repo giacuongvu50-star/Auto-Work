@@ -1,0 +1,34 @@
+.gravity-new-task-form { container-type: inline-size; }
+.gravity-task-form-controls { display: grid; grid-template-columns: minmax(390px, 1.35fr) minmax(230px, 1fr) minmax(170px, .8fr); gap: 16px; align-items: start; }
+.gravity-task-form-controls > fieldset { min-width: 0; margin: 0; padding: 0; }
+.gravity-task-form-controls legend, .gravity-task-date > span { display: block; padding: 0; margin: 0 0 8px; line-height: 24px; font-size: 15px; }
+.gravity-task-platforms { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 8px; }
+.gravity-task-formats { display: flex; gap: 8px; }
+.gravity-task-choice { position: relative; display: flex; align-items: center; justify-content: center; gap: 6px; height: 48px; box-sizing: border-box; border: 1px solid var(--input); border-radius: 10px; background: var(--background); padding: 0 8px; font-size: 15px; cursor: pointer; white-space: nowrap; }
+.gravity-task-choice > input { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; }
+.gravity-task-choice:has(input:checked) { border-color: var(--primary); background: var(--accent); box-shadow: inset 0 0 0 1px var(--primary); font-weight: 600; }
+.gravity-task-choice:has(input:focus-visible) { outline: 2px solid var(--primary); outline-offset: 3px; }
+.gravity-task-choice:has(input:disabled) { cursor: wait; opacity: .6; }
+.gravity-task-choice:not(:has(input:disabled)):hover { border-color: var(--primary); }
+.gravity-task-formats .gravity-task-choice { flex: 1; padding: 0 12px; }
+.gravity-task-choice .gravity-format-check { display: none; flex: 0 0 auto; }
+.gravity-task-choice:has(input:checked) .gravity-format-check { display: block; }
+.gravity-app-shell .gravity-new-task-form .gravity-task-date input { display: block; box-sizing: border-box; width: 100%; min-width: 0; height: 48px; min-height: 48px; max-height: 48px; margin: 0; padding: 0 12px; border: 1px solid var(--input); border-radius: 10px; font: inherit; background: var(--background); color: var(--foreground); }
+.gravity-task-date input:focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; }
+
+/* Content formats: independent of platform colors; icon and text always accompany color. */
+[data-format="note"] { --format-ink: #245fa5; --format-tint: #edf5ff; --format-border: #9cbee5; }
+[data-format="video_script"] { --format-ink: #7144aa; --format-tint: #f5eeff; --format-border: #c5a8e5; }
+[data-format="article"] { --format-ink: #8d5615; --format-tint: #fff5e2; --format-border: #dcbc82; }
+[data-format="answer"] { --format-ink: var(--foreground); --format-tint: var(--muted); --format-border: var(--border); }
+.dark [data-format="note"] { --format-ink: #a7ccff; --format-tint: #1e324a; --format-border: #577aa4; }
+.dark [data-format="video_script"] { --format-ink: #d8b9ff; --format-tint: #352744; --format-border: #8967ab; }
+.dark [data-format="article"] { --format-ink: #f1cf98; --format-tint: #3c3020; --format-border: #9c7b49; }
+.gravity-content-format { display: inline-flex; align-items: center; gap: 5px; padding: 3px 7px; border: 1px solid var(--format-border); border-radius: 6px; background: var(--format-tint); color: var(--format-ink); font-size: 13px; line-height: 20px; white-space: nowrap; }
+.gravity-task-formats .gravity-task-choice { border-color: var(--format-border); background: var(--format-tint); color: var(--format-ink); }
+.gravity-task-formats .gravity-task-choice:has(input:checked) { border-color: var(--format-ink); box-shadow: inset 0 0 0 1px var(--format-ink); }
+.gravity-task-formats .gravity-content-format { padding: 0; border: 0; border-radius: 0; background: transparent; font-size: 15px; }
+@container (max-width: 850px) { .gravity-task-form-controls { grid-template-columns: minmax(0, 1fr) minmax(170px, 1fr); } .gravity-task-form-controls > fieldset:first-child { grid-column: 1 / -1; } }
+@container (max-width: 460px) { .gravity-task-form-controls { grid-template-columns: minmax(0,1fr); } .gravity-task-platforms { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+.gravity-app-shell.gravity-glass-workspace .gravity-plan-task-card[data-channel] .gravity-content-format { color: var(--format-ink); }
+.gravity-app-shell.gravity-glass-workspace .gravity-plan-task-card[data-channel] .gravity-plan-task-footer { opacity: 1; }

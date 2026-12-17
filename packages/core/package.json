@@ -1,0 +1,38 @@
+{
+  "name": "@gravity/core",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "sideEffects": false,
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./db": "./src/db/schema.ts",
+    "./platforms/adapter": "./src/platforms/adapter.ts",
+    "./platforms/registry": "./src/platforms/registry.ts",
+    "./platforms/xiaohongshu": "./src/platforms/xiaohongshu.ts",
+    "./platforms/zhihu": "./src/platforms/zhihu.ts",
+    "./platforms/bilibili": "./src/platforms/bilibili.ts",
+    "./platforms/gongzhonghao": "./src/platforms/gongzhonghao.ts",
+    "./platforms/douyin": "./src/platforms/douyin.ts",
+    "./platforms/douyin-identity": "./src/platforms/douyin-identity.ts",
+    "./platforms/shipinhao": "./src/platforms/shipinhao.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "sync:copywriting-skill": "node scripts/embed-copywriting-skill.mjs",
+    "sync:humanizer-skill": "node scripts/embed-humanizer-skill.mjs",
+    "eval:comments": "tsx ./scripts/eval-comments.ts",
+    "eval:models": "tsx ./scripts/eval-models.ts",
+    "sync:image-direction-skill": "node scripts/embed-image-direction-skill.mjs",
+    "sync:video-direction-skill": "node scripts/embed-video-direction-skill.mjs"
+  },
+  "dependencies": {
+    "drizzle-orm": "^0.45.2"
+  },
+  "devDependencies": {
+    "tsx": "^4.23.13"
+  },
+  "license": "AGPL-3.0-or-later"
+}

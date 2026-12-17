@@ -1,0 +1,12 @@
+# 引力场 cron:月底自动生成 invoice service
+# 配套:docs/24-cloud-llm-proxy-and-billing.md §8.1
+[Unit]
+Description=Gravity cron: monthly invoice close
+After=network-online.target
+
+[Service]
+Type=oneshot
+EnvironmentFile=/etc/gravity/cron.env
+ExecStart=/usr/bin/curl -fsS -X POST -H "X-Cron-Secret: ${CRON_SECRET}" \
+  http://127.0.0.1:3000/api/v1/cron/monthly-close
+TimeoutStartSec=300s

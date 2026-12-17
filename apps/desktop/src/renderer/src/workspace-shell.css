@@ -1,0 +1,348 @@
+/* 工作空间的画布与导航；不覆盖各业务页面的布局和渠道语义色。 */
+.gravity-app-shell.gravity-glass-workspace {
+  --shell-canvas: #111821;
+  --shell-wash: #1c2939;
+  --shell-rail: #19232f;
+  --shell-rail-edge: #354354;
+  --shell-selected: #2d425c;
+  --shell-selected-edge: #6484ac;
+  --glass-pane: #192430;
+  --glass-raised: #233140;
+  --glass-border: #354354;
+  --glass-highlight: #43556a;
+  --background: #111821;
+  --card: #192430;
+  --card-soft: #202d3c;
+  --panel: #202d3c;
+  background: linear-gradient(155deg, var(--shell-wash), var(--shell-canvas) 48%);
+}
+
+:root[data-theme="light"] .gravity-app-shell.gravity-glass-workspace {
+  --shell-canvas: #f0f3f6;
+  --shell-wash: #e6edf3;
+  --shell-rail: #f9fbfd;
+  --shell-rail-edge: #d0dbe5;
+  --shell-selected: #e0ebf7;
+  --shell-selected-edge: #9bb5d0;
+  --glass-pane: #ffffff;
+  --glass-raised: #edf3f8;
+  --glass-border: #d0dbe5;
+  --glass-highlight: #c0cfdd;
+  --background: #f0f3f6;
+  --card: #ffffff;
+  --card-soft: #f3f6fa;
+  --panel: #edf3f8;
+  background: linear-gradient(155deg, var(--shell-wash), var(--shell-canvas) 48%);
+}
+
+.gravity-app-shell.gravity-glass-workspace .gravity-navigation-column {
+  width: 300px;
+  padding: 16px 0 16px 16px;
+  gap: 12px;
+}
+
+.gravity-app-shell.gravity-glass-workspace .gravity-app-sidebar {
+  padding: 20px 16px 14px;
+  border-radius: 16px;
+  background: var(--shell-rail);
+  border-color: var(--shell-rail-edge);
+  box-shadow: none;
+  backdrop-filter: none;
+}
+
+.gravity-app-shell.gravity-glass-workspace .gravity-app-brand {
+  flex-shrink: 0;
+  gap: 12px;
+}
+
+.gravity-app-shell.gravity-glass-workspace .gravity-nav-fold {
+  width: 36px;
+  height: 44px;
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+  color: var(--muted-foreground);
+}
+
+.gravity-app-shell.gravity-glass-workspace .gravity-app-profile {
+  flex-shrink: 0;
+  padding-bottom: 12px;
+}
+
+.gravity-app-shell.gravity-glass-workspace .gravity-app-profile > div > button {
+  min-height: 56px;
+  border-radius: 12px;
+  background: var(--glass-raised);
+}
+
+.gravity-app-shell.gravity-glass-workspace .gravity-app-search {
+  flex-shrink: 0;
+  margin-bottom: 16px;
+}
+
+.gravity-app-shell.gravity-glass-workspace .gravity-app-nav {
+  padding: 0 4px 4px 0;
+  scrollbar-gutter: stable;
+}
+
+.gravity-app-shell.gravity-glass-workspace .gravity-all-tools {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 48px;
+  margin: 0 0 8px;
+  padding: 12px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--glass-raised);
+  color: var(--foreground);
+  font-size: 14px;
+  font-weight: 500;
+  text-align: left;
+}
+
+.gravity-app-shell.gravity-glass-workspace .gravity-app-nav-group {
+  margin: 0;
+  padding: 8px 0 12px;
+  border: 0;
+  border-radius: 0;
+  background: none;
+}
+
+.gravity-app-shell.gravity-glass-workspace .gravity-app-nav-group + .gravity-app-nav-group {
+  border-top: 1px solid var(--glass-border);
+}
+
+.gravity-app-shell.gravity-glass-workspace .gravity-app-nav-toggle {
+  min-height: 60px;
+  padding: 12px 8px;
+  gap: 12px;
+  border-radius: 10px;
+  background: transparent;
+  text-align: left;
+  line-height: 1.5;
+}
+
+.gravity-app-shell.gravity-glass-workspace .gravity-app-nav-toggle.is-current {
+  background: transparent;
+  color: var(--primary);
+  box-shadow: none;
+}
+
+.gravity-app-shell.gravity-glass-workspace .gravity-app-nav-icon {
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+}
+
+.gravity-app-shell.gravity-glass-workspace .gravity-app-nav-toggle.is-current .gravity-app-nav-icon {
+  background: transparent;
+  box-shadow: none;
+}
+
+.gravity-app-shell.gravity-glass-workspace .gravity-app-nav-count {
+  background: transparent;
+  min-width: 24px;
+  font-variant-numeric: tabular-nums;
+}
+
+.gravity-app-shell.gravity-glass-workspace .gravity-app-nav-items {
+  padding: 0;
+  display: grid;
+  gap: 4px;
+}
+
+.gravity-app-shell.gravity-glass-workspace .gravity-app-nav-link {
+  min-height: 48px;
+  margin: 0;
+  padding: 12px;
+  gap: 12px;
+  border-radius: 10px;
+  line-height: 1.5;
+}
+
+.gravity-app-shell.gravity-glass-workspace .gravity-app-nav-link span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.gravity-app-shell.gravity-glass-workspace .gravity-app-nav-link.is-active {
+  background: var(--shell-selected);
+  border-color: var(--shell-selected-edge);
+  color: var(--foreground);
+  box-shadow: none;
+  font-weight: 600;
+}
+
+.gravity-app-shell.gravity-glass-workspace .gravity-app-nav-link.is-active::before {
+  display: none;
+}
+
+.gravity-app-shell.gravity-glass-workspace .gravity-app-assistant {
+  flex-shrink: 0;
+  min-height: 48px;
+  margin-top: 12px;
+  border-color: var(--glass-border);
+  background: var(--glass-raised);
+}
+
+/* 待办并列显示，减少底部摘要占用的导航高度。 */
+.gravity-app-shell.gravity-glass-workspace .gravity-workspace-status {
+  padding: 16px;
+  height: auto;
+  background: var(--shell-rail);
+  border-color: var(--shell-rail-edge);
+  box-shadow: none;
+}
+
+.gravity-app-shell.gravity-glass-workspace .gravity-status-title {
+  padding: 0;
+}
+
+.gravity-app-shell.gravity-glass-workspace .gravity-status-symbol {
+  display: none;
+}
+
+.gravity-app-shell.gravity-glass-workspace .gravity-status-title small {
+  max-width: 224px;
+}
+
+.gravity-app-shell.gravity-glass-workspace .gravity-status-tasks {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin: 12px 0;
+}
+
+.gravity-app-shell.gravity-glass-workspace .gravity-status-tasks button {
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr);
+  gap: 4px 8px;
+  padding: 10px;
+  min-height: 72px;
+  background: var(--glass-raised);
+  border-color: transparent;
+  text-align: left;
+  font-size: 12px;
+}
+
+.gravity-app-shell.gravity-glass-workspace .gravity-status-tasks strong {
+  grid-column: 2;
+  margin: 0;
+  min-width: 0;
+  text-align: left;
+  font-size: 21px;
+  line-height: 1.3;
+}
+
+.gravity-app-shell.gravity-glass-workspace .gravity-status-tasks svg:last-child {
+  display: none;
+}
+
+.gravity-app-shell.gravity-glass-workspace .gravity-status-next {
+  min-height: 44px;
+  background: var(--shell-selected);
+  border-color: transparent;
+  font-weight: 500;
+}
+
+.gravity-app-shell.gravity-glass-workspace .gravity-navigation-column.is-folded {
+  width: 84px;
+}
+
+.gravity-app-shell.gravity-glass-workspace .is-folded .gravity-app-sidebar {
+  padding: 12px 7px;
+}
+
+.gravity-app-shell.gravity-glass-workspace .is-folded .gravity-app-brand {
+  gap: 8px;
+  padding-bottom: 10px !important;
+}
+
+.gravity-app-shell.gravity-glass-workspace .is-folded .gravity-nav-fold {
+  width: 38px;
+  height: 34px;
+  border-radius: 10px;
+}
+
+.gravity-app-shell.gravity-glass-workspace .is-folded .gravity-all-tools {
+  justify-content: center;
+  min-height: 40px;
+  padding: 8px;
+}
+
+.gravity-app-shell.gravity-glass-workspace .is-folded .gravity-all-tools span {
+  display: none;
+}
+
+/* 收起态去掉底部重复 Logo，改成紧凑双胶囊待办状态卡 */
+.gravity-app-shell.gravity-glass-workspace .is-folded .gravity-workspace-status {
+  height: auto;
+  padding: 8px 6px;
+  border-radius: 16px;
+}
+
+.gravity-app-shell.gravity-glass-workspace .is-folded .gravity-status-title,
+.gravity-app-shell.gravity-glass-workspace .is-folded .gravity-status-symbol {
+  display: none;
+}
+
+.gravity-app-shell.gravity-glass-workspace .is-folded .gravity-status-tasks {
+  grid-template-columns: 1fr;
+  gap: 6px;
+  margin: 0;
+}
+
+.gravity-app-shell.gravity-glass-workspace .is-folded .gravity-status-tasks button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 6px 4px;
+  min-height: 36px;
+  border-radius: 10px;
+}
+
+.gravity-app-shell.gravity-glass-workspace .is-folded .gravity-status-tasks strong {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .gravity-app-shell.gravity-glass-workspace :is(.gravity-app-nav-toggle, .gravity-nav-fold, .gravity-all-tools):hover {
+    background: var(--accent);
+    color: var(--foreground);
+  }
+  .gravity-app-shell.gravity-glass-workspace .gravity-app-nav-link:not(.is-active):hover {
+    background: var(--glass-raised);
+    border-color: transparent;
+  }
+}
+
+@media (max-width: 1200px) {
+  .gravity-app-shell.gravity-glass-workspace .gravity-navigation-column:not(.is-folded) { width: 272px; }
+  .gravity-app-shell.gravity-glass-workspace .gravity-app-sidebar { padding-inline: 12px; }
+}
+
+@media (max-height: 850px) {
+  .gravity-app-shell.gravity-glass-workspace .gravity-app-sidebar { padding-top: 14px; }
+  .gravity-app-shell.gravity-glass-workspace .gravity-app-search { margin-bottom: 8px; }
+  .gravity-app-shell.gravity-glass-workspace .gravity-workspace-status { padding: 12px; }
+  .gravity-app-shell.gravity-glass-workspace .gravity-status-title small { display: none; }
+  .gravity-app-shell.gravity-glass-workspace .gravity-status-tasks { margin-block: 8px; }
+  .gravity-app-shell.gravity-glass-workspace .gravity-status-tasks button { min-height: 60px; padding-block: 8px; }
+  .gravity-app-shell.gravity-glass-workspace .is-folded .gravity-status-tasks button { min-height: 44px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gravity-app-shell.gravity-glass-workspace .gravity-navigation-column { transition: none; }
+}
+
+@media (forced-colors: active) {
+  .gravity-app-shell.gravity-glass-workspace .gravity-app-nav-link.is-active { border-color: Highlight; }
+  .gravity-app-shell.gravity-glass-workspace .gravity-status-tasks button { border-color: ButtonText; }
+}

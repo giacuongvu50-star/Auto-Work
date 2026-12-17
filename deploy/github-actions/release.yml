@@ -1,0 +1,263 @@
+name: release
+
+# 触发方式:
+# 1. tag push `v*.*.*`(推荐):git tag v0.1.0 && git push --tags origin main
+# 2. workflow_dispatch:GitHub Actions 页面手动 Run workflow(输 version 输入框)
+#
+# ⚠️ 必填 secrets(Owner 配):
+# - CSC_LINK / CSC_KEY_PASSWORD:Windows/macOS 通用 PFX 证书(base64 编码)
+# - APPLE_ID / APPLE_APP_SPECIFIC_PASSWORD / APPLE_TEAM_ID:macOS notarize
+# - GH_TOKEN:publish 用(默认 GITHUB_TOKEN 也可,公开 repo 免配)
+#
+# 正式发行必须具备 macOS 签名/公证与 Windows 签名凭据，缺失立即停止。
+
+on:
+  push:
+    tags:
+      - "v*.*.*"
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Semver like 0.2.0"
+        required: true
+        default: "0.2.1"
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false # release 不要中途取消
+
+jobs:
+  # ─── 检测 tag push 还是 manual dispatch,校验 version 与 package 一致 ───
+  prep:
+    name: resolve version
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: require release signing credentials
+        env:
+          MAC_CERT: ${{ secrets.MAC_CSC_LINK }}
+          WIN_CERT: ${{ secrets.WIN_CSC_LINK }}
+          APPLE_ACCOUNT: ${{ secrets.APPLE_ID }}
+          APPLE_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
+          APPLE_TEAM: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          for required in MAC_CERT WIN_CERT APPLE_ACCOUNT APPLE_PASSWORD APPLE_TEAM; do
+            if [ -z "${!required}" ]; then
+              echo "::error::Missing release signing credential: $required"
+              exit 1
+            fi
+          done
+      - id: v
+        env:
+          RELEASE_VERSION: ${{ inputs.version }}
+        run: node scripts/verify-release.mjs
+
+  # ─── macOS build ───
+  build-mac:
+    name: build · macOS
+    needs: prep
+    runs-on: macos-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+      # macos-latest 默认 Python 3.12 移除 distutils,旧 node-gyp rebuild better-sqlite3 会失败
+      # 装 setuptools 提供 distutils shim(GitHub Actions 已知 fix)
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.11'
+      - run: pip install setuptools
+      - run: pnpm install --frozen-lockfile
+      # electron-builder 不允许 asar 跨 appDir 解析 symlink target,pnpm monorepo
+      # 把 workspace 包 symlink 到 apps/desktop/node_modules(指向 packages/*,在 apps/desktop
+      # 之外)刚好踩这个雷。本地 dogfooding build 跟这里加同一个 workaround:
+      # 把 @gravity/core 从 symlink 物化成实文件,electron-builder asar 就能解析。
+      - name: materialize @gravity/core (electron-builder asar workaround)
+        shell: bash
+        run: |
+          rm -rf apps/desktop/node_modules/@gravity/core
+          cp -R packages/core apps/desktop/node_modules/@gravity/core
+      - name: typecheck + build (electron-vite)
+        run: pnpm --filter @gravity/desktop typecheck && pnpm --filter @gravity/desktop build
+      # prep 已校验非空；结构化 env 传递凭据，避免密码被 shell 解释。
+      - name: electron-builder · mac
+        env:
+          MAC_CSC_LINK: ${{ secrets.MAC_CSC_LINK }}
+          MAC_CSC_KEY_PASSWORD: ${{ secrets.MAC_CSC_KEY_PASSWORD }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: pnpm --filter @gravity/desktop exec electron-builder --mac --publish never --config.forceCodeSigning=true
+      - name: verify release artifacts
+        env:
+          RELEASE_VERSION: ${{ needs.prep.outputs.version }}
+          RELEASE_PLATFORM: mac
+        run: node scripts/verify-release.mjs artifacts
+      - name: upload artifacts
+        uses: actions/upload-artifact@v7
+        with:
+          name: gravity-mac-${{ needs.prep.outputs.version }}
+          path: |
+            apps/desktop/dist/release-manifest-mac.json
+            apps/desktop/dist/*.dmg
+            apps/desktop/dist/*.zip
+            apps/desktop/dist/latest-mac.yml
+            apps/desktop/dist/latest-mac-arm64.yml
+
+  # ─── Windows build ───
+  build-win:
+    name: build · Windows
+    needs: prep
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      # electron-builder 不允许 asar 跨 appDir 解析 symlink target,pnpm monorepo
+      # 把 workspace 包 symlink 到 apps/desktop/node_modules(指向 packages/*,在 apps/desktop
+      # 之外)刚好踩这个雷。本地 dogfooding build 跟这里加同一个 workaround:
+      # 把 @gravity/core 从 symlink 物化成实文件,electron-builder asar 就能解析。
+      - name: materialize @gravity/core (electron-builder asar workaround)
+        shell: bash
+        run: |
+          rm -rf apps/desktop/node_modules/@gravity/core
+          cp -R packages/core apps/desktop/node_modules/@gravity/core
+      - name: typecheck + build
+        shell: bash
+        run: pnpm --filter @gravity/desktop typecheck && pnpm --filter @gravity/desktop build
+      # 通信宿主要在 electron-builder **之前**编出来:electron-builder.yml 的
+      # win.extraResources 直接引 apps/native-host/dist/gravity-collector.exe。
+      # 编译只要 Windows 自带的 .NET Framework csc.exe,不装任何额外 SDK。
+      # 这一步失败就让整个 Windows 包失败 —— 少装宿主的包在用户机器上是「插件永远连不上」,
+      # 而那个现场比一次红的 CI 难查得多。
+      - name: build native host (Windows)
+        shell: pwsh
+        run: ./apps/native-host/build.ps1
+      # Windows 使用独立的 Authenticode 证书，由结构化 env 传入。
+      - name: electron-builder · win
+        shell: bash
+        env:
+          WIN_CSC_LINK: ${{ secrets.WIN_CSC_LINK }}
+          WIN_CSC_KEY_PASSWORD: ${{ secrets.WIN_CSC_KEY_PASSWORD }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: pnpm --filter @gravity/desktop exec electron-builder --win --publish never --config.forceCodeSigning=true
+      - name: verify release artifacts
+        env:
+          RELEASE_VERSION: ${{ needs.prep.outputs.version }}
+          RELEASE_PLATFORM: win
+        run: node scripts/verify-release.mjs artifacts
+      - name: upload artifacts
+        uses: actions/upload-artifact@v7
+        with:
+          name: gravity-win-${{ needs.prep.outputs.version }}
+          path: |
+            apps/desktop/dist/release-manifest-win.json
+            apps/desktop/dist/*.exe
+            apps/desktop/dist/latest.yml
+
+  # ─── Linux build ───
+  build-linux:
+    name: build · Linux
+    needs: prep
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.11'
+      - run: pip install setuptools
+      - run: pnpm install --frozen-lockfile
+      # electron-builder 不允许 asar 跨 appDir 解析 symlink target,pnpm monorepo
+      # 把 workspace 包 symlink 到 apps/desktop/node_modules(指向 packages/*,在 apps/desktop
+      # 之外)刚好踩这个雷。本地 dogfooding build 跟这里加同一个 workaround:
+      # 把 @gravity/core 从 symlink 物化成实文件,electron-builder asar 就能解析。
+      - name: materialize @gravity/core (electron-builder asar workaround)
+        shell: bash
+        run: |
+          rm -rf apps/desktop/node_modules/@gravity/core
+          cp -R packages/core apps/desktop/node_modules/@gravity/core
+      - name: typecheck + build
+        run: pnpm --filter @gravity/desktop typecheck && pnpm --filter @gravity/desktop build
+      - name: install linux runtime deps(electron-builder 装 deb 需要)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            fakeroot dpkg rpm librsvg2-bin libcanberra-gtk-module
+      - name: electron-builder · linux
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: pnpm --filter @gravity/desktop exec electron-builder --linux --publish never
+      - name: verify release artifacts
+        env:
+          RELEASE_VERSION: ${{ needs.prep.outputs.version }}
+          RELEASE_PLATFORM: linux
+        run: node scripts/verify-release.mjs artifacts
+      - name: upload artifacts
+        uses: actions/upload-artifact@v7
+        with:
+          name: gravity-linux-${{ needs.prep.outputs.version }}
+          path: |
+            apps/desktop/dist/release-manifest-linux.json
+            apps/desktop/dist/*.AppImage
+            apps/desktop/dist/*.deb
+            apps/desktop/dist/latest-linux.yml
+
+  # ─── Draft GitHub Release,人工 review 后点 publish(防止自动推给所有用户) ───
+  release:
+    name: draft GitHub Release
+    needs: [prep, build-mac, build-win, build-linux]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          path: artifacts
+      - name: move artifacts into single dir
+        run: |
+          mkdir -p release
+          find artifacts -type f -exec cp {} release/ \;
+          ls -la release/
+      - name: create draft release
+        uses: softprops/action-gh-release@v3
+        with:
+          tag_name: v${{ needs.prep.outputs.version }}
+          target_commitish: ${{ github.sha }}
+          name: "引力场 Gravity v${{ needs.prep.outputs.version }}"
+          draft: true
+          prerelease: false
+          generate_release_notes: true
+          fail_on_unmatched_files: true
+          # 更新清单一律是 .yml(electron-builder 产出 latest.yml / latest-mac.yml /
+          # latest-linux.yml)。这里原本还多写了一行 `release/latest*.yaml`,配上
+          # fail_on_unmatched_files: true 会直接判失败 —— 之前从没跑到这一步所以没暴露。
+          files: |
+            release/*.dmg
+            release/*.zip
+            release/*.exe
+            release/*.AppImage
+            release/*.deb
+            release/latest*.yml
+            release/release-manifest-*.json

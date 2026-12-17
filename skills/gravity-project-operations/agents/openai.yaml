@@ -1,0 +1,3 @@
+interface:
+  display_name: "Gravity 项目问题分类"
+  short_description: "排查 Gravity 各模块问题并路由到专题 Skill"

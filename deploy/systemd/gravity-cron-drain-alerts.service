@@ -1,0 +1,12 @@
+# 引力场 cron:22- 告警 outbox drain service
+# 配套:docs/22-server-side-cron-and-email-alerts.md §6
+[Unit]
+Description=Gravity cron: drain alert outbox
+After=network-online.target
+
+[Service]
+Type=oneshot
+EnvironmentFile=/etc/gravity/cron.env
+ExecStart=/usr/bin/curl -fsS -X POST -H "X-Cron-Secret: ${CRON_SECRET}" \
+  http://127.0.0.1:3000/api/v1/cron/drain-alerts
+TimeoutStartSec=60s

@@ -1,0 +1,15 @@
+.gravity-strategy-review { width: min(960px, calc(100vw - 48px)); max-height: calc(100dvh - 48px); padding: 0; margin: auto; border: 1px solid var(--border); border-radius: 16px; background: var(--card); color: var(--foreground); }
+.gravity-strategy-review::backdrop { background: rgb(0 0 0 / 55%); }
+.gravity-strategy-review header { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding: 22px 26px 18px; border-bottom: 1px solid var(--border); }
+.gravity-strategy-review header h2 { margin: 0; font-size: 24px; font-weight: 700; }
+.gravity-strategy-review header p { margin: 6px 0 0; font-size: 14px; line-height: 1.6; color: var(--muted-foreground); }
+.gravity-strategy-review header button { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border: 1px solid var(--border); border-radius: 10px; background: transparent; color: var(--muted-foreground); cursor: pointer; }
+.gravity-strategy-review header button:hover { color: var(--foreground); background: var(--accent); }
+.gravity-strategy-review header button:focus-visible { outline: 2px solid var(--ring); outline-offset: 3px; }
+.gravity-strategy-review-body { max-height: calc(100dvh - 144px); overflow: auto; padding: 22px 26px 26px; }
+.gravity-strategy-review-detail { margin-top: 22px; padding-top: 22px; border-top: 1px solid var(--border); }
+@media (max-width: 600px) {
+  .gravity-strategy-review { width: calc(100vw - 24px); }
+  .gravity-strategy-review header, .gravity-strategy-review-body { padding: 18px; }
+  .gravity-strategy-review-body { max-height: calc(100dvh - 108px); }
+}

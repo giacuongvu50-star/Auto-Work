@@ -1,0 +1,19 @@
+packages:
+  - apps/*
+  - packages/*
+
+# 同一发布机打包 x64 / ARM64，文档渲染等可选原生依赖需同时安装。
+supportedArchitectures:
+  os:
+    - current
+  cpu:
+    - current
+    - x64
+    - arm64
+
+# pnpm 10 默认拦截依赖构建脚本,这里放行需要原生编译 / 二进制下载的包
+onlyBuiltDependencies:
+  - electron
+  - better-sqlite3
+  - esbuild
+  - playwright-core

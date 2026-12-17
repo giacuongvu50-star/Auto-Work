@@ -1,0 +1,35 @@
+.gravity-trash-gallery { container-type: inline-size; }
+.gravity-trash-heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 0 18px; }
+.gravity-trash-heading h3 { margin: 0; font-size: 22px; font-weight: 650; }
+.gravity-trash-heading p { margin: 4px 0 0; color: var(--muted-foreground); font-size: 13px; }
+.gravity-trash-selection { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 0 0 16px; font-size: 13px; }
+.gravity-trash-selection label { display: flex; align-items: center; gap: 6px; }
+.gravity-trash-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }
+.gravity-trash-grid .gravity-trash-tile { position: relative; display: block; aspect-ratio: 1; width: 100%; min-width: 0; padding: 0; overflow: hidden; border: 0; border-radius: 3px; background: #202838; color: #fff; cursor: zoom-in; }
+.gravity-trash-tile > img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.gravity-trash-tile:hover > img { filter: brightness(1.08); }
+.gravity-trash-tile:focus-visible { outline: 3px solid #a294ff; outline-offset: -3px; }
+.gravity-trash-tile[aria-pressed] { cursor: pointer; }
+.gravity-trash-tile[aria-pressed="true"]::after { content: ""; position: absolute; inset: 0; border: 3px solid #a294ff; pointer-events: none; }
+.gravity-trash-days { position: absolute; inset: auto 0 0; padding: 28px 4px 8px; background: linear-gradient(transparent, #0009); color: white; text-align: center; font-size: clamp(14px, 2.5cqw, 24px); line-height: 1.25; text-shadow: 0 1px 4px #0009; pointer-events: none; }
+.gravity-trash-check { position: absolute; top: 9px; right: 9px; display: grid; place-items: center; width: 24px; height: 24px; border: 2px solid white; border-radius: 50%; background: #0005; }
+.gravity-trash-tile[aria-pressed="true"] .gravity-trash-check { background: #7964dc; }
+.gravity-trash-fallback { display: flex; height: 100%; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 14px 10px 38px; color: #c8cedb; font-size: 12px; }
+.gravity-trash-fallback strong { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; font-weight: 500; }
+.gravity-trash-empty { padding: 48px 12px; text-align: center; }
+.gravity-trash-retention { padding: 16px 0; color: var(--muted-foreground); font-size: 12px; text-align: center; }
+.gravity-trash-overlay { position: fixed; inset: 0; z-index: 100; display: flex; align-items: center; justify-content: center; padding: 24px; background: #000b; backdrop-filter: blur(12px); }
+.gravity-trash-detail { display: flex; flex-direction: column; width: min(1080px, 100%); max-height: 92vh; overflow: hidden; border: 1px solid #ffffff26; border-radius: 18px; background: var(--background, #101522); color: var(--foreground, #f2f4f8); box-shadow: 0 24px 80px #0006; outline: none; }
+.gravity-trash-detail > header { display: flex; flex-shrink: 0; align-items: flex-start; gap: 20px; padding: 18px 22px; }
+.gravity-trash-detail > header > div { flex: 1; min-width: 0; }
+.gravity-trash-detail h2 { margin: 0; max-height: 18vh; overflow: auto; overflow-wrap: anywhere; font-size: 17px; line-height: 1.5; font-weight: 600; user-select: text; }
+.gravity-trash-detail header p { margin: 5px 0 0; font-size: 12px; color: var(--muted-foreground, #a9b2c2); }
+.gravity-trash-detail-media { min-height: 0; overflow: auto; padding: 12px; background: #0003; text-align: center; }
+.gravity-trash-detail-media > img { display: block; width: 100%; max-height: 65vh; object-fit: contain; }
+.gravity-trash-detail-media .gravity-trash-fallback { min-height: 160px; }
+.gravity-trash-detail-body { padding: 16px; white-space: pre-wrap; overflow-wrap: anywhere; text-align: left; user-select: text; }
+.gravity-trash-detail > footer { display: flex; flex-shrink: 0; justify-content: flex-end; gap: 12px; padding: 16px 22px; }
+.gravity-trash-error { padding: 12px; color: var(--destructive, #f87171); overflow-wrap: anywhere; }
+@container (max-width: 480px) { .gravity-trash-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@container (min-width: 1200px) { .gravity-trash-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+@media (max-width: 600px) { .gravity-trash-overlay { padding: 10px; } }

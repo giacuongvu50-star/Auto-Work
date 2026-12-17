@@ -1,0 +1,24 @@
+.gravity-plan-preferences { width: min(680px, calc(100vw - 32px)); max-height: calc(100dvh - 48px); padding: 0; margin: auto; border: 1px solid var(--border); border-radius: 16px; background: var(--card); color: var(--foreground); }
+.gravity-plan-preferences::backdrop { background: rgb(0 0 0 / 55%); }
+.gravity-plan-preferences header { padding: 24px 28px 20px; border-bottom: 1px solid var(--border); }
+.gravity-plan-preferences h2 { margin: 0 0 8px; font-size: 24px; font-weight: 700; }
+.gravity-plan-preferences p, .gravity-plan-preferences legend span, .gravity-plan-preferences-custom span { font-size: 14px; color: var(--muted-foreground); line-height: 1.65; }
+.gravity-plan-preferences-body { padding: 24px 28px; display: grid; gap: 24px; }
+.gravity-plan-preferences fieldset { min-width: 0; }
+.gravity-plan-preferences legend { margin-bottom: 12px; font-weight: 600; }
+.gravity-plan-preferences legend span, .gravity-plan-preferences-custom span { margin-left: 8px; font-weight: 400; }
+.gravity-plan-preferences-options { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 8px; }
+.gravity-plan-preferences-options label { display: flex; align-items: center; gap: 8px; min-height: 42px; padding: 8px 12px; border: 1px solid var(--border); border-radius: 10px; cursor: pointer; }
+.gravity-plan-preferences-options label:has(input:checked) { background: var(--accent); border-color: var(--primary); }
+.gravity-plan-preferences input { accent-color: var(--primary); }
+.gravity-plan-preferences textarea { display: block; margin-top: 12px; width: 100%; resize: vertical; min-height: 100px; border: 1px solid var(--input); border-radius: 10px; background: var(--background); padding: 12px; line-height: 1.65; }
+.gravity-plan-preferences textarea:focus-visible, .gravity-plan-preferences input:focus-visible { outline: 2px solid var(--ring); outline-offset: 3px; }
+.gravity-plan-preferences footer { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 12px; padding: 18px 28px; border-top: 1px solid var(--border); }
+@media (max-width: 480px) { .gravity-plan-preferences header, .gravity-plan-preferences-body, .gravity-plan-preferences footer { padding: 18px; } }
+
+.gravity-plan-preferences-fields { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 16px; }
+.gravity-plan-preferences-fields label, .gravity-plan-preferences-field { display: grid; gap: 10px; }
+.gravity-plan-preferences-fields input, .gravity-plan-preferences-field input { min-width: 0; width: 100%; border: 1px solid var(--input); border-radius: 10px; padding: 10px 12px; background: var(--background); color: var(--foreground); font: inherit; }
+.gravity-plan-preferences-short textarea { min-height: 64px; }
+.gravity-plan-preferences details summary { cursor: pointer; color: var(--muted-foreground); }
+@media (max-width:480px) { .gravity-plan-preferences-fields { grid-template-columns: minmax(0,1fr); } }

@@ -1,0 +1,32 @@
+import {mkdtempSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {expect,it,vi} from 'vitest';
+const env=vi.hoisted(()=>({dir:''}));
+vi.mock('electron',()=>({app:{getPath:()=>env.dir}}));
+vi.mock('../../apiClient',()=>({apiMode:()=>false,apiV1:{}}));
+vi.mock('../../chat/memory/chatMirror',()=>({}));
+vi.mock('../../chat/memory/chatMemory',()=>({chatMemoryContext:()=>env.dir}));
+vi.mock('../../events',()=>({emitToRenderer:vi.fn()}));
+import {initStorage} from '../../storage';
+import {saveProfile,getActivePlanBundle,listAssets,setTaskStatus} from '../../repo';
+import {createAccountTask} from './accountTask';
+import {readWorkbenchGuide} from '../../workspace/guidance/workbenchGuide';
+
+it('真实SQLite：从空档案到参考入口，再从发布后的观察追加下一条，刷新仍能读回',async()=>{
+ env.dir=mkdtempSync(join(tmpdir(),'gravity-account-persistence-'));initStorage();
+ await saveProfile({id:'account_qa',kind:'personal',name:'起号验收',setupStatus:'pending',background:'',strengths:'',interests:'',timeBudgetHoursPerWeek:2,resources:'',monetizationGoal:'',createdAt:1,updatedAt:1});
+ const firstInput={profileId:'account_qa',requestId:'first',topic:'整理作品集的第一步',experience:'整理过自己的作品集',audience:'应届生',resources:'已有截图',minutes:15,date:'2026-10-23',platform:'xiaohongshu',presence:'hands'};
+ const first=await createAccountTask(firstInput);
+ expect((await getActivePlanBundle())?.tasks).toHaveLength(1);
+ const guide=await readWorkbenchGuide({taskId:first.taskId});
+ expect(guide.actions[0]).toMatchObject({page:'workshop',taskId:first.taskId,creativeKind:'image'});
+ expect(guide.accountTask?.minutes).toBe(15);
+ await setTaskStatus(first.taskId,'published');
+ const second=await createAccountTask({...firstInput,requestId:'second',sourceTaskId:first.taskId,topic:'回应作品集第一页的问题',observation:'不知道第一页该放什么？',experiment:'answer'});
+ const bundle=await getActivePlanBundle();expect(bundle?.tasks).toHaveLength(2);expect(bundle?.tasks.find(t=>t.id===first.taskId)?.status).toBe('published');
+ expect((await readWorkbenchGuide({taskId:second.taskId})).accountTask).toMatchObject({sourceTaskId:first.taskId,observation:'不知道第一页该放什么？'});
+ await createAccountTask({...firstInput,requestId:'second',sourceTaskId:first.taskId,topic:'回应作品集第一页的问题',observation:'不知道第一页该放什么？',experiment:'answer'});
+ expect((await getActivePlanBundle())?.tasks).toHaveLength(2);
+ expect((await listAssets()).filter(a=>a.taskId===second.taskId&&a.tags.includes('creative-guidance'))).toHaveLength(1);
+});

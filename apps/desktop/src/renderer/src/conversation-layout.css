@@ -1,0 +1,124 @@
+/* Size the conversation against the space left after sidebar and canvas changes. */
+.gravity-chat-guided {
+  container: conversation / inline-size;
+  padding-top: clamp(8px, 1.5vh, 16px);
+}
+.gravity-chat-guided > .gravity-chat-workspace { position: relative; }
+.gravity-chat-guided .gravity-chat-panel-header {
+  container: chat-tools / inline-size;
+  padding: 10px 16px;
+}
+.gravity-chat-panel-actions :is(.chat-more, .chat-more-search, .chat-context-toggle),
+.gravity-chat-context-column .chat-context-close,
+.gravity-chat-workspace .chat-context-scrim { display: none; }
+.gravity-chat-panel-actions :is(.chat-more, .chat-context-toggle),
+.gravity-chat-context-column .chat-context-close {
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 0 10px;
+  height: 34px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  font-size: 13px;
+  cursor: pointer;
+}
+.gravity-chat-panel-actions .chat-more-search {
+  width: 100%;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  font-size: 13px;
+  border-bottom: 1px solid var(--border);
+}
+.gravity-chat-panel-actions :is(.chat-more, .chat-more-search, .chat-context-toggle):hover,
+.gravity-chat-context-column .chat-context-close:hover { background: var(--muted); }
+.gravity-chat-guided .gravity-chat-panel-actions > button,
+.gravity-chat-guided .gravity-chat-panel-actions > div > button,
+.gravity-chat-guided .gravity-chat-panel-actions button.gravity-chat-memory-button {
+  height: 34px;
+  min-height: 34px;
+  padding-block: 0;
+  font-size: 13px;
+}
+.gravity-app-shell.gravity-glass-workspace .gravity-chat-guided .gravity-chat-panel > .gravity-chat-composer:last-child {
+  margin: 0 16px 16px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+.gravity-chat-guided .gravity-chat-input { max-height: 20vh; }
+.gravity-chat-guided .gravity-chat-guidance-disclosure[open] { max-height: min(25vh, 220px); }
+
+@container conversation (max-width: 1120px) {
+  .gravity-chat-panel-actions .chat-context-toggle,
+  .gravity-chat-context-column .chat-context-close { display: inline-flex; }
+  .gravity-chat-workspace .chat-context-scrim {
+    display: block;
+    position: absolute;
+    inset: 0;
+    z-index: 31;
+    background: rgb(5 17 38 / 18%) !important;
+    border: none;
+    box-shadow: none;
+    transform: none;
+    border-radius: 16px;
+  }
+  .gravity-chat-workspace .gravity-chat-context-column {
+    display: none;
+    position: absolute;
+    z-index: 32;
+    inset: 0 0 0 auto;
+    width: min(360px, 90%);
+    gap: 8px;
+    padding: 10px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    box-shadow: -10px 0 32px #0002;
+  }
+  .gravity-chat-workspace .gravity-chat-context-column[data-open="true"] { display: flex; }
+  .gravity-chat-workspace:has(.gravity-chat-expanded) > .chat-context-scrim {
+    position: fixed;
+    inset: var(--win-chrome-h, 12px) 12px 12px;
+    z-index: 101;
+  }
+  .gravity-chat-workspace:has(.gravity-chat-expanded) > .gravity-chat-context-column {
+    position: fixed;
+    inset: var(--win-chrome-h, 12px) 12px 12px auto;
+    z-index: 102;
+  }
+  .gravity-chat-context-column .chat-context-close { align-self: flex-end; }
+}
+@container chat-tools (max-width: 1050px) {
+  .gravity-chat-panel-actions .chat-more { display: inline-flex; }
+  .gravity-chat-panel-actions .chat-more-search { display: flex; }
+  .gravity-chat-panel-actions .chat-share-tools > button:not(.chat-more),
+  .gravity-chat-panel-actions .chat-search-trigger { display: none; }
+}
+@container chat-tools (max-width: 810px) {
+  .gravity-chat-panel-header > div:first-child { display: none; }
+  .gravity-chat-panel-actions { margin-inline: auto; }
+}
+@media (max-height: 810px), (max-width: 1300px) {
+  .creation-tools-actions > span { display: none; }
+  .gravity-app-main .creation-tools-actions .creation-action {
+    min-height: 34px;
+    padding: 5px 10px;
+    font-size: 13px;
+  }
+  .gravity-chat-page.gravity-chat-guided { padding-top: 6px; }
+  .gravity-chat-guided .gravity-chat-heading h1 { font-size: 22px; }
+  .gravity-chat-guided .gravity-chat-heading-actions button { min-height: 34px; height: 34px; }
+  .gravity-chat-guided .gravity-chat-guidance-disclosure { margin-bottom: 4px; }
+  .gravity-chat-guided .gravity-chat-guidance-disclosure > summary { min-height: 26px; }
+  .gravity-chat-guided .gravity-chat-panel-header { padding: 8px 14px; }
+  .gravity-chat-panel-header > div:first-child > div:nth-child(2) { display: none; }
+  .gravity-app-shell.gravity-glass-workspace .gravity-chat-guided .gravity-chat-panel > .gravity-chat-panel-header:first-child {
+    min-height: 52px;
+  }
+  .gravity-chat-guided .gravity-chat-messages { padding: 14px 16px; }
+  .gravity-chat-guided .gravity-recent-conversations { padding: 12px; }
+  .gravity-chat-guided .gravity-recent-conversations h2 { font-size: 16px; margin-bottom: 4px; }
+}

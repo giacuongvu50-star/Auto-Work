@@ -1,0 +1,108 @@
+.gravity-workspace-status [data-status-tone="review"] { --status-tone: #c0afd9; }
+.gravity-workspace-status [data-status-tone="publish"] { --status-tone: #8ec6bc; }
+:root[data-theme="light"] .gravity-workspace-status [data-status-tone="review"] { --status-tone: #705987; }
+:root[data-theme="light"] .gravity-workspace-status [data-status-tone="publish"] { --status-tone: #366e65; }
+/* Compact status summary: typography and spacing carry the hierarchy. */
+.gravity-navigation-column .gravity-workspace-status {
+  --status-surface: color-mix(in srgb, var(--background) 35%, var(--card));
+  height: auto;
+  padding: 16px 14px 14px;
+  border-radius: 16px;
+  background: linear-gradient(145deg, color-mix(in srgb, var(--primary) 10%, var(--status-surface)), var(--status-surface) 65%);
+  border-color: color-mix(in srgb, var(--primary) 13%, transparent);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--primary) 16%, transparent);
+}
+.gravity-navigation-column .gravity-status-title { gap: 10px; padding: 0 4px 4px; }
+.gravity-navigation-column .gravity-status-title > div { min-width: 0; }
+.gravity-navigation-column .gravity-status-title strong { display: block; font-size: 15px; font-weight: 600; line-height: 1.5; }
+.gravity-navigation-column .gravity-status-title small { margin-top: 2px; line-height: 1.5; }
+.gravity-navigation-column .gravity-status-symbol { width: 34px; height: 34px; flex: 0 0 34px; display: grid; place-items: center; color: var(--primary); background: transparent; }
+.gravity-navigation-column .gravity-status-tasks { margin: 14px 0 12px; display: grid; gap: 8px; }
+.gravity-navigation-column .gravity-status-tasks button {
+  min-height: 46px; padding: 10px 12px; gap: 10px; border-radius: 10px;
+  border: 1px solid color-mix(in srgb, var(--status-tone) 14%, transparent);
+  background: linear-gradient(110deg, color-mix(in srgb, var(--status-tone) 21%, var(--status-surface)), color-mix(in srgb, var(--status-tone) 10%, var(--status-surface))); color: var(--foreground); cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
+}
+.gravity-navigation-column .gravity-status-tasks button:hover { background: color-mix(in srgb, var(--status-tone) 23%, var(--card)); color: var(--foreground); }
+.gravity-navigation-column .gravity-status-tasks button[aria-current="page"] { background: linear-gradient(110deg, color-mix(in srgb, var(--status-tone) 28%, var(--status-surface)), color-mix(in srgb, var(--status-tone) 15%, var(--status-surface))); color: var(--foreground); border-color: color-mix(in srgb, var(--status-tone) 38%, var(--card)); }
+.gravity-navigation-column .gravity-status-tasks strong { font-size: 17px; font-weight: 600; min-width: 24px; padding: 0; text-align: right; line-height: 1.5;
+  background: transparent; color: var(--status-tone); }
+.gravity-navigation-column .gravity-status-tasks svg { flex-shrink: 0; }
+.gravity-navigation-column:not(.is-folded) .gravity-status-tasks svg:first-child { width: 18px; height: 18px; padding: 0; background: transparent; color: var(--status-tone); }
+.gravity-navigation-column .gravity-status-tasks svg:last-child { opacity: .6; }
+.gravity-navigation-column .gravity-status-next {
+  min-height: 42px; padding: 10px 12px; border: 1px solid color-mix(in srgb, var(--primary) 28%, transparent); border-radius: 10px;
+  cursor: pointer; transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
+  background: linear-gradient(110deg, color-mix(in srgb, var(--primary) 33%, var(--status-surface)), color-mix(in srgb, var(--primary) 18%, var(--status-surface))); color: var(--foreground); text-align: left;
+  font-size: 13px; font-weight: 600; line-height: 1.5;
+}
+.gravity-navigation-column .gravity-status-next svg { flex-shrink: 0; width: 24px; height: 24px; padding: 4px; border-radius: 50%; background: color-mix(in srgb, var(--primary) 14%, transparent); }
+.gravity-navigation-column .gravity-status-next:hover { background: color-mix(in srgb, var(--primary) 30%, var(--card)); border-color: var(--primary); }
+.gravity-navigation-column .gravity-workspace-status button:active { filter: brightness(.94); }
+.gravity-navigation-column .gravity-workspace-status button:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.gravity-navigation-column.is-folded .gravity-workspace-status { height: auto; padding: 8px 6px; }
+.gravity-navigation-column.is-folded .gravity-status-title { display: none; }
+.gravity-navigation-column.is-folded .gravity-status-tasks { margin: 0; gap: 6px; }
+.gravity-navigation-column.is-folded .gravity-status-tasks button { min-height: 36px; padding: 6px 4px; gap: 5px; border-radius: 10px; }
+.gravity-navigation-column.is-folded .gravity-status-tasks strong { font-size: 14px; min-width: auto; padding: 0; }
+/* 展开「全部工具」时保持清晰字号与点击热区，不再压成过小的 11px 胶囊 */
+.gravity-navigation-column.is-all-tools .gravity-workspace-status { padding: 11px 12px; }
+.gravity-navigation-column.is-all-tools .gravity-status-title { display: none; }
+.gravity-navigation-column.is-all-tools .gravity-status-tasks { margin: 0 0 8px; grid-template-columns: 1fr 1fr; gap: 8px; }
+.gravity-navigation-column.is-all-tools .gravity-status-tasks button { min-height: 40px; padding: 8px 8px; gap: 4px; font-size: 13px; font-weight: 500; white-space: nowrap; }
+.gravity-navigation-column.is-all-tools .gravity-status-tasks svg { display: none; }
+.gravity-navigation-column.is-all-tools .gravity-status-tasks strong { font-size: 16px; font-weight: 700; min-width: auto; }
+.gravity-navigation-column.is-all-tools .gravity-status-next { min-height: 38px; padding: 8px 12px; font-size: 13px; }
+.gravity-navigation-column .gravity-status-tasks button[data-has-items="true"] {
+  border-color: color-mix(in srgb, var(--status-tone) 38%, transparent);
+  background: linear-gradient(110deg, color-mix(in srgb, var(--status-tone) 28%, var(--status-surface)), color-mix(in srgb, var(--status-tone) 15%, var(--status-surface)));
+}
+.gravity-navigation-column .gravity-status-tasks button[data-has-items="true"] strong {
+  font-weight: 700;
+}
+@media(max-height:850px) {
+  .gravity-navigation-column .gravity-workspace-status { padding: 12px; }
+  .gravity-navigation-column .gravity-status-tasks { margin-top: 8px; margin-bottom: 8px; }
+  .gravity-navigation-column .gravity-status-tasks button { min-height: 38px; }
+}
+@media(prefers-reduced-motion:reduce) { .gravity-navigation-column .gravity-status-tasks button, .gravity-navigation-column .gravity-status-next { transition: none; } }
+@media(forced-colors:active) { .gravity-navigation-column .gravity-status-next { border: 1px solid ButtonText; } }
+
+/* 侧栏「审核中心」待审角标：展开态靠右展示，收起态作为图标右上角徽标展示 */
+.gravity-app-nav-link { position: relative; }
+.gravity-nav-badge {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  font-style: normal;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  background: #7c3aed;
+  color: #ffffff;
+  box-shadow: 0 2px 6px rgba(124, 58, 237, 0.28);
+  flex-shrink: 0;
+}
+.gravity-app-nav-link.is-active .gravity-nav-badge {
+  background: #6d28d9;
+  color: #ffffff;
+  box-shadow: 0 2px 8px rgba(109, 40, 217, 0.36);
+}
+.is-folded .gravity-nav-badge {
+  position: absolute;
+  top: 2px;
+  right: 5px;
+  margin-left: 0;
+  min-width: 15px;
+  height: 15px;
+  padding: 0 4px;
+  font-size: 9.5px;
+  box-shadow: 0 0 0 2px var(--frost-solid, #ffffff), 0 2px 6px rgba(109, 40, 217, 0.34);
+}

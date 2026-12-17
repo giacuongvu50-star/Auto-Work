@@ -1,0 +1,33 @@
+.marketing-video { padding: 24px; color: var(--foreground); background: var(--card); border: 1px solid var(--border); border-radius: 16px; }
+.marketing-video-heading { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 24px; }
+.marketing-video-heading > svg { flex-shrink: 0; color: var(--primary); margin-top: 4px; }
+.marketing-video h2 { font-size: 22px; font-weight: 700; line-height: 1.4; }
+.marketing-video h3, .marketing-video legend { font-size: 19px; font-weight: 650; }
+.marketing-video p { color: var(--muted-foreground); font-size: 15px; line-height: 1.7; margin-top: 8px; max-width: 72ch; }
+.marketing-video-grid { display: grid; grid-template-columns: minmax(260px, .9fr) minmax(320px, 1.2fr); gap: 32px; margin-top: 24px; }
+.marketing-video fieldset { min-width: 0; border: 0; padding: 0; }
+.marketing-video label { display: block; font-size: 15px; font-weight: 600; margin: 18px 0 8px; }
+.marketing-video label span { color: var(--muted-foreground); font-weight: 400; }
+.marketing-video-url { display: flex; align-items: center; gap: 8px; }
+.marketing-video-url input { min-width: 0; flex: 1; }
+.marketing-video textarea { resize: vertical; line-height: 1.8; }
+#marketing-brief { min-height: 230px; }
+#marketing-reference { min-height: 90px; }
+#marketing-script { min-height: 250px; }
+.marketing-video-brief > button { margin-top: 20px; }
+.marketing-video details { margin-top: 12px; font-size: 15px; color: var(--muted-foreground); overflow-wrap: anywhere; }
+.marketing-video summary { cursor: pointer; }
+.marketing-video select { border: 1px solid var(--input); background: var(--background); border-radius: 10px; padding: 8px 12px; color: var(--foreground); }
+.marketing-video-results { min-width: 0; }
+.marketing-video-results-heading { margin-bottom: 20px; }
+.marketing-video-candidate-nav { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding-block: 12px; border-block: 1px solid var(--border); font-variant-numeric: tabular-nums; }
+.marketing-video-angle { margin-bottom: 16px; }
+.marketing-video-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 18px; }
+.marketing-video-output { border-top: 1px solid var(--border); padding-top: 20px; margin-top: 24px; }
+.marketing-video-output > button { margin-top: 12px; }
+.marketing-video-empty { padding: 32px 0; }
+.marketing-video-empty button { margin-top: 16px; }
+.marketing-video .marketing-video-status { display: flex; gap: 8px; align-items: center; max-width: none; padding-top: 20px; color: var(--foreground); }
+.marketing-video .marketing-video-error { color: var(--destructive); overflow-wrap: anywhere; }
+@media (max-width: 1100px) { .marketing-video-grid { grid-template-columns: minmax(0, 1fr); } .marketing-video { padding: 20px; } }
+@media (prefers-reduced-motion: reduce) { .marketing-video .animate-spin { animation: none; } }

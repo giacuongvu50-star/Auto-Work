@@ -1,0 +1,95 @@
+{
+  "manifest_version": 3,
+  "name": "Gravity 发布与数据采集",
+  "version": "0.9.0",
+  "minimum_chrome_version": "120",
+  "description": "为 Gravity 执行小红书、知乎、抖音与 B站的发布，以及小红书、知乎、抖音与 B站的作品指标采集；业务数据统一由 Gravity 服务端保存。",
+  "permissions": [
+    "debugger",
+    "nativeMessaging",
+    "cookies",
+    "storage",
+    "alarms",
+    "webRequest",
+    "background"
+  ],
+  "host_permissions": [
+    "https://www.xiaohongshu.com/*",
+    "https://creator.xiaohongshu.com/*",
+    "https://www.zhihu.com/*",
+    "https://zhuanlan.zhihu.com/*",
+    "https://www.douyin.com/*",
+    "https://www.bilibili.com/*",
+    "https://bilibili.com/*",
+    "https://member.bilibili.com/*",
+    "https://creator.douyin.com/*",
+    "https://douhot.douyin.com/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_popup": "popup.html"
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://creator.xiaohongshu.com/*"],
+      "js": ["content.js"],
+      "run_at": "document_end"
+    },
+    {
+      "matches": ["https://www.bilibili.com/*"],
+      "js": ["content.js"],
+      "run_at": "document_end"
+    },
+    {
+      "matches": [
+        "https://creator.xiaohongshu.com/*"
+      ],
+      "js": [
+        "creator-identity.js"
+      ],
+      "run_at": "document_start",
+      "world": "MAIN"
+    },
+    {
+      "matches": [
+        "https://zhuanlan.zhihu.com/*",
+        "https://www.zhihu.com/creator/*",
+        "https://www.zhihu.com/question/*",
+        "https://www.zhihu.com/pin/*"
+      ],
+      "js": [
+        "zhihu-identity.js"
+      ],
+      "run_at": "document_start",
+      "world": "MAIN"
+    },
+    {
+      "matches": [
+        "https://creator.douyin.com/*",
+        "https://www.douyin.com/*"
+      ],
+      "js": [
+        "douyin-identity.js"
+      ],
+      "run_at": "document_start",
+      "world": "MAIN"
+    },
+    {
+      "matches": [
+        "https://www.xiaohongshu.com/*",
+        "https://www.zhihu.com/*",
+        "https://zhuanlan.zhihu.com/*",
+        "https://www.douyin.com/*",
+        "https://member.bilibili.com/*",
+        "https://creator.douyin.com/*",
+        "https://douhot.douyin.com/*"
+      ],
+      "js": [
+        "content.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ]
+}

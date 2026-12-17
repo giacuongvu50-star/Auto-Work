@@ -1,0 +1,93 @@
+.gravity-planning-page { max-width: none; margin: 0; padding: 26px 12px 30px; }
+.gravity-planning-heading { display: flex; align-items: start; justify-content: space-between; gap: 24px; margin-bottom: 28px; }
+.gravity-planning-heading h1 { font-size: 31px; font-weight: 700; letter-spacing: -.02em; }
+.gravity-planning-heading p { margin-top: 8px; color: var(--muted-foreground); line-height: 1.7; }
+.gravity-planning-heading > span { display: inline-flex; align-items: center; padding: 5px 13px; border-radius: 999px; border: 1px solid var(--glass-border, var(--border)); background: var(--glass-raised, var(--muted)); color: var(--primary); font-size: 13px; font-weight: 500; white-space: nowrap; }
+.gravity-planning-steps { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); border-bottom: 1px solid var(--border); margin-bottom: 28px; }
+.gravity-planning-steps button { display: flex; align-items: center; gap: 12px; padding: 16px 12px; text-align: left; border-bottom: 2px solid transparent; color: var(--muted-foreground); }
+.gravity-planning-steps button:hover { background: var(--muted); }
+.gravity-planning-steps button[aria-current] { border-bottom-color: var(--primary); color: var(--foreground); }
+.gravity-planning-steps small { display: block; font-size: 12px; margin-top: 4px; color: var(--muted-foreground); }
+.gravity-planning-step-number { width: 30px; height: 30px; display: grid; place-items: center; flex-shrink: 0; border: 1px solid var(--border); border-radius: 50%; font-variant-numeric: tabular-nums; }
+.gravity-planning-steps [aria-current] .gravity-planning-step-number { background: var(--primary); border-color: var(--primary); color: var(--primary-foreground); }
+.gravity-planning-focus { padding: 30px 32px; border: 1px solid var(--glass-border, var(--border)); border-radius: 20px; background: var(--glass-pane, var(--card)); backdrop-filter: var(--frost-optics, none); box-shadow: inset 0 1px 0 var(--frost-glint, transparent), 0 12px 30px var(--frost-shadow, transparent); }
+.gravity-planning-focus h2 { font-size: 23px; font-weight: 650; line-height: 1.45; margin-bottom: 14px; text-wrap: balance; }
+.gravity-planning-focus > p { max-width: 70ch; line-height: 1.85; white-space: pre-wrap; overflow-wrap: anywhere; }
+.gravity-planning-facts { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 22px 32px; margin: 24px 0; }
+.gravity-planning-facts dt { font-size: 13px; color: var(--muted-foreground); margin-bottom: 6px; }
+.gravity-planning-facts dd { line-height: 1.75; overflow-wrap: anywhere; }
+.gravity-planning-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
+.gravity-planning-note { color: var(--muted-foreground); font-size: 14px; }
+.gravity-planning-issues { margin: 24px 0; padding-left: 20px; list-style: disc; }
+.gravity-planning-issues li + li { margin-top: 18px; }
+.gravity-planning-issues strong { font-weight: 600; line-height: 1.7; }
+.gravity-planning-issues p { margin-top: 6px; line-height: 1.75; color: var(--muted-foreground); }
+.gravity-planning-tracks article { padding: 22px 0; border-bottom: 1px solid var(--border); }
+.gravity-planning-tracks h3 { font-weight: 650; margin-bottom: 8px; }
+.gravity-planning-tracks p { line-height: 1.75; margin-bottom: 12px; max-width: 70ch; }
+.gravity-planning-conversation { margin-top: 24px; border: 1px solid var(--border); border-radius: 16px; background: var(--card); overflow: hidden; }
+.gravity-planning-conversation > header { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 22px; border-bottom: 1px solid var(--border); }
+.gravity-planning-conversation h2 { display: flex; align-items: center; gap: 10px; font-weight: 600; }
+.gravity-planning-chat-body { height: 600px; max-height: 75vh; min-height: 360px; display: flex; flex-direction: column; }
+.gravity-planning-resume { display: inline-flex; align-items: center; gap: 9px; padding: 10px 18px; margin-top: 16px; border: 1px solid var(--glass-border, var(--border)); border-radius: 999px; background: var(--glass-pane, var(--card)); color: var(--primary); font-size: 14px; font-weight: 500; transition: border-color 150ms ease, background-color 150ms ease, transform 140ms ease; }
+.gravity-planning-resume:hover { border-color: var(--primary-border, var(--primary)); background: var(--glass-raised, var(--accent)); transform: translateY(-1px); text-decoration: none; }
+.gravity-planning-detail { margin-top: 28px; padding-top: 26px; border-top: 1px solid var(--border); }
+.gravity-planning-report > .flex { flex-wrap: wrap; gap: 16px; }
+.gravity-planning-report .gravity-page-eyebrow { display: none; }
+.gravity-planning-page button:focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; }
+@media (max-width: 800px) {
+ .gravity-planning-page { padding: 20px 16px; }
+ .gravity-planning-heading { gap: 12px; }
+ .gravity-planning-heading h1 { font-size: 24px; }
+ .gravity-planning-steps { grid-template-columns: repeat(2,minmax(0,1fr)); }
+ .gravity-planning-focus { padding: 22px 18px; }
+ .gravity-planning-focus h2 { font-size: 21px; }
+ .gravity-planning-facts { grid-template-columns: minmax(0,1fr); }
+ .gravity-planning-actions button { white-space: normal; height: auto; min-height: 40px; }
+}
+
+.gravity-planning-stale { display: flex; align-items: center; flex-wrap: wrap; gap: 16px; padding: 16px 20px; margin-bottom: 20px; background: var(--warning-bg); color: var(--warning-text); border: 1px solid var(--warning-border); border-radius: 12px; }
+/* 覆盖旧工作空间按钮的固定亮色文字，保持两种主题的对比度。 */
+.gravity-app-shell.gravity-glass-workspace .gravity-app-main .gravity-planning-steps button { color: var(--muted-foreground); }
+.gravity-app-shell.gravity-glass-workspace .gravity-app-main .gravity-planning-steps button[aria-current] { color: var(--foreground); }
+.gravity-app-shell.gravity-glass-workspace .gravity-app-main .gravity-planning-page .gravity-ui-button:is([data-variant="outline"],[data-variant="ghost"]) { color: var(--foreground); }
+.gravity-app-shell.gravity-glass-workspace .gravity-app-main .gravity-planning-page .gravity-ui-button[data-variant="default"] { background: var(--primary); color: var(--primary-foreground); }
+.gravity-app-shell.gravity-glass-workspace .gravity-app-main .gravity-planning-resume { color: var(--primary); }
+
+/* 方向按阅读顺序展开；铺满工作区宽度，消除宽屏两侧多余空边。 */
+.gravity-app-main > .gravity-planning-page:not(.hidden) { max-width: none; }
+.gravity-direction-editor { min-width: 0; }
+.gravity-direction-fields { min-width: 0; border: 0; padding: 0; margin-top: 24px; }
+.gravity-direction-row { display: grid; grid-template-columns: 128px minmax(0, 1fr); gap: 24px; padding: 20px 0; border-top: 1px solid var(--border); }
+.gravity-direction-row h3 { font-size: 15px; font-weight: 600; line-height: 1.8; padding-top: 8px; }
+.gravity-direction-row .gravity-planning-note { margin-top: 4px; font-size: 13px; }
+.gravity-direction-editor textarea { display: block; width: 100%; min-height: 56px; resize: none; overflow: hidden; padding: 8px 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--background); color: var(--foreground); font: inherit; font-size: 15px; line-height: 1.8; overflow-wrap: anywhere; caret-color: var(--primary); }
+.gravity-direction-editor textarea:hover { border-color: var(--input); }
+.gravity-direction-editor :is(textarea, button):focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; }
+.gravity-direction-editor :disabled { opacity: .55; cursor: not-allowed; }
+.gravity-direction-topics { display: grid; gap: 12px; min-width: 0; }
+.gravity-direction-topic { display: flex; align-items: start; gap: 8px; }
+.gravity-direction-topic textarea { flex: 1; min-width: 0; }
+.gravity-direction-topic > button { flex-shrink: 0; }
+.gravity-direction-topics > button { justify-self: start; }
+.gravity-direction-channels { display: flex; flex-wrap: wrap; gap: 12px; }
+.gravity-direction-channel { border: 1px solid var(--border); border-radius: 10px; min-width: 156px; background: var(--background); }
+.gravity-direction-channel[data-selected="true"] { border-color: var(--primary); background: var(--primary-soft, var(--accent)); }
+.gravity-direction-channel > button { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 76px; padding: 12px; text-align: left; }
+.gravity-direction-channel > button:hover { background: var(--muted); border-radius: 10px; }
+.gravity-direction-channel > button > span:nth-child(2) { flex: 1; font-size: 15px; font-weight: 600; }
+.gravity-direction-channel small { display: block; margin-top: 4px; font-size: 12px; font-weight: 400; color: var(--muted-foreground); font-variant-numeric: tabular-nums; }
+.gravity-direction-channel-order { display: flex; justify-content: end; padding: 0 8px 8px; gap: 8px; }
+.gravity-direction-channel-order button { display: grid; place-items: center; width: 32px; height: 28px; border-radius: 6px; }
+.gravity-direction-channel-order button:hover:enabled { background: var(--muted); }
+.gravity-direction-footer { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px; padding-top: 20px; border-top: 1px solid var(--border); }
+.gravity-direction-footer .gravity-planning-actions { margin: 0; }
+.gravity-direction-feedback { margin: 8px 0 16px; line-height: 1.7; }
+.gravity-direction-feedback[role="alert"] { color: var(--destructive); }
+.gravity-app-shell.gravity-glass-workspace .gravity-app-main .gravity-direction-channel button { color: var(--foreground); }
+@media (max-width: 760px) {
+ .gravity-direction-row { grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 16px 0; }
+ .gravity-direction-row h3 { padding: 0; }
+ .gravity-direction-channel { flex: 1 1 156px; min-width: 0; }
+ .gravity-direction-footer > button { padding-left: 0; }
+}

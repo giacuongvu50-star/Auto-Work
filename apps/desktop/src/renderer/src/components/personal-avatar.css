@@ -1,0 +1,9 @@
+.personal-avatar-row { flex-wrap: wrap; }
+.personal-avatar-editor { display: flex; align-items: center; gap: 16px; min-width: 0; }
+.personal-avatar-preview { display: grid; place-items: center; width: 64px; height: 64px; flex: none; border-radius: 50%; overflow: hidden; background: var(--accent); color: var(--primary); }
+.personal-avatar-preview img { width: 100%; height: 100%; object-fit: cover; }
+.personal-avatar-controls { min-width: 0; }
+.personal-avatar-actions button { color: var(--foreground); }
+.personal-avatar-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.personal-avatar-message { margin: 8px 0 0; font-size: 13px; line-height: 1.6; max-width: 34ch; overflow-wrap: anywhere; }
+@media (max-width: 640px) { .personal-avatar-row { align-items: flex-start; flex-direction: column; } }

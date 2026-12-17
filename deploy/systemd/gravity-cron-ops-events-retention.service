@@ -1,0 +1,12 @@
+# 引力场 cron:运维事件聚合表的保留期清理(保留 30 天)
+# 配套:lib/opsEvents.ts + issue #343(admin「服务健康」区那张表)
+[Unit]
+Description=Gravity cron: ops_events retention cleanup
+After=network-online.target
+
+[Service]
+Type=oneshot
+EnvironmentFile=/etc/gravity/cron.env
+ExecStart=/usr/bin/curl -fsS -X POST -H "X-Cron-Secret: ${CRON_SECRET}" \
+  http://127.0.0.1:3000/api/v1/cron/ops-events-retention
+TimeoutStartSec=60s

@@ -1,0 +1,14 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "jsx": "react-jsx",
+    "types": ["node"],
+    "paths": {
+      "@/*": ["./src/renderer/src/*"],
+      "@gravity/core": ["../../packages/core/src/index.ts"],
+      "@gravity/core/db": ["../../packages/core/src/db/schema.ts"]
+    }
+  },
+  "include": ["src", "electron.vite.config.ts"]
+}

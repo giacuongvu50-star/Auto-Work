@@ -1,0 +1,48 @@
+{
+  "name": "gravity",
+  "version": "0.1.0",
+  "private": true,
+  "packageManager": "pnpm@10.23.0",
+  "scripts": {
+    "dev": "pnpm --filter @gravity/desktop dev",
+    "dev:site": "pnpm --filter @gravity/site dev",
+    "build": "pnpm --filter @gravity/desktop build",
+    "build:site": "pnpm --filter @gravity/site build",
+    "typecheck": "pnpm -r typecheck",
+    "test": "vitest run",
+    "test:unit": "vitest run --config vitest.unit.config.mts",
+    "test:unit:watch": "vitest --config vitest.unit.config.mts",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage",
+    "check:schema-sync": "node scripts/check-schema-sync.mjs",
+    "check:docs-numbering": "node scripts/check-docs-numbering.mjs",
+    "check:quality": "node scripts/check-code-quality.mjs",
+    "verify": "pnpm typecheck && pnpm check:schema-sync && pnpm check:quality && pnpm --filter @gravity/desktop build && pnpm --filter @gravity/desktop build:bundle-check",
+    "verify:all": "pnpm verify && pnpm test"
+  },
+  "devDependencies": {
+    "@testcontainers/postgresql": "^12.1.0",
+    "@types/node": "^26.2.0",
+    "@vitest/coverage-v8": "^4.1.11",
+    "testcontainers": "^12.1.0",
+    "typescript": "^7.0.2",
+    "vitest": "^4.1.11"
+  },
+  "pnpm": {
+    "overrides": {
+      "sharp": "^0.35.5",
+      "source-map-js": "^1.2.2",
+      "tar": "^7.5.21",
+      "undici@6": "^6.28.1",
+      "undici@7": "^7.29.1",
+      "undici@8": "^8.10.2",
+      "ip-address": "^10.7.1",
+      "brace-expansion@1": "^1.1.21",
+      "brace-expansion@2": "^2.1.7",
+      "brace-expansion@5": "^5.0.12",
+      "@grpc/grpc-js": "^1.14.5",
+      "http-cache-semantics": "^4.3.0",
+      "@electron/get>global-agent": "4.1.3"
+    }
+  }
+}

@@ -1,0 +1,6 @@
+/** Highlight one changed span without quadratic diff work on long articles. */
+export function changedSpan(left:string,right:string){let start=0;while(start<left.length&&start<right.length&&left[start]===right[start])start++;let end=0;while(end<left.length-start&&end<right.length-start&&left[left.length-1-end]===right[right.length-1-end])end++;return {start,leftEnd:left.length-end,rightEnd:right.length-end};}
+export default function TextComparison({left,right,leftLabel='历史版本',rightLabel='当前版本'}:{left:string;right:string;leftLabel?:string;rightLabel?:string}){
+ const d=changedSpan(left,right);
+ return <div><p className="my-2 text-xs text-muted-foreground">{left===right?'两个版本一致':'高亮标出发生变化的范围；空白处表示该版本没有这段内容。'}</p><div className="grid gap-4 md:grid-cols-2">{[{text:left,label:leftLabel,end:d.leftEnd},{text:right,label:rightLabel,end:d.rightEnd}].map(item=><section key={item.label} aria-label={item.label} className="min-w-0"><h5 className="mb-2 text-sm font-medium">{item.label}</h5><p className="whitespace-pre-wrap break-words text-sm leading-relaxed">{item.text.slice(0,d.start)}<mark className="bg-primary/20 text-foreground">{item.text.slice(d.start,item.end)}</mark>{item.text.slice(item.end)}</p></section>)}</div></div>;
+}

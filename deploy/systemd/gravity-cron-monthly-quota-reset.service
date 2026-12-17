@@ -1,0 +1,12 @@
+# 引力场 cron:配额周期重置 service
+# 配套:docs/24- §5.5
+[Unit]
+Description=Gravity cron: monthly quota reset
+After=network-online.target
+
+[Service]
+Type=oneshot
+EnvironmentFile=/etc/gravity/cron.env
+ExecStart=/usr/bin/curl -fsS -X POST -H "X-Cron-Secret: ${CRON_SECRET}" \
+  http://127.0.0.1:3000/api/v1/cron/monthly-quota-reset
+TimeoutStartSec=120s

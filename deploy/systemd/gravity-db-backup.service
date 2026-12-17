@@ -1,0 +1,16 @@
+[Unit]
+OnFailure=gravity-db-backup-alert.service
+Description=Gravity PostgreSQL encrypted offsite backup
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=gravity-backup
+UMask=0077
+EnvironmentFile=/etc/gravity/backup.env
+ExecStart=/bin/bash /opt/gravity/deploy/database/backup.sh
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/gravity-backups

@@ -1,0 +1,19 @@
+/* Three complete modules, with steady spacing rather than an empty rail. */
+.gravity-app-nav-group {margin:6px 0 12px}
+.gravity-app-nav-toggle {min-height:56px;padding:10px 12px}
+.gravity-app-nav-items {margin:8px 0 16px 18px;padding-left:10px}
+.gravity-app-nav-link {min-height:44px;padding:8px 12px;margin:3px 0}
+.gravity-app-nav-count {min-width:24px}
+.gravity-profile-menu {max-height:min(560px,calc(100dvh - 170px));overflow-y:auto;overflow-x:hidden}
+.gravity-profile-row {display:grid;grid-template-columns:minmax(0,1fr) 28px 28px;gap:4px;align-items:center;min-width:0;padding-block:3px}
+.gravity-profile-row .gravity-profile-action {display:grid;place-items:center;width:28px;height:28px;min-width:28px;min-height:28px;padding:0;border-radius:8px;flex-shrink:0}
+@media(min-height:1100px) {
+  .gravity-app-nav-toggle {min-height:56px}
+  .gravity-app-nav-link {min-height:46px;margin:3px 0}
+  .gravity-app-nav-group {margin-bottom:12px}
+}
+@media(max-height:800px) {
+  .gravity-app-nav-toggle {min-height:50px}
+  .gravity-app-nav-link {min-height:42px;margin:3px 0}
+  .gravity-app-nav-items {margin-block:6px 10px}
+}

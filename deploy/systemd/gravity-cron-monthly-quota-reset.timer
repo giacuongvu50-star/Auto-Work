@@ -1,0 +1,14 @@
+# 引力场 cron:配额周期重置(每月 1 号 00:10,Asia/Shanghai)
+# 配套:docs/22- §6 + docs/24- §5.5
+# 安装:sudo cp deploy/systemd/gravity-cron-monthly-quota-reset.{timer,service} /etc/systemd/system/
+#      sudo systemctl daemon-reload && sudo systemctl enable --now gravity-cron-monthly-quota-reset.timer
+[Unit]
+Description=Gravity cron: monthly quota reset (1st 00:10)
+
+[Timer]
+OnCalendar=*-01T00:10:00
+Asia/Shanghai
+Persistent=true
+
+[Install]
+WantedBy=timers.target

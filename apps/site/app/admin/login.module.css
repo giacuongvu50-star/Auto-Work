@@ -1,0 +1,41 @@
+.activeTab{padding:10px 0 14px;border-bottom:2px solid #a6cadb;font-size:14px;color:#f4f3f9}
+.form{display:flex;flex-direction:column;gap:9px}
+.form label{font-size:13px;font-weight:500;margin-top:13px;color:#dedbe6}
+.form input{box-sizing:border-box;width:100%;height:51px;border:1px solid #35313f;border-radius:7px;padding:0 14px;background:#131219;color:#f4f3f9;font:inherit;font-size:14px;caret-color:#b4d1df;transition:border-color .2s,background .2s}
+.form input::placeholder{color:#aaa4b6;opacity:1}
+.form input:hover{border-color:#576875}.form input:focus{outline:none;border-color:#97bacb;box-shadow:0 0 0 3px #9bbccc1f}
+.password{position:relative}.password input{padding-right:52px}.password button{position:absolute;right:6px;top:6px;width:39px;height:39px;display:grid;place-items:center;background:none;color:#b3aebd;border:0;cursor:pointer}
+.submit{width:100%;min-height:51px;margin-top:23px;font:inherit;font-size:14px;font-weight:550;display:flex;align-items:center;justify-content:center;gap:12px;cursor:pointer}
+.submit:disabled{opacity:.6;cursor:wait}
+.note{display:flex;align-items:flex-start;gap:10px;margin:30px 0 0;padding-top:21px;border-top:1px solid #2b2936;font-size:12px;line-height:1.9;color:#a9a4b5}.note svg{flex:none;margin-top:3px}
+.error{border:1px solid #78465b;background:#321f2b;color:#ffcbda;border-radius:8px;padding:12px 14px;font-size:13px;line-height:1.7}
+.spinner{animation:admin-auth-spin .8s linear infinite}@keyframes admin-auth-spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.spinner{animation:none}}
+
+/* Keep the login task reachable in embedded browsers and short windows. */
+.page:global(.gravity-ambient) :global(.entry){min-height:100dvh;grid-template-columns:minmax(0,1.1fr) minmax(360px,1fr);grid-template-rows:auto 1fr}
+.page:global(.gravity-ambient) :global(.entry-top){position:relative;inset:auto;grid-column:1/-1;height:72px;border-bottom:1px solid var(--line)}
+.page:global(.gravity-ambient) :global(.entry-art){min-height:0;padding:48px 9% 80px}
+.page:global(.gravity-ambient) :global(.entry-form-area){min-width:0;padding:32px clamp(24px,4vw,64px) 40px}
+.page:global(.gravity-ambient) :global(.entry-form){max-width:410px}
+.page:global(.gravity-ambient) :global(.segmented){margin-bottom:24px;min-height:40px}
+.page .activeTab{padding:0 0 12px}
+.page:global(.gravity-ambient) :global(.entry-form)>p{margin:12px 0 24px}
+.page .note{margin-top:24px;padding-top:16px;font-size:13px;line-height:1.7}
+.page .form label{font-size:14px}
+.page .form input{font-size:16px}
+@media(max-height:760px){
+ .page:global(.gravity-ambient) :global(.entry-top){height:64px}
+ .page:global(.gravity-ambient) :global(.entry-form-area){padding-top:24px;padding-bottom:24px;align-items:flex-start}
+ .page:global(.gravity-ambient) :global(.segmented){margin-bottom:16px}
+ .page:global(.gravity-ambient) :global(.entry-form)>p{margin:8px 0 16px}
+ .page .form{gap:8px}.page .form label{margin-top:8px}.page .submit{margin-top:16px}.page .note{margin-top:16px;padding-top:12px}
+}
+@media(max-width:760px){
+ .page:global(.gravity-ambient) :global(.entry){display:flex;flex-direction:column}
+ .page:global(.gravity-ambient) :global(.entry-top){flex-shrink:0;padding:0 24px}
+ .page:global(.gravity-ambient) :global(.entry-art){display:none}
+ .page:global(.gravity-ambient) :global(.entry-form-area){flex:1;align-items:flex-start;padding:32px 24px}
+ .page:global(.gravity-ambient) :global(.entry-form){max-width:410px}
+ .page:global(.gravity-ambient) :global(.entry-top .context){display:none}
+}

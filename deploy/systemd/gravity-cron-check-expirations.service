@@ -1,0 +1,10 @@
+[Unit]
+Description=Gravity cron: subscription expiration check
+After=network-online.target
+
+[Service]
+Type=oneshot
+EnvironmentFile=/etc/gravity/cron.env
+ExecStart=/usr/bin/curl -fsS -X POST -H "X-Cron-Secret: ${CRON_SECRET}" \
+  http://127.0.0.1:3000/api/v1/cron/check-expirations
+TimeoutStartSec=120s

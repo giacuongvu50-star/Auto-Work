@@ -1,0 +1,20 @@
+.gravity-available-connections { display: grid; gap: 12px; }
+.gravity-accounts-redesign .gravity-account-connection {
+  --channel-color: var(--primary);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px;
+  border: 1px solid color-mix(in srgb, var(--channel-color) 72%, var(--border));
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--channel-color) 7%, var(--background));
+}
+.gravity-accounts-redesign .gravity-account-connection[data-channel="xiaohongshu"] { --channel-color: #df4660; }
+.gravity-accounts-redesign .gravity-account-connection[data-channel="bilibili"] { --channel-color: #d85d9b; }
+.gravity-accounts-redesign .gravity-account-connection[data-channel="douyin"] { --channel-color: #168c93; }
+.gravity-accounts-redesign .gravity-account-connection[data-channel="zhihu"] { --channel-color: #397bd4; }
+.gravity-account-connection > button { flex-shrink: 0; }
+@media (max-width: 850px) {
+  .gravity-accounts-redesign .gravity-account-connection { flex-wrap: wrap; }
+}

@@ -1,0 +1,31 @@
+# 引力场官网 + API(systemd 单元,技术方案 §3.9)
+# 安装:sudo cp deploy/systemd/gravity-site.service /etc/systemd/system/
+#      sudo systemctl daemon-reload && sudo systemctl enable --now gravity-site
+[Unit]
+Description=引力场 Gravity 官网 + API(Next.js)
+After=network.target
+
+[Service]
+# 注意 WorkingDirectory 必须在 apps/site:next start 在该目录找 .next 产物
+WorkingDirectory=/opt/gravity-deploy/current/apps/site
+ExecStart=/usr/bin/node /opt/gravity-deploy/current/node_modules/.bin/next start -H 127.0.0.1 -p 3000
+Environment=NODE_ENV=production
+# 必须配合 Caddy 专用来源头覆盖与回环监听。
+Environment=ADMIN_TRUST_PROXY=caddy
+# 在 database.env 配置 ADMIN_PUBLIC_ORIGIN=https://实际域名（必须与浏览器地址一致）。
+# 回环 PostgreSQL(只监听 127.0.0.1,不对公网开放)
+EnvironmentFile=/etc/gravity/database.env
+# database.env 须为 0600，角色切换见 deploy/database/README.md
+# 管理后台登录密码(生产必须配置,缺省会拒绝登录)
+Environment=ADMIN_PASSWORD=请替换
+# cron 密钥。**site 进程自己也必须有**:/api/v1/cron/* 的 withCronAuth 用它校验
+# X-Cron-Secret,缺了会一律返回 500 —— 5 个定时器全废,管理后台的「手动触发出账」
+# 也会失败。cron 的 *.service 已经引了这个文件,这里引同一份避免两处各写一遍。
+# 前置的 `-` = 文件不存在也不拒绝启动(未配置时接口会明确报「未配置 CRON_SECRET」)。
+EnvironmentFile=-/etc/gravity/cron.env
+Restart=always
+RestartSec=3
+User=gravity
+
+[Install]
+WantedBy=multi-user.target

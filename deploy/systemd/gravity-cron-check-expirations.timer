@@ -1,0 +1,12 @@
+# 引力场 cron:订阅到期扫描(每天 04:00,Asia/Shanghai)
+# 配套:docs/24-cloud-llm-proxy-and-billing.md §6.6
+[Unit]
+Description=Gravity cron: subscription expiration check (4:00 daily)
+
+[Timer]
+OnCalendar=*-*-* 04:00:00
+Asia/Shanghai
+Persistent=true
+
+[Install]
+WantedBy=timers.target

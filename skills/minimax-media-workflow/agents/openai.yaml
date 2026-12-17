@@ -1,0 +1,4 @@
+interface:
+  display_name: "MiniMax 图片与视频工作流"
+  short_description: "规划、检查和接入 MiniMax 图片、H3 与 Hailuo 视频"
+  default_prompt: "按 MiniMax 图片与视频工作流检查当前方案，保留用户选定的模型、素材和文案，并区分已接入能力与后续扩展。"

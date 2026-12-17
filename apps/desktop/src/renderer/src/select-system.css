@@ -1,0 +1,109 @@
+/* Shared native select skin. Keep native values, labels, validation and keyboard behavior. */
+.gravity-app-shell.gravity-glass-workspace select:not([multiple]):not([size]) {
+  box-sizing: border-box;
+  min-block-size: 42px;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  padding: 9px 13px;
+  border: 1px solid var(--input);
+  border-radius: 10px;
+  background: var(--card);
+  color: var(--foreground);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.5;
+  cursor: pointer;
+  text-overflow: ellipsis;
+  transition: border-color 140ms ease, background-color 140ms ease;
+  color-scheme: dark;
+}
+:root[data-theme=light] .gravity-app-shell.gravity-glass-workspace select { color-scheme: light; }
+.gravity-app-shell.gravity-glass-workspace select:not(:disabled):hover { border-color: var(--primary-border); background-color: var(--card-soft); }
+.gravity-app-shell.gravity-glass-workspace select:focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; border-color: var(--primary); }
+.gravity-app-shell.gravity-glass-workspace select:disabled { opacity: .5; cursor: not-allowed; }
+.gravity-app-shell.gravity-glass-workspace select[aria-invalid=true] { border-color: var(--destructive); }
+.gravity-app-shell.gravity-glass-workspace select option { color: var(--foreground); background: var(--card); }
+
+/* Electron's customizable picker stays in the top layer, outside scrolling cards. */
+@supports (appearance: base-select) {
+  .gravity-app-shell.gravity-glass-workspace select:not([multiple]):not([size]),
+  .gravity-app-shell.gravity-glass-workspace select:not([multiple]):not([size])::picker(select) { appearance: base-select; }
+  .gravity-app-shell.gravity-glass-workspace select:not([multiple]):not([size]) { gap: 18px; align-items: center; }
+  .gravity-app-shell.gravity-glass-workspace select::picker-icon {
+    content: "";
+    inline-size: 16px;
+    block-size: 16px;
+    flex: 0 0 16px;
+    margin-inline-start: auto;
+    background: var(--muted-foreground);
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='m6 9 6 6 6-6' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+    transition: rotate 140ms ease;
+  }
+  .gravity-app-shell.gravity-glass-workspace select:open { border-color: var(--primary); background: var(--card-soft); }
+  .gravity-app-shell.gravity-glass-workspace select:open::picker-icon { rotate: 180deg; background: var(--primary); }
+  .gravity-app-shell.gravity-glass-workspace select::picker(select) {
+    margin-block: 7px;
+    padding: 6px;
+    border: 0;
+    border-radius: 12px;
+    background: var(--popover);
+    color: var(--popover-foreground);
+    box-shadow: 0 12px 32px #0004, 0 2px 6px #0002;
+    min-inline-size: anchor-size(width);
+    max-inline-size: min(640px, calc(100vw - 24px));
+    max-block-size: min(360px, 60vh);
+    overflow: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: var(--primary-border) transparent;
+    font: inherit;
+  }
+  .gravity-app-shell.gravity-glass-workspace select option {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-block-size: 40px;
+    padding: 10px 12px;
+    border-radius: 7px;
+    background: transparent;
+    color: var(--popover-foreground);
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 1.5;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    cursor: pointer;
+  }
+  .gravity-app-shell.gravity-glass-workspace select option:checked { color: var(--primary); background: var(--primary-soft); font-weight: 600; }
+  .gravity-app-shell.gravity-glass-workspace select option:not(:disabled):is(:hover,:focus-visible) { background: var(--accent); color: var(--accent-foreground); outline: none; }
+  .gravity-app-shell.gravity-glass-workspace select option:disabled { color: var(--muted-foreground); opacity: .55; cursor: not-allowed; }
+  .gravity-app-shell.gravity-glass-workspace select option::checkmark { order: 1; margin-inline-start: auto; color: var(--primary); }
+  .gravity-app-shell.gravity-glass-workspace select optgroup { padding: 6px 0; color: var(--muted-foreground); font-size: 12px; }
+}
+
+/* Searchable task pickers render through a portal: share the workspace palette explicitly. */
+.gravity-workshop-task-menu {
+  --card: #19283c; --foreground: #e7efff; --background: #0b101a;
+  --muted-foreground: #afc2dd; --primary: #a8c9fa; --primary-soft: #253c58;
+  --accent: #2b415e; --muted: #202e41; --border: #abcdf044;
+  border: 0; border-radius: 12px; box-shadow: 0 12px 32px #0004, 0 2px 6px #0002;
+  scrollbar-color: #46617f transparent; scrollbar-width: thin;
+}
+:root[data-theme=light] .gravity-workshop-task-menu {
+  --card: #f9fbff; --foreground: #23364e; --background: #edf2fa;
+  --muted-foreground: #526884; --primary: #395f8f; --primary-soft: #dce8f8;
+  --accent: #dbe8f9; --muted: #e6edf6; --border: #647fa955;
+}
+.gravity-app-shell.gravity-glass-workspace .gravity-workshop-task-control { border-color: var(--input); border-radius: 10px; background: var(--card); }
+.gravity-app-shell.gravity-glass-workspace .gravity-workshop-task-control:is(:hover,[aria-expanded=true]):not(:disabled) { border-color: var(--primary); background: var(--card-soft); }
+.gravity-workshop-task-search:focus-within { outline: 2px solid var(--primary); outline-offset: 2px; }
+.gravity-workshop-task-option[data-active=true] { outline: 1px solid var(--primary); outline-offset: -1px; }
+@media (prefers-reduced-motion: reduce) {
+  .gravity-app-shell.gravity-glass-workspace select,
+  .gravity-app-shell.gravity-glass-workspace select::picker-icon { transition: none; }
+}
+@media (forced-colors: active) {
+  .gravity-app-shell.gravity-glass-workspace select::picker-icon { background: ButtonText; }
+  .gravity-app-shell.gravity-glass-workspace select::picker(select), .gravity-workshop-task-menu { border: 1px solid ButtonText; }
+}

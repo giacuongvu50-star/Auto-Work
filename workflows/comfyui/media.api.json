@@ -1,0 +1,18 @@
+{
+  "1": {
+    "class_type": "GravityGenerate",
+    "inputs": {
+      "job_id": "00000000-0000-4000-8000-000000000001"
+    }
+  },
+  "2": {
+    "class_type": "GravityDeliver",
+    "inputs": {
+      "job_id": "00000000-0000-4000-8000-000000000001",
+      "media": [
+        "1",
+        0
+      ]
+    }
+  }
+}

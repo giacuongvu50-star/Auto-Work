@@ -1,0 +1,20 @@
+/* Shared channel identity, separate from workflow status colors. */
+[data-channel="douyin"] { --channel-color: #72d9d5; }
+[data-channel="xiaohongshu"] { --channel-color: #ffa0a9; }
+[data-channel="zhihu"] { --channel-color: #89baff; }
+[data-channel="bilibili"] { --channel-color: #efa4d1; }
+:root[data-theme="light"] [data-channel="douyin"] { --channel-color: #087a78; }
+:root[data-theme="light"] [data-channel="xiaohongshu"] { --channel-color: #b42d43; }
+:root[data-theme="light"] [data-channel="zhihu"] { --channel-color: #245fbe; }
+:root[data-theme="light"] [data-channel="bilibili"] { --channel-color: #a2317b; }
+/* Color identifies the channel only; selection keeps the shared blue treatment. */
+@supports (appearance: base-select) {
+  .gravity-app-shell.gravity-glass-workspace select.gravity-channel-choice option[data-channel]::before {
+    content: "";
+    inline-size: 6px;
+    block-size: 6px;
+    flex: 0 0 6px;
+    border-radius: 50%;
+    background: var(--channel-color);
+  }
+}

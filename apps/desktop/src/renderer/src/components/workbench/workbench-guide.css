@@ -1,0 +1,53 @@
+.workbench-guide { margin:0 28px 18px; padding:18px 20px; border:1px solid var(--border); border-radius:12px; background:var(--card); color:var(--foreground); }
+.workbench-guide-top { display:flex; gap:12px; justify-content:space-between; align-items:start; font-size:12px; color:var(--muted-foreground); }
+.workbench-guide-top details { text-align:right; }
+.workbench-guide summary { display:inline-flex; align-items:center; gap:5px; cursor:pointer; min-height:28px; }
+.workbench-guide ol { display:flex; flex-wrap:wrap; gap:6px 12px; max-width:450px; padding:8px 0; justify-content:flex-end; }
+.workbench-guide li { display:inline-flex; align-items:center; gap:3px; }
+.workbench-guide li[aria-current=step] { color:var(--primary); font-weight:600; text-decoration:underline; text-underline-offset:4px; }
+.workbench-guide h2 { margin:8px 0; font-size:20px; font-weight:600; line-height:1.4; }
+.workbench-guide-why,.workbench-guide-how { font-size:13px; line-height:1.7; color:var(--muted-foreground); max-width:75ch; }
+.workbench-guide-question { margin:12px 0 6px; font-size:15px; line-height:1.7; font-weight:500; }
+.workbench-guide-topic { margin-top:10px; font-size:12px; color:var(--primary); overflow-wrap:anywhere; }
+.workbench-guide-actions { display:flex; flex-wrap:wrap; gap:8px; margin-top:14px; }
+.workbench-guide button { display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:40px; padding:8px 12px; border:1px solid var(--border); border-radius:8px; font-size:13px; cursor:pointer; }
+.workbench-guide button[data-primary=true] { background:var(--primary); border-color:var(--primary); color:var(--primary-foreground); }
+.workbench-guide button:hover { filter:brightness(.95); }
+.workbench-guide button:disabled { opacity:.55; cursor:default; }
+.workbench-guide :is(button,summary,select):focus-visible { outline:2px solid var(--primary); outline-offset:3px; }
+.workbench-guide [role=alert] { margin-top:10px; font-size:13px; color:var(--warning-text,var(--foreground)); }
+.workbench-guide-task-picker { display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-top:16px; font-size:12px; color:var(--muted-foreground); }
+.workbench-guide select { max-width:100%; min-width:0; min-height:36px; padding:5px 8px; border:1px solid var(--border); border-radius:6px; background:var(--background); color:var(--foreground); }
+@media(max-width:900px) { .workbench-guide { margin:0 16px 16px; padding:16px; } }
+@media(max-width:600px) { .workbench-guide-actions { flex-direction:column; } .workbench-guide-top { flex-wrap:wrap; } .workbench-guide-task-picker select { width:100%; } }
+
+/* 消息列表使用剩余空间，输入栏留在视口内。 */
+.workbench-guide { flex-shrink:0; }
+.workbench-guide-help summary { color:var(--muted-foreground); font-size:12px; text-decoration:underline; text-underline-offset:3px; }
+
+.workbench-guide-support{margin-top:12px;font-size:13px;line-height:1.8;max-width:70ch;color:var(--muted-foreground)}.workbench-guide-support summary,.workbench-guide-alternatives summary{cursor:pointer;min-height:40px;display:flex;align-items:center;text-decoration:underline;text-underline-offset:4px}.workbench-guide-support ul{list-style:disc;padding-left:20px;margin:8px 0}.workbench-guide-support button{margin-top:10px;color:var(--foreground)}.workbench-guide-alternatives{font-size:13px;color:var(--muted-foreground)}.workbench-guide-alternatives>div{display:flex;flex-wrap:wrap;gap:8px;padding:8px 0}.workbench-guide-outcome{margin-top:12px;font-size:12px;line-height:1.8;color:var(--muted-foreground)}
+
+.task-review-help{padding:16px 0;border-block:1px solid var(--border);font-size:14px;line-height:1.8}.task-review-help p{color:var(--muted-foreground);margin-top:8px;max-width:75ch}
+
+/* 对话优先：保留问题与关键动作，辅助说明按需展开。 */
+.gravity-chat-heading-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.gravity-chat-guided .gravity-chat-heading{padding-bottom:16px;gap:16px}
+.gravity-chat-guided .gravity-chat-heading h1{font-size:26px}
+.gravity-chat-guided .gravity-chat-heading p{margin-top:4px;font-size:13px}
+.workbench-guide-compact{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:24px;row-gap:4px;margin:0 0 16px;padding:14px 20px}
+.workbench-guide-compact .workbench-guide-top{grid-column:1/-1}
+.workbench-guide-compact h2{margin:0;font-size:16px}
+.workbench-guide-compact .workbench-guide-question{grid-column:1;margin:0;font-size:14px}
+.workbench-guide-compact .workbench-guide-topic{grid-column:1;margin:0}
+.workbench-guide-compact .workbench-guide-actions{grid-column:2;grid-row:2/5;align-self:center;margin:0;align-items:center}
+.workbench-guide-compact .workbench-guide-expanded,.workbench-guide-compact .workbench-guide-help{grid-column:1;margin:0;font-size:12px;color:var(--muted-foreground)}
+.workbench-guide-expanded>summary{min-height:32px}.workbench-guide-expanded>div{padding:10px 0;max-width:75ch}
+.workbench-guide-compact:has(.workbench-guide-expanded[open]){max-height:40vh;overflow-y:auto}
+.workbench-guide-compact .workbench-guide-task-picker,.workbench-guide-compact [role=alert]{grid-column:1/-1;margin-top:6px}
+/* 窄窗口中工具栏会换行，为消息和输入保留空间；不足时由 main 滚动。 */
+.gravity-app-shell.gravity-glass-workspace .gravity-chat-guided .gravity-chat-panel>div:first-child{min-height:64px}
+@media(max-width:1000px){.gravity-chat-heading{align-items:flex-start}.gravity-chat-heading-actions{justify-content:flex-end}.workbench-guide-compact{column-gap:12px;padding:12px 16px}.workbench-guide-compact .workbench-guide-actions{grid-row:auto;grid-column:1/-1;justify-content:flex-start;margin-top:4px}}
+@media(max-height:800px){.gravity-chat-guided .gravity-workspace-footer{display:none}}
+.gravity-context-strategy-summary>div:last-child{width:100%;display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px}
+.gravity-context-diagnosis-summary>div:first-child{width:100%;flex-wrap:wrap}
+.gravity-context-diagnosis-summary>div:first-child>span{flex-basis:100%;line-height:1.7}

@@ -1,0 +1,3 @@
+interface:
+  display_name: "Gravity 管理工作流"
+  short_description: "工作流画布、撤销发布与版本生效"

@@ -1,0 +1,191 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-02T02:20:12.233Z",
+  "title": "Design System: Gravity Desktop",
+  "extensions": {
+    "shadows": [
+      {
+        "name": "card",
+        "value": "0 4px 18px #30213e05",
+        "purpose": "普通工作卡片"
+      },
+      {
+        "name": "navigation-active",
+        "value": "0 3px 10px #100b1929",
+        "purpose": "侧栏选中项"
+      },
+      {
+        "name": "hero-draft",
+        "value": "12px 14px 0 #7f669248",
+        "purpose": "首页草稿纸张"
+      }
+    ],
+    "motion": [
+      {
+        "name": "navigation",
+        "value": ".18s",
+        "purpose": "分组背景与边界、子项背景与文字过渡；减少运动偏好关闭导航过渡。"
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "compact-report",
+        "value": "760px"
+      },
+      {
+        "name": "compact-accounts",
+        "value": "850px"
+      },
+      {
+        "name": "stacked-hero",
+        "value": "900px"
+      },
+      {
+        "name": "compact-shell",
+        "value": "1100px"
+      },
+      {
+        "name": "compact-hero",
+        "value": "1200px"
+      },
+      {
+        "name": "stacked-editor-review",
+        "value": "1279px"
+      },
+      {
+        "name": "desktop-editor-review",
+        "value": "1280px"
+      },
+      {
+        "name": "stacked-document",
+        "value": "1550px"
+      },
+      {
+        "name": "wide-data-operations",
+        "value": "1600px"
+      },
+      {
+        "name": "video-forms",
+        "value": "640px"
+      },
+      {
+        "name": "video-columns",
+        "value": "850px"
+      },
+      {
+        "name": "guided-video-summary",
+        "value": "640px"
+      }
+    ],
+    "source": {
+      "designSha256": "92738f7cf6038daaea0e21cf5eec8e302e607699dcad5201a7b6cd8926418940",
+      "note": "保留 DESIGN.md 原文；核对 studio.css、globals.css、generation.css、guided-video.css 与 task-form.css，同步内容形式、视频步骤及台词规则。组件片段用于设计参考，不包含业务逻辑。",
+      "files": [
+        "DESIGN.md",
+        "src/renderer/src/studio.css",
+        "src/renderer/src/globals.css",
+        "src/renderer/src/components/content/generation.css",
+        "src/renderer/src/components/content/guided-video.css",
+        "src/renderer/src/components/plan/task-form.css"
+      ]
+    }
+  },
+  "components": [
+    {
+      "name": "主操作",
+      "kind": "button",
+      "description": "从当前生产样式提取；示例仅展示组件外观。",
+      "html": "<button class=\"ds-primary\">保存</button>",
+      "css": ".ds-primary{padding:.5rem 1rem;min-height:38px;border:1px solid var(--primary-border,#d8c7e8);border-radius:10px;font:500 15px system-ui;cursor:pointer;background:var(--primary,#7452ec);color:var(--primary-foreground,#fff)}.ds-primary:hover{background:var(--primary-hover,#6140ce)}.ds-primary:focus-visible{outline:2px solid var(--ring,#ab83d75c);outline-offset:2px}.ds-primary:disabled{opacity:.5;pointer-events:none}",
+      "refersTo": "button-primary"
+    },
+    {
+      "name": "描边操作",
+      "kind": "button",
+      "description": "从当前生产样式提取；示例仅展示组件外观。",
+      "html": "<button class=\"ds-outline\">取消</button>",
+      "css": ".ds-outline{padding:.5rem 1rem;min-height:38px;border:1px solid var(--primary-border,#d8c7e8);border-radius:10px;font:500 15px system-ui;cursor:pointer;border-color:var(--border,#e1dfeb);background:var(--card-soft,#f4eff8);color:var(--foreground,#30283b)}.ds-outline:hover{background:var(--accent,#eee4f7)}.ds-outline:focus-visible{outline:2px solid var(--ring,#ab83d75c);outline-offset:2px}",
+      "refersTo": "button-outline"
+    },
+    {
+      "name": "账号范围",
+      "kind": "input",
+      "description": "从当前生产样式提取；示例仅展示组件外观。",
+      "html": "<label class=\"ds-field\">账号范围 <select><option>全部账号</option></select></label>",
+      "css": ".ds-field{font:14px system-ui;color:var(--muted-foreground,#786887)}.ds-field select{padding:10px 14px;border:1px solid var(--border,#e1dfeb);border-radius:10px;background:var(--card,#ffffff);color:var(--foreground,#30283b);font:inherit}.ds-field select:focus-visible{outline:3px solid #a995ef70;outline-offset:1px}"
+    },
+    {
+      "name": "页内分类",
+      "kind": "nav",
+      "description": "从当前生产样式提取；示例仅展示组件外观。",
+      "html": "<nav class=\"ds-tabs\"><button aria-current=\"page\">作品表现</button><button>账号总体数据</button></nav>",
+      "css": ".ds-tabs{display:flex;gap:8px;padding-bottom:12px;border-bottom:1px solid var(--border,#e1dfeb)}.ds-tabs button{padding:12px 20px;border:0;border-radius:10px;background:transparent;color:var(--muted-foreground,#786887);font:600 15px system-ui}.ds-tabs button[aria-current=page]{background:var(--primary,#7452ec);color:var(--primary-foreground,#fff)}.ds-tabs button:focus-visible{outline:auto}"
+    },
+    {
+      "name": "草稿标签",
+      "kind": "chip",
+      "description": "从当前生产样式提取；示例仅展示组件外观。",
+      "html": "<span class=\"ds-tag\">标签</span>",
+      "css": ".ds-tag{display:inline-block;padding:5px 8px;border-radius:5px;font:12px system-ui;background:var(--secondary,#eee8f3);color:var(--muted-foreground,#786887)}"
+    },
+    {
+      "name": "工作表面",
+      "kind": "card",
+      "description": "从当前生产样式提取；示例仅展示组件外观。",
+      "html": "<section class=\"ds-card\"><h2>内容</h2><p>工作区域</p></section>",
+      "css": ".ds-card{padding:22px;border:1px solid var(--border,#e1dfeb);border-radius:16px;background:var(--card,#ffffff);color:var(--foreground,#30283b);box-shadow:var(--shadow-card,0 4px 18px #30213e05);font-family:system-ui}.ds-card h2{font-size:19px}.ds-card p{font-size:15px;color:var(--muted-foreground,#786887)}",
+      "refersTo": "card"
+    },
+    {
+      "name": "视频步骤",
+      "kind": "nav",
+      "description": "对应 GuidedVideoPanel 原生步骤按钮；此片段仅展示当前步骤与键盘焦点，不触发生成。",
+      "html": "<nav class=\"ds-video-steps\" aria-label=\"视频制作步骤\"><button type=\"button\" aria-current=\"step\">整理方案</button><button type=\"button\">制作试片</button><button type=\"button\">完整制作</button></nav>",
+      "css": ".ds-video-steps{display:flex;flex-wrap:wrap;gap:12px 28px;padding-block:14px;border-bottom:1px solid var(--border,#e1dfeb);font:16px system-ui}.ds-video-steps button{min-height:44px;padding:6px 0;font:inherit;color:var(--text-secondary,#6d5d7b);background:transparent;border:0;cursor:pointer}.ds-video-steps button:hover{color:var(--primary,#7452ec)}.ds-video-steps button[aria-current=\"step\"]{font-weight:650;color:var(--primary,#7452ec);text-decoration:underline;text-underline-offset:8px}.ds-video-steps button:focus-visible{outline:2px solid var(--primary,#7452ec);outline-offset:4px}.ds-video-steps button:disabled{cursor:wait;opacity:.6}"
+    },
+    {
+      "name": "就地商讨台词",
+      "kind": "custom",
+      "description": "对应 GuidedSpeechEditor 的局部文字区、候选与文本域。示例文字仅展示外观，正式内容来自用户输入与已确认候选。",
+      "html": "<section class=\"ds-speech\"><h4>这镜想说点什么？</h4><div class=\"ds-speech-options\" role=\"group\" aria-label=\"台词候选\"><button type=\"button\" aria-pressed=\"true\"><span>说法 1</span><span>示例台词</span><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" aria-hidden=\"true\"><path d=\"m20 6-11 11-5-5\"/></svg></button></div><label>台词（可以直接改）<textarea rows=\"2\">示例台词</textarea></label><p>确认后才写进脚本，不会启动视频或声音制作。</p></section>",
+      "css": ".ds-speech{margin-block:20px;padding:16px 20px;background:var(--primary-soft,#eee4f7);border:1px solid var(--border,#e1dfeb);border-radius:12px;color:var(--foreground,#30283b);font-family:system-ui}.ds-speech h4{font-size:17px;font-weight:600;line-height:1.6}.ds-speech label{display:block;margin-block:20px 10px;font-weight:550}.ds-speech textarea{display:block;box-sizing:border-box;width:100%;max-width:760px;margin-block:10px 16px;padding:8px 12px;background:var(--background,#f2f2f6);color:var(--foreground,#30283b);border:1px solid var(--input,#d7cae2);border-radius:10px;font:17px/1.7 system-ui}.ds-speech p{font-size:16px;line-height:1.75;color:var(--text-secondary,#6d5d7b)}.ds-speech-options{display:grid;gap:10px;margin-block:12px}.ds-speech-options button{display:flex;align-items:flex-start;gap:12px;min-height:48px;padding:12px 14px;text-align:start;font:17px system-ui;border:1px solid var(--border,#e1dfeb);border-radius:10px;background:var(--background,#f2f2f6);color:var(--foreground,#30283b);overflow-wrap:anywhere}.ds-speech-options button>span:first-child{flex:0 0 auto;color:var(--text-secondary,#6d5d7b)}.ds-speech-options button[aria-pressed=\"true\"]{border-color:var(--primary,#7452ec);background:var(--primary-soft,#eee4f7)}.ds-speech-options button:disabled{opacity:.6;cursor:default}.ds-speech-options svg{flex:0 0 auto;color:var(--primary,#7452ec)}.ds-speech :focus-visible{outline:2px solid var(--primary,#7452ec);outline-offset:4px}"
+    }
+  ],
+  "narrative": {
+    "northStar": "已确认的 Gravity Creator Studio",
+    "overview": "**Creative North Star: \"已确认的 Gravity Creator Studio\"**\n\n视觉权威为用户后来确认的 `../../docs/prototypes/gravity-new` 整套页面：布局、内容组织、配色与风格共同约束迁移。正式客户端保留缺失的原有功能，并将它们放入该风格对应的任务区域；不能以旧页面换色替代整页迁移。\n\n本文件是当前生产源码的提取记录，不提出新视觉方向。来源为 `src/renderer/src/studio.css` 的最终覆盖、`globals.css` 和通用按钮组件；没有本轮浏览器计算样式或实机截图证据。原型目录中的历史说明保留，最新用户合并原则优先。\n\n**Key Characteristics:**\n\n- 深色分组导航、紫色主操作与明暗主题。\n- 正文纸面、作品预览、辅助信息分别组织。\n- 按任务采用编辑双栏、审核三栏、分类侧栏、页签、画廊和报告纸面。",
+    "keyCharacteristics": [
+      "深色分组导航、紫色主操作与明暗主题。",
+      "正文纸面、作品预览、辅助信息分别组织。",
+      "按任务采用编辑双栏、审核三栏、分类侧栏、页签、画廊和报告纸面。"
+    ],
+    "rules": [
+      {
+        "name": "内容形式标记（2026-10-28）",
+        "body": "手动任务表单与任务卡使用同一语义：多图为蓝色、视频为紫色、长文为琥珀色，辅以 Images / Video / FileText 图标和文字。浅色前景/底色/边框分别为 `#245fa5 / #edf5ff / #9cbee5`、`#7144aa / #f5eeff / #c5a8e5`、`#8d5615 / #fff5e2 / #dcbc82`；深色对应 `#a7ccff / #1e324a / #577aa4`、`#d8b9ff / #352744 / #8967ab`、`#f1cf98 / #3c3020 / #9c7b49`。小标签采用 13px 字号、20px 行高、6px 圆角；表单选择项保持 15px 字号、48px 高度、10px 圆角。颜色与平台配色独立，选中状态另有边框和勾选。",
+        "section": "components"
+      },
+      {
+        "name": "视频步骤与台词（2026-10-30）",
+        "body": "视频流程顶部使用原生按钮切换步骤，当前项以文字颜色、字重与下划线共同标记，点击区域至少 44px。导航仅改变查看位置；生成中仍可查看，写入和付费生成保持门控。完整制作页按镜头显示状态，未完成试片确认时给出返回入口，不静默禁用整段流程。台词以单独的浅色文字区呈现说话者与原句，紧接当前镜头画面说明；明确标记脚本已保存、声音待制作。旧分镜缺少台词字段时提示补充，不伪装成用户决定无对白。",
+        "section": "components"
+      },
+      {
+        "name": "就地商讨台词（2026-10-30）",
+        "body": "每镜画面说明后提供“聊聊这镜的台词”，按需展开，沿用浅色台词区域，不增加顶部步骤。先填写意思与选择语气，再展示一至两种完整说法；候选以文字及勾选符号区分选中态，直接编辑后明确确认。控件用现有按钮与文本域，正文/输入 17px，说明至少 16px。只输入“加台词”会进入商讨，旧稿文字标为未确认；保存、拟句与确认有各自状态，失败保留输入。修改意见应用后清空输入并展示更新镜头，已应用的原话不要求重复提交。台词确认不重做画面，声音仍单独标为未制作。",
+        "section": "components"
+      }
+    ],
+    "dos": [
+      "Do 按已确认预览逐页对齐布局与风格，并保留真实业务入口。",
+      "Do 使用主题语义颜色、官方渠道图标和可见键盘焦点。",
+      "Do 对长列表与长正文设置各自滚动区域，窄屏按已有断点重排。",
+      "Do 将整体字号加一号作为用户要求，逐页核对固定像素文字。"
+    ],
+    "donts": [
+      "Don't 使用预览示例账号、指标或素材填充生产空状态。",
+      "Don't 将源码记录、类型检查或历史预览截图称为本轮实机视觉验收。",
+      "Don't 将当前提取值视为所有页面已完整符合预览的证明。"
+    ]
+  }
+}

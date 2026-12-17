@@ -1,0 +1,14 @@
+# 引力场 cron:月底自动生成 invoice(每月 1 号 00:05,Asia/Shanghai)
+# 配套:docs/24-cloud-llm-proxy-and-billing.md §8.1 + docs/22- §6
+# 安装:sudo cp deploy/systemd/gravity-cron-monthly-close.{timer,service} /etc/systemd/system/
+#      sudo systemctl daemon-reload && sudo systemctl enable --now gravity-cron-monthly-close.timer
+[Unit]
+Description=Gravity cron: monthly invoice close (1st 00:05)
+
+[Timer]
+OnCalendar=*-01T00:05:00
+Asia/Shanghai
+Persistent=true
+
+[Install]
+WantedBy=timers.target

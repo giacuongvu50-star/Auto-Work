@@ -1,0 +1,305 @@
+@import "tailwindcss" source("./");
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/* 登录后桌面端设计令牌(来源:docs/Figma-Gravity-工作台设计交付.md §4.1)。
+   极浅紫灰底 + 品牌紫强调;主紫只用于选中导航/主要按钮/关键标签,不整屏铺紫。 */
+:root {
+  --background: #f2f4fb;
+  --foreground: #202747;
+  --card: #ffffff;
+  --card-foreground: #202747;
+  --card-soft: #f8f9ff;
+  --panel: #f8f9ff;
+  --popover: #ffffff;
+  --popover-foreground: #202747;
+  --primary: #6651dd;
+  --primary-foreground: #ffffff;
+  --primary-hover: #513bc3;
+  --primary-soft: #eeeaff;
+  --primary-soft-2: #f6f3ff;
+  --primary-border: #d5cdf5;
+  --secondary: #eff1f9;
+  --secondary-foreground: #202747;
+  --muted: #eff1f9;
+  --muted-foreground: #6d7892;
+  --accent: #eeeaff;
+  --accent-foreground: #503cb9;
+  --destructive: #d95f3a;
+  --destructive-foreground: #ffffff;
+  --border: #dfe4f1;
+  --input: #d1d8e8;
+  --ring: rgba(102, 81, 221, 0.25);
+  --success: #22c55e;
+  --warning-bg: #fff8e8;
+  --warning-border: #f5d78f;
+  --warning-text: #9a5a12;
+  --shadow-card: 0 2px 4px rgba(32, 43, 90, 0.035), 0 18px 42px rgba(50, 68, 122, 0.07);
+  --shadow-purple: 0 9px 20px rgba(81, 59, 195, 0.25);
+  --radius: 14px;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-card-soft: var(--card-soft);
+  --color-panel: var(--panel);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-soft: var(--primary-soft);
+  --color-primary-soft-2: var(--primary-soft-2);
+  --color-primary-border: var(--primary-border);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-success: var(--success);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+}
+
+body {
+  background-color: var(--background);
+  background-image: radial-gradient(circle at 88% -12%, rgba(139, 92, 246, 0.07), transparent 26%);
+  color: var(--foreground);
+  font-family:
+    -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB",
+    "Microsoft YaHei", "Segoe UI", Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+  font-size: 14px;
+  letter-spacing: -0.005em;
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #c9c9ce transparent;
+}
+
+*::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+*::-webkit-scrollbar-thumb {
+  border: 2px solid transparent;
+  border-radius: 999px;
+  background: #c9c9ce;
+  background-clip: padding-box;
+}
+
+.workbench-card {
+  border-color: var(--border);
+  background: linear-gradient(145deg, #ffffff, #fcfaff);
+  box-shadow: var(--shadow-card);
+}
+
+/* 动效克制:偏好减少动效时禁用脉冲 */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* 可选中的内容区域 */
+.selectable {
+  user-select: text;
+}
+
+/* 主内容区允许文本选择(状态卡/任务列表/诊断/策略详情等)。
+   user-select 不继承,需要显式覆盖 main 后代(否则 body 的 user-select:none 会级联) */
+main,
+main * {
+  user-select: text;
+}
+.selectable-section,
+.selectable-section * {
+  user-select: text;
+}
+
+/* Markdown 代码块语法高亮(自写,无第三方):暗底 + 类 atom-one-dark 配色
+   作用域限定在 .code-hl 内,避免污染聊天正文 */
+.code-hl .tok-keyword {
+  color: #c4b5fd;
+} /* purple-300 */
+.code-hl .tok-string {
+  color: #86efac;
+} /* green-300 */
+.code-hl .tok-comment {
+  color: #6b7280;
+  font-style: italic;
+} /* gray-500 */
+.code-hl .tok-number {
+  color: #fdba74;
+} /* orange-300 */
+.code-hl .tok-fn {
+  color: #fde047;
+} /* yellow-300 */
+.code-hl .tok-tag {
+  color: #f9a8d4;
+} /* pink-300 */
+.code-hl .tok-prop {
+  color: #93c5fd;
+} /* blue-300 */
+.code-hl .tok-builtin {
+  color: #fda4af;
+} /* rose-300 */
+
+/* Final Gravity visual system, shared by every live desktop page. */
+.gravity-app-shell { color: #202747; }
+.gravity-app-sidebar {
+  color: #e7e9fa;
+  background: radial-gradient(330px 440px at -100px 20%, #4c66b04d, transparent 79%),
+    radial-gradient(340px 390px at 108% 94%, #7350b455, transparent 77%),
+    linear-gradient(180deg, #172449, #131c3b 54%, #182044);
+  border-right: 1px solid #7885b549;
+  box-shadow: inset -1px 0 #ffffff14, 10px 0 26px #1e2d5514;
+}
+.gravity-app-brand { border-bottom: 1px solid #ffffff21; }
+.gravity-app-brand > div:last-child > div:last-child { color: #aeb8d8; }
+.gravity-app-profile > div > button {
+  color: #f4f2ff;
+  background: #ffffff12;
+  border-color: #b5ace653;
+  border-radius: 11px;
+}
+.gravity-app-profile > div > button:hover { background: #ffffff22; }
+.gravity-app-profile > div > div { z-index: 50; color: #202747; }
+.gravity-app-search input { color: #fff; background: #ffffff12; border-color: #b5ace653; }
+.gravity-app-search input::placeholder { color: #b2b9d7; }
+.gravity-app-search button { color: #e4e3fa; }
+.gravity-app-assistant { color: #eeeaff; background: linear-gradient(110deg, #6b5cd68c, #5762b46b); border: 1px solid #aaa3ed6b; box-shadow: inset 0 1px #ffffff21; }
+.gravity-app-assistant:hover { background: #7769d8a8; }
+
+.gravity-app-nav-group { margin: 5px 0 10px; }
+.gravity-app-nav-toggle {
+  min-height: 52px; padding: 8px 12px; border: 1px solid transparent; border-radius: 13px;
+  color: #d4dcf1; font-size: 14px; font-weight: 700; transition: background .18s, border-color .18s;
+}
+.gravity-app-nav-toggle:hover { background: #ffffff16; }
+.gravity-app-nav-toggle.is-current { background: linear-gradient(100deg, #6b66be5c, #4c5f9d2b); border-color: #9d9de77a; box-shadow: inset 0 1px #ffffff26; }
+.gravity-app-nav-icon { width: 32px; height: 32px; border-radius: 10px; color: #e4e2ff; background: #a0a3eb2b; }
+.gravity-app-nav-toggle.is-current .gravity-app-nav-icon { background: linear-gradient(140deg, #8575ec, #6052c7); box-shadow: 0 4px 14px #0b153d70; }
+.gravity-app-nav-count { min-width: 24px; padding: 3px 6px; border-radius: 6px; color: #d7d8ee; background: #ffffff17; text-align: center; font-size: 11px; }
+.gravity-app-nav-items { margin: 8px 0 14px 27px; padding-left: 10px; border-left: 1px solid #9ba7d059; }
+.gravity-app-nav-link { position: relative; min-height: 43px; padding: 0 12px; margin: 3px 0; border: 1px solid transparent; border-radius: 9px; color: #b9c2df; font-size: 13px; transition: background .18s, color .18s; }
+.gravity-app-nav-link:hover { color: #fff; background: #8190dc2a; }
+.gravity-app-nav-link.is-active { color: #fff; font-weight: 700; background: linear-gradient(105deg, #8571f1, #6255d2 75%, #4f4ab9); border-color: #c7bdff88; box-shadow: 0 6px 18px #0a10436b, inset 0 1px #ffffff39; }
+.gravity-app-nav-link.is-active::before { content: ""; position: absolute; left: 0; width: 3px; height: 22px; border-radius: 3px; background: #fff; box-shadow: 0 0 11px #e2d8ff; }
+
+.gravity-app-main { background: radial-gradient(800px 510px at 100% 0, #ded7ffb0, transparent 74%), radial-gradient(800px 530px at 0 100%, #dceeffa6, transparent 75%), linear-gradient(180deg, #f8f9ff, #f1f4fb); }
+.gravity-app-main > div:not(.hidden) { max-width: 1920px; }
+.gravity-app-main h1 { color: #202747; font-weight: 800; letter-spacing: -.035em; }
+.gravity-app-main .gravity-ui-card, .gravity-app-main .workbench-card { border-color: #dce1ef; border-radius: 18px; background: linear-gradient(155deg, #fff 0%, #fff 70%, #f9faff); box-shadow: 0 1px 2px #26305e0a, 0 14px 32px #414b8617, inset 0 1px #fff; }
+.gravity-app-main .gravity-ui-card:hover { border-color: #c7c3ec; }
+.gravity-ui-button[data-variant="default"] { color: #fff; border-radius: 10px; background: linear-gradient(130deg, #8c75f6, #6b54de 58%, #5742c9); box-shadow: 0 7px 17px #614bd343, inset 0 1px #ffffff60; }
+.gravity-ui-button[data-variant="default"]:hover { background: linear-gradient(130deg, #806aee, #5d46d2 58%, #4935b8); box-shadow: 0 10px 21px #5e48d256; }
+.gravity-ui-button[data-variant="outline"] { border-color: #d1d7e7; border-radius: 10px; background: #ffffffd9; }
+.gravity-ui-button[data-variant="outline"]:hover { background: #f5f2ff; }
+.gravity-app-main input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]), .gravity-app-main select, .gravity-app-main textarea { border-color: #d3d9e8; border-radius: 10px; }
+.gravity-app-main input:focus-visible, .gravity-app-main select:focus-visible, .gravity-app-main textarea:focus-visible { outline: 3px solid #a995ef70; outline-offset: 1px; }
+@media (prefers-reduced-motion: reduce) { .gravity-app-nav-toggle, .gravity-app-nav-link { transition: none; } }
+
+/* Right-hand workspace layouts from the approved final prototype. */
+.gravity-content-page { width: 100%; max-width: 1540px; padding: 28px 32px 48px; }
+.gravity-content-page > .gravity-page-hero,
+.gravity-content-page > div:has(> h1),
+.gravity-content-page > div:has(> div > h1) {
+  position: relative; display: flex; align-items: center; justify-content: space-between; gap: 24px;
+  min-height: 142px; padding: 27px 30px; border: 1px solid #cfc8ec; border-radius: 20px;
+  background: radial-gradient(420px 240px at 100% 30%, #c8baff80, transparent 78%), linear-gradient(115deg,#fff,#f5f2ff);
+  box-shadow: 0 12px 30px #4b438013, inset 0 1px #fff;
+}
+.gravity-content-page > .gravity-page-hero::before,
+.gravity-content-page > div:has(> h1)::before,
+.gravity-content-page > div:has(> div > h1)::before {
+  content: ''; position: absolute; left: 0; top: 28px; width: 4px; height: 53px; border-radius: 0 4px 4px 0;
+  background: linear-gradient(#ac91ff,#7053de); box-shadow: 0 0 16px #a48af36b;
+}
+.gravity-content-page h1 { margin: 0; font-size: 30px; line-height: 1.3; font-weight: 800; letter-spacing: -.04em; }
+.gravity-page-hero p { margin-top: 9px; color: #73809a; font-size: 14px; line-height: 1.7; }
+.gravity-page-eyebrow { display: block; margin-bottom: 10px; color: #826ce6; font-size: 10px; font-weight: 800; letter-spacing: .16em; }
+
+.gravity-content-page .gravity-ui-card { overflow: visible; }
+.gravity-content-page .gravity-ui-card > div:last-child { padding-left: 25px; padding-right: 25px; padding-bottom: 25px; }
+.gravity-content-page .gravity-metric-card { overflow: hidden; position: relative; min-height: 158px; border-radius: 17px; background: linear-gradient(130deg,#fff,#faf8ff); }
+.gravity-content-page .gravity-metric-card::before { content: ''; position: absolute; top: 0; left: 18px; right: 18px; height: 3px; border-radius: 0 0 3px 3px; background: linear-gradient(90deg,#9375fa,#e3d9ff); }
+.gravity-content-page .gravity-metric-card::after { content: ''; position: absolute; width: 130px; height: 130px; top: -51px; right: -37px; border: 10px solid #a894ec0e; border-radius: 50%; pointer-events: none; }
+.gravity-content-page .gravity-metric-card > div { position: relative; z-index: 1; padding: 23px 24px; }
+.gravity-metric-symbol { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; margin-bottom: 10px; color: #8b6ae4; background: #eee7ff; border-radius: 9px; }
+.gravity-metric-name { display: block; color: #6d7690; font-size: 12px; font-weight: 650; }
+.gravity-metric-card strong { display: block; margin-top: 9px; color: #6d50db; font-size: clamp(20px,1.8vw,28px); line-height: 1.3; font-weight: 800; overflow-wrap: anywhere; }
+.gravity-metric-card small { display: block; margin-top: 8px; color: #8a91a6; font-size: 11px; line-height: 1.5; }
+.gravity-content-page .gravity-metric-card.mint { background: linear-gradient(130deg,#fff,#f2fdf8); }
+.gravity-content-page .gravity-metric-card.mint::before { background: linear-gradient(90deg,#47bc9b,#ddf9ef); }
+.gravity-metric-card.mint strong { color: #268f73; }
+.gravity-metric-card.mint .gravity-metric-symbol { background: #e1f8ee; color: #319e7f; }
+.gravity-content-page .gravity-metric-card.amber { background: linear-gradient(130deg,#fff,#fff9ee); }
+.gravity-content-page .gravity-metric-card.amber::before { background: linear-gradient(90deg,#e8b15d,#fff0d7); }
+.gravity-metric-card.amber strong { color: #ae7629; }
+.gravity-metric-card.amber .gravity-metric-symbol { background: #fff0da; color: #ba893c; }
+.gravity-content-page .gravity-metric-card.blue { background: linear-gradient(130deg,#fff,#f3f8ff); }
+.gravity-content-page .gravity-metric-card.blue::before { background: linear-gradient(90deg,#78a6ee,#e1edff); }
+.gravity-metric-card.blue strong { color: #527ac0; }
+.gravity-metric-card.blue .gravity-metric-symbol { background: #e7efff; color: #648bcc; }
+.gravity-diagnosis-row { display: flex; align-items: start; gap: 13px; padding: 18px 0; border-bottom: 1px solid #edf0f7; }
+.gravity-diagnosis-row:last-child { border-bottom: 0; }
+.gravity-diagnosis-row-icon { display: grid; place-items: center; flex-shrink: 0; width: 35px; height: 35px; border-radius: 10px; color: #8b6be4; background: #eee8ff; }
+.gravity-diagnosis-row strong { font-size: 14px; }
+.gravity-diagnosis-row p { line-height: 1.8; }
+.gravity-diagnosis-action { display: flex; align-items: start; gap: 12px; width: 100%; padding: 18px 0; text-align: left; border-bottom: 1px solid #edf0f7; }
+.gravity-diagnosis-action:last-child { border-bottom: 0; }
+.gravity-diagnosis-action:hover strong { color: #7756da; }
+.gravity-diagnosis-action > span { display: grid; place-items: center; flex-shrink: 0; width: 34px; height: 34px; border-radius: 10px; background: #eee8ff; color: #8262de; font-size: 12px; font-weight: 750; }
+.gravity-diagnosis-action > div { flex: 1; min-width: 0; }
+.gravity-diagnosis-action strong { display: block; font-size: 13px; }
+.gravity-diagnosis-action small { display: block; margin-top: 6px; font-size: 12px; color: #9299aa; line-height: 1.7; }
+.gravity-diagnosis-action > svg { margin-top: 8px; color: #9e91c9; }
+.gravity-data-operations { display: grid; gap: 20px; }
+.gravity-content-page > div:has(> h1):has([aria-label="渠道筛选"]) { display: block; }
+.gravity-content-page table { border-collapse: separate; border-spacing: 0; width: 100%; }
+.gravity-content-page thead { background: #f3f4fb; color: #78819a; }
+.gravity-content-page th { font-size: 12px; font-weight: 700; padding-top: 14px; padding-bottom: 14px; }
+.gravity-content-page tbody tr:hover { background-color: #f8f7ff; }
+.gravity-content-page td { padding-top: 15px; padding-bottom: 15px; border-color: #ebedf6; }
+@media (max-width: 1100px) {
+  .gravity-content-page { padding: 22px; }
+  .gravity-content-page > .gravity-page-hero, .gravity-content-page > div:has(> h1), .gravity-content-page > div:has(> div > h1) { flex-wrap: wrap; padding: 24px; }
+  .gravity-content-page h1 { font-size: 26px; }
+}
+.gravity-content-page > div:has(> h1) { display: block; }
+.gravity-content-page .gravity-card-header { padding: 23px 25px 17px; }
+.gravity-content-page .gravity-card-title { display: flex; align-items: center; gap: 8px; font-size: 16px; line-height: 1.4; font-weight: 750; color: #2c3453; }
+.gravity-content-page .gravity-card-title::before { content: ''; display: block; flex-shrink: 0; width: 4px; height: 14px; border-radius: 3px; background: #8b6bef; box-shadow: 0 0 8px #b4a0ff; }
+
+.gravity-chat-workspace { gap: 20px; padding: 24px; }
+.gravity-chat-conversation { overflow: hidden; border: 1px solid #dce1ef; border-radius: 20px; background: #ffffffeb; box-shadow: 0 14px 32px #414b8617; }
+.gravity-chat-context { overflow: hidden; border: 1px solid #dce1ef; border-radius: 20px; background: linear-gradient(155deg,#fff,#f7f5ff); box-shadow: 0 14px 32px #414b8617; }
+.gravity-settings-page { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 20px; align-items: start; }
+.gravity-settings-page > * { margin-top: 0 !important; margin-bottom: 0 !important; min-width: 0; }
+.gravity-settings-page > :not(.gravity-ui-card) { grid-column: 1/-1; }
+.gravity-assets-page > div:has(> h1) { display: flex; }
+.gravity-weekly-page .gravity-card-content > p:first-child { padding: 18px 20px; border: 1px solid #e4def7; border-radius: 13px; background: linear-gradient(110deg,#f4f0ff,#fafbff); }
+@media (max-width: 1180px) {
+ .gravity-chat-workspace { gap: 14px; padding: 18px; }
+ .gravity-chat-context { width: 300px; }
+ .gravity-settings-page { grid-template-columns: 1fr; }
+}
+.gravity-content-page > div:not(.gravity-page-hero) h1::before { content: 'GROWTH WORKSPACE'; display: block; margin-bottom: 10px; color: #826ce6; font-size: 10px; font-weight: 800; letter-spacing: .16em; }
+

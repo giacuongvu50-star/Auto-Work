@@ -1,0 +1,27 @@
+import {expect,it,vi} from 'vitest';
+import {parseCreativeHotlist,fetchCreativeHotlist,fetchDouyinClientToken} from './creativeHotlists';
+const now=1792640000000;
+const topics={status_code:0,data:{word_list:[{sentence_id:'1234',word:'做饭',position:3,hot_value:80000}]},extra:{now}};
+it('公开热榜保留来源、真实排名与口径，热度不能伪装为播放',()=>{const s=parseCreativeHotlist('douyin-topics',topics,now);expect(s.items[0]).toMatchObject({rank:3,kind:'topic',metrics:{heat:80000}});expect(s.items[0].metrics.views).toBeUndefined();expect(s.sourceUrl).toContain('snssdk.com');expect(s.upstreamAt).toBe(now);expect(s.window).toContain('不是播放量');});
+it('旧上游响应不会被本次获取时间洗成实时榜',()=>{const s=parseCreativeHotlist('douyin-topics',{...topics,extra:{now:now-86400000}},now);expect(s.expiresAt).toBeLessThan(now);});
+it('不补排名，不补热度，拒绝异常响应',()=>{expect(()=>parseCreativeHotlist('douyin-topics',{status_code:0,data:{word_list:[{word:'标题',sentence_id:'1'}]}},now)).toThrow('有效条目');expect(()=>parseCreativeHotlist('douyin-topics',{status_code:1},now)).toThrow();});
+it('官方作品榜只使用真实指标，拒绝跨域播放链接',()=>{const s=parseCreativeHotlist('douyin-videos',{data:{error_code:0,list:[{title:'真实作品',share_url:'https://www.douyin.com/video/123456',rank:2,digg_count:12},{title:'注入',share_url:'https://evil.test/',rank:1}]}},now);expect(s.items).toHaveLength(1);expect(s.items[0].metrics).toMatchObject({likes:12,views:undefined});});
+it('小红书使用服务文档noteInfo结构，保留作者与时间，不编热度',()=>{const s=parseCreativeHotlist('xiaohongshu-notes',{code:0,data:{noteList:[{noteInfo:{noteId:'abcdef1234567890abcdef12',noteLink:'https://www.xiaohongshu.com/explore/abcdef1234567890abcdef12',title:'真实笔记',noteType:2,likeNum:12,favNum:3,notePublishTime:'2026-10-20 12:00:00'},userInfo:{nickName:'作者',fansNum:900}}]}},now,'做饭');expect(s.items[0]).toMatchObject({kind:'video',metrics:{likes:12,collects:3,fans:900},author:'作者'});expect(s.items[0].metrics.heat).toBeUndefined();expect(s.query).toBe('做饭');});
+it('保留作品类热点封面，只接受 https，话题类不伪造封面',()=>{const video=parseCreativeHotlist('douyin-videos',{data:{error_code:0,list:[{title:'视频',share_url:'https://www.douyin.com/video/1',rank:1,cover:'https://p3.example.com/cover.jpg'}]}},now);expect(video.items[0].coverUrl).toBe('https://p3.example.com/cover.jpg');const note=parseCreativeHotlist('xiaohongshu-notes',{code:0,data:{noteList:[{noteInfo:{noteId:'abcdef1234567890abcdef12',noteLink:'https://www.xiaohongshu.com/explore/abcdef1234567890abcdef12',title:'图文',noteType:1,noteImages:[{imageUrl:'javascript:alert(1)'},{imageUrl:'https://img.example.com/a.jpg'}]},userInfo:{}}]}},now);expect(note.items[0]).toMatchObject({kind:'image',coverUrl:'https://img.example.com/a.jpg'});const topic=parseCreativeHotlist('douyin-topics',topics,now);expect(topic.items[0].coverUrl).toBeUndefined();});
+it('封面字段拒绝 javascript/data 等非 https 地址',()=>{const s=parseCreativeHotlist('douyin-videos',{data:{error_code:0,list:[{title:'视频',share_url:'https://www.douyin.com/video/1',rank:1,cover:'javascript:alert(1)'},{title:'视频2',share_url:'https://www.douyin.com/video/2',rank:2,cover:'data:image/png;base64,xx'}]}},now);expect(s.items.every(i=>i.coverUrl===undefined)).toBe(true);});
+it('公开榜单不带凭据且只请求固定来源，不自动切到付费源',async()=>{const fetcher=vi.fn().mockResolvedValue(new Response(JSON.stringify(topics)));await fetchCreativeHotlist('douyin-topics',{fetcher,now});expect(fetcher).toHaveBeenCalledOnce();expect(fetcher.mock.calls[0][1].headers).toEqual({Accept:'application/json'});expect(fetcher.mock.calls[0][1].redirect).toBe('error');});
+it('未配置权限时，在联网前阻断付费/授权接口',async()=>{const fetcher=vi.fn();await expect(fetchCreativeHotlist('douyin-videos',{fetcher})).rejects.toThrow('配置');await expect(fetchCreativeHotlist('xiaohongshu-notes',{fetcher})).rejects.toThrow('配置');expect(fetcher).not.toHaveBeenCalled();});
+it('小红书关键词作为结构化参数发送；token只在header',async()=>{const fetcher=vi.fn().mockResolvedValue(new Response(JSON.stringify({code:0,data:{noteList:[]}})));await fetchCreativeHotlist('xiaohongshu-notes',{fetcher,wellbyteKey:'test-only',query:'做饭&orderBy=evil'});const [target,init]=fetcher.mock.calls[0];expect(new URL(target).searchParams.get('orderBy')).toBe('premium_imp_num');expect(target).not.toContain('test-only');expect(init.headers.Authorization).toBe('Bearer test-only');});
+it('凭据失败不输出服务返回的秘密或响应体',async()=>{const fetcher=vi.fn().mockResolvedValue(new Response(JSON.stringify({data:{error_code:10013,description:'secret-value'}})));await expect(fetchDouyinClientToken('test','secret',fetcher)).rejects.toThrow('应用凭据无效');});
+it('不接受需要登录的HTML或源站业务错误',async()=>{const fetcher=vi.fn().mockResolvedValue(new Response('<html>登录</html>'));await expect(fetchCreativeHotlist('douyin-topics',{fetcher})).rejects.toThrow('有效JSON');expect(()=>parseCreativeHotlist('xiaohongshu-notes',{code:40201},now)).toThrow('权限与余额');});
+
+it('小红书公开转载保留原文精度及来源时间，不需要密钥',async()=>{
+ const fetcher=vi.fn().mockResolvedValue(new Response(JSON.stringify([{title:'旅行',num:'918.6万',url:'https://www.xiaohongshu.com/search_result?keyword=旅行&type=51'}]),{headers:{'Last-Modified':new Date(now-3600000).toUTCString()}}));
+ const s=await fetchCreativeHotlist('xiaohongshu-topics',{fetcher,now});
+ expect(s.sourceName).toContain('公开转载');expect(s.items[0]).toMatchObject({rank:1,kind:'topic',heatText:'918.6万',metrics:{}});
+ expect(s.upstreamAt).toBe(now-3600000);expect(s.expiresAt).toBe(now+3600000);
+ expect(fetcher.mock.calls[0][1].headers).toEqual({Accept:'application/json'});
+});
+it('转载源缺失更新时间不能假定刚刚更新',()=>{
+ expect(()=>parseCreativeHotlist('xiaohongshu-topics',{items:[]},now)).toThrow('更新时间');
+});

@@ -1,0 +1,30 @@
+{
+  "name": "@gravity/site",
+  "version": "0.1.0",
+  "private": true,
+  "description": "引力场 Gravity 官网:首页 / 下载页 / 已有账号弹窗 / 管理员",
+  "scripts": {
+    "dev": "next dev --webpack -p 3000",
+    "build": "next build",
+    "start": "next start -p 3000",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "drizzle-orm": "^0.45.2",
+    "lucide-react": "^1.31.0",
+    "next": "^16.5.2",
+    "pdfkit": "^0.15.0",
+    "pg": "^8.16.0",
+    "react": "^19.2.8",
+    "react-dom": "^19.2.8"
+  },
+  "devDependencies": {
+    "@types/node": "^26.2.0",
+    "@types/pdfkit": "^0.13.4",
+    "@types/pg": "^8.15.0",
+    "@types/react": "^19.2.18",
+    "@types/react-dom": "^19.2.4",
+    "typescript": "^7.0.2"
+  },
+  "license": "AGPL-3.0-or-later"
+}

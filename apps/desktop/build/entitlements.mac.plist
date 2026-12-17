@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <!-- Electron 主进程需要 JIT 才能跑 V8 + V8 snapshot。hardenedRuntime 必填。 -->
+  <key>com.apple.security.cs.allow-jit</key>
+  <true/>
+  <!-- Electron 主进程允许未签名可执行内存(V8 code stub)。 -->
+  <key>com.apple.security.cs.allow-unsigned-executable-memory</key>
+  <true/>
+  <!-- Electron 加载本地原生模块(better-sqlite3 等)需允许 dyld 环境变量。 -->
+  <key>com.apple.security.cs.allow-dyld-environment-variables</key>
+  <true/>
+</dict>
+</plist>

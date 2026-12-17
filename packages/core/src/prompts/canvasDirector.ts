@@ -1,0 +1,49 @@
+/**
+ * AI 导演画布编排提示词模板（归口 core/prompts，禁止轨道分支）。
+ */
+
+export interface CanvasDirectorPromptInput {
+  brief: string;
+  style: string;
+  shotCount: number;
+  profileContext?: string;
+}
+
+export function buildCanvasDirectorPrompt(input: CanvasDirectorPromptInput): {
+  system: string;
+  user: string;
+} {
+  const system =
+    '你是一位专业影视与短视频导演。请根据创意简报规划一套可直接铺到节点画布上的分镜制作方案，严格返回合法 JSON，不要输出 Markdown 代码块或任何多余解释。';
+
+  const contextBlock = input.profileContext?.trim()
+    ? `\n账号/产品背景：${input.profileContext.trim()}`
+    : '';
+
+  const user = `请为以下短视频创意规划节点画布制作方案：
+风格要求：${input.style}
+分镜数量：${input.shotCount} 个连续镜头
+创意简报：${input.brief.trim()}${contextBlock}
+
+请严格按以下 JSON 结构返回：
+{
+  "title": "简短项目名（不超过16字）",
+  "characters": [
+    { "name": "角色名", "prompt": "用于生成角色定妆照的详细中文视觉提示词（明确外貌、服装、光线、纯画面无文字）" }
+  ],
+  "scenes": [
+    { "name": "场景名", "prompt": "用于生成核心场景概念图的详细中文视觉提示词（明确空间结构、光影、氛围）" }
+  ],
+  "shots": [
+    {
+      "title": "镜1·简短标题",
+      "duration_seconds": 5,
+      "image_prompt": "用于生成该镜头首帧画面的详细中文视觉提示词（保持角色外貌服装与场景一致，画面不出现文字水印）",
+      "video_prompt": "用于图生视频的运镜方式、人物动作与物理动态提示词",
+      "dialogue": "可选台词或旁白，无则为 null"
+    }
+  ]
+}`;
+
+  return { system, user };
+}

@@ -1,0 +1,15 @@
+# 引力场 cron:22- 告警 outbox drain(每 1 分钟)
+# 配套:docs/22-server-side-cron-and-email-alerts.md §6
+# 安装:sudo cp deploy/systemd/gravity-cron-drain-alerts.{timer,service} /etc/systemd/system/
+#      sudo systemctl daemon-reload && sudo systemctl enable --now gravity-cron-drain-alerts.timer
+[Unit]
+Description=Gravity cron: drain alert outbox (1m)
+
+[Timer]
+OnBootSec=1min
+OnUnitActiveSec=1min
+AccuracySec=5s
+Persistent=false
+
+[Install]
+WantedBy=timers.target

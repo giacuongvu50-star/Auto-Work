@@ -1,0 +1,14 @@
+import {expect,it,vi} from 'vitest';
+import {creativeImageBrief} from './creative-image-brief';
+import {parseCreativePlan,planReferenceCreative} from '../../prompts/referenceCreative';
+const task={topic:'创业计划书',goal:'介绍产品'};
+const source={id:'original',mediaKind:'images',coverIdea:'封面',mediaPlan:['封面',...Array.from({length:5},(_,i)=>'正文'+i)]};
+const content={variants:[{id:'layout',body:'新配文'},source]} as any;
+const shot={assetId:'a',durationSec:4,heading:'材料怎么整理',caption:'真实案例',narration:'',reason:'素材依据'};
+const base={title:'标题',body:'配文',palette:'light',layout:'hero',shots:[shot]};
+const series={...base,imageDelivery:{count:6,cover:true},shots:Array.from({length:6},(_,i)=>({...shot,role:i?'content':'cover'}))};
+it('采用旧拼图后仍能找到原六页规划，封面计入总数',()=>{expect(creativeImageBrief(task,content)).toMatchObject({count:6,cover:true,sourceVariantId:'original',pageDirections:source.mediaPlan});});
+it('输入素材数不是输出数量，无要求不猜六张',()=>{expect(creativeImageBrief({...task,goal:'有6张素材供选择'})).toBeUndefined();expect(creativeImageBrief({...task,goal:'制作六张配图'})).toMatchObject({count:6,cover:true});});
+it('六张逐页方案允许复用输入素材，首张须为封面',()=>{expect(parseCreativePlan(JSON.stringify(series),'image',['a']).shots).toHaveLength(6);expect(()=>parseCreativePlan(JSON.stringify({...series,shots:series.shots.slice(0,2)}),'image',['a'])).toThrow('6至6');expect(()=>parseCreativePlan(JSON.stringify({...series,shots:series.shots.map(s=>({...s,role:'content'}))}),'image',['a'])).toThrow('封面');});
+it('模型返回旧拼图会自动修正一次，不能把两素材当六图交付',async()=>{const complete=vi.fn().mockResolvedValueOnce({content:JSON.stringify(base)}).mockResolvedValueOnce({content:JSON.stringify(series)});expect((await planReferenceCreative({complete} as any,{kind:'image',topic:task.topic,imageBrief:creativeImageBrief(task,content),materials:[{id:'a',title:'案例',analysis:{} as any}]})).shots).toHaveLength(6);expect(complete).toHaveBeenCalledTimes(2);});
+it('仍不满足交付要求时明确失败',async()=>{const complete=vi.fn().mockResolvedValue({content:JSON.stringify(base)});await expect(planReferenceCreative({complete} as any,{kind:'image',topic:task.topic,imageBrief:creativeImageBrief(task,content),materials:[{id:'a',title:'案例',analysis:{} as any}]})).rejects.toThrow('6张独立图片');expect(complete).toHaveBeenCalledTimes(2);});

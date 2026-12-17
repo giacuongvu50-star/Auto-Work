@@ -1,0 +1,12 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "lib": ["ES2022", "DOM"],
+    "types": ["node"],
+    "paths": {
+      "@gravity/core": ["../../packages/core/src/index.ts"],
+      "@gravity/core/db": ["../../packages/core/src/db/schema.ts"]
+    }
+  },
+  "include": ["src/main/**/*", "src/preload/**/*", "electron.vite.config.ts"]
+}

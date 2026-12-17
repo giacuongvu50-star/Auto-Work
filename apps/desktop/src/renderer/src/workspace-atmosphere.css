@@ -1,0 +1,401 @@
+/* 已确认的工作空间玻璃材质：保留业务页面、导航与状态区的布局和尺寸。 */
+.gravity-app-shell.gravity-glass-workspace {
+  --workspace-art: url("./assets/workspace-ribbon-dark.webp");
+  --workspace-art-base: #101923;
+  --workspace-art-veil: #10192324;
+  --frost-fill: #14253b70;
+  --frost-top: #172b424f;
+  --frost-edge: #bdd6f14d;
+  --frost-glint: #e1efff66;
+  --frost-shadow: #050b1442;
+  --frost-sheen: #d9ecff1f;
+  --frost-sheen-end: #c1e3ff05;
+  --frost-optics: blur(32px) saturate(135%) brightness(.88);
+  --scene-light: #72a9d55c;
+  --scene-bounce: #b0d5e638;
+  --frost-solid: #192430;
+  --frost-divider: #bdd6f126;
+  --frost-inner: #b5d6fa08;
+  position: relative;
+  isolation: isolate;
+  background: var(--workspace-art-base);
+}
+
+:root[data-theme="light"] .gravity-app-shell.gravity-glass-workspace {
+  --workspace-art: url("./assets/workspace-ribbon-light.webp");
+  --workspace-art-base: #e8eef5;
+  --workspace-art-veil: #eaf1f814;
+  --frost-fill: #fafdff78;
+  --frost-top: #f9fcff52;
+  --frost-edge: #ffffffbf;
+  --frost-glint: #ffffffed;
+  --frost-shadow: #304a6824;
+  --frost-sheen: #ffffff8c;
+  --frost-sheen-end: #ffffff0a;
+  --frost-optics: blur(32px) saturate(125%);
+  --scene-light: #85b7df70;
+  --scene-bounce: #ffffffb3;
+  --frost-solid: #f9fbfd;
+  --frost-divider: #52688429;
+  --frost-inner: #ffffff21;
+}
+
+/* 共享一张背景，光色连续经过导航、状态区和主栏后方。 */
+.gravity-app-shell.gravity-glass-workspace::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    radial-gradient(ellipse at 4% 30%, var(--scene-light), transparent 42%),
+    radial-gradient(ellipse at 14% 95%, var(--scene-bounce), transparent 38%),
+    linear-gradient(var(--workspace-art-veil), var(--workspace-art-veil)), var(--workspace-art);
+  background-position: center, center, center, right center;
+  background-size: cover;
+  background-repeat: no-repeat;
+}
+
+.gravity-app-shell.gravity-glass-workspace .gravity-workspace-column {
+  background: transparent;
+  padding: 0 20px 0 14px;
+}
+
+/* 顶部栏与左侧栏上沿严格平齐（距顶 16px），采用同材质圆角悬浮玻璃条并统一右侧 4 枚控件高度与胶囊形制 */
+.gravity-app-shell.gravity-glass-workspace .gravity-workspace-top {
+  margin: 16px 0 10px;
+  height: 54px;
+  min-height: 54px;
+  padding: 0 14px 0 18px;
+  border: 1px solid var(--glass-border);
+  border-radius: 16px;
+  background: var(--frost-solid);
+  gap: 12px;
+}
+
+.gravity-app-shell.gravity-glass-workspace .gravity-workspace-top[hidden] {
+  display: none !important;
+}
+
+.gravity-app-shell.gravity-glass-workspace .gravity-workspace-top .gravity-workspace-breadcrumb {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--muted-foreground);
+  white-space: nowrap;
+}
+
+.gravity-app-shell.gravity-glass-workspace .gravity-workspace-top .gravity-workspace-view-controls {
+  gap: 8px;
+}
+
+.gravity-app-shell.gravity-glass-workspace .gravity-workspace-top :is(.gravity-production-trigger, .gravity-guide-toggle, .gravity-theme-toggle) {
+  height: 34px;
+  min-height: 34px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid var(--glass-border);
+  background: color-mix(in srgb, var(--card) 74%, transparent);
+  color: var(--foreground);
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1;
+  box-shadow: none;
+}
+
+.gravity-app-shell.gravity-glass-workspace .gravity-workspace-top :is(.gravity-production-trigger, .gravity-guide-toggle, .gravity-theme-toggle):hover {
+  border-color: var(--primary-border);
+  background: var(--accent);
+}
+
+/* 实色作为默认回退；文字、图标、控件不设置整体透明度。 */
+.gravity-app-shell.gravity-glass-workspace :is(
+  .gravity-app-sidebar, .gravity-workspace-status, .gravity-ui-card, .workspace-journey, .gravity-execution-hero
+) {
+  background: var(--frost-solid);
+}
+
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .gravity-app-shell.gravity-glass-workspace :is(
+    .gravity-app-sidebar, .gravity-workspace-status, .gravity-ui-card, .workspace-journey, .gravity-execution-hero
+  ) {
+    background: linear-gradient(135deg, var(--frost-sheen), transparent 42%, var(--frost-sheen-end)), var(--frost-fill);
+    border-color: var(--frost-edge);
+    box-shadow: inset 0 1px 0 var(--frost-glint), inset 1px 0 0 var(--frost-sheen), 0 12px 30px var(--frost-shadow);
+    -webkit-backdrop-filter: var(--frost-optics);
+    backdrop-filter: var(--frost-optics);
+  }
+
+  .gravity-app-shell.gravity-glass-workspace .gravity-workspace-top {
+    background: linear-gradient(135deg, var(--frost-sheen), transparent 55%, var(--frost-sheen-end)), var(--frost-fill);
+    border-color: var(--frost-edge);
+    box-shadow: inset 0 1px 0 var(--frost-glint), 0 10px 26px var(--frost-shadow);
+    -webkit-backdrop-filter: var(--frost-optics);
+    backdrop-filter: var(--frost-optics);
+  }
+
+  .gravity-app-shell.gravity-glass-workspace :is(.gravity-card-header, .workspace-journey-detail) {
+    background: transparent;
+    border-color: var(--frost-divider);
+  }
+
+  .gravity-app-shell.gravity-glass-workspace .gravity-app-nav-group {
+    background: var(--frost-inner);
+    border-color: var(--frost-divider);
+  }
+
+  /* 统一内容页卡片圆角、层次与顶栏节奏，使审核中心/日历/台账/素材库与创作画布视觉一体 */
+  .gravity-app-shell.gravity-glass-workspace .gravity-content-page > div:first-child h1 {
+    letter-spacing: -0.02em;
+  }
+
+  .gravity-app-shell.gravity-glass-workspace .gravity-content-page .gravity-ui-card {
+    border-radius: 20px;
+  }
+
+  /* 内层面板不叠加模糊，避免重复合成影响滚动。 */
+  .gravity-app-shell.gravity-glass-workspace .gravity-ui-card .gravity-ui-card {
+    background: var(--frost-solid);
+    border-radius: 14px;
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce), (forced-colors: active) {
+  .gravity-app-shell.gravity-glass-workspace :is(
+    .gravity-app-sidebar, .gravity-workspace-status, .gravity-ui-card, .workspace-journey, .gravity-workspace-top, .gravity-execution-hero
+  ) {
+    background: var(--frost-solid);
+    border-color: var(--border);
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .gravity-app-shell.gravity-glass-workspace::before { display: none; }
+}
+
+/* ============================================================================
+   Desktop Frameless Windows Chrome & Studio Glass Craft Polish
+   ============================================================================ */
+:root[data-window-chrome="win32-frameless"] {
+  --win-chrome-h: max(46px, env(titlebar-area-height, 54px));
+  --win-controls: max(150px, calc(100vw - env(titlebar-area-width, 100vw) + 14px));
+}
+
+/* Login and loading screens don't have a navigation row to drag. */
+:root[data-window-chrome="win32-frameless"] body:not(:has(.gravity-workspace-top:not([hidden]), .gravity-canvas-caption))::before {
+  content: "";
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: var(--win-chrome-h);
+  z-index: 60;
+  -webkit-app-region: drag;
+  pointer-events: auto;
+}
+
+:root[data-window-chrome="win32-frameless"] .gravity-app-shell:has(.gravity-workspace-top[hidden]):not(:has(.gravity-canvas-caption)),
+:root[data-window-chrome="win32-frameless"] .starter-page {
+  padding-top: var(--win-chrome-h);
+  box-sizing: border-box;
+}
+
+:root[data-window-chrome="win32-frameless"] .gravity-ambient .entry-top {
+  top: var(--win-chrome-h);
+}
+
+:root[data-window-chrome="win32-frameless"] .gravity-navigation-column {
+  padding-top: 8px;
+}
+
+:root[data-window-chrome="win32-frameless"] .gravity-app-shell.gravity-glass-workspace .gravity-workspace-top {
+  margin: 0 -20px 8px 0;
+  height: var(--win-chrome-h);
+  min-height: var(--win-chrome-h);
+  padding-right: var(--win-controls);
+  border-radius: 0 0 0 16px;
+  border-width: 0 0 1px 1px;
+  -webkit-app-region: drag;
+  user-select: none;
+}
+:root[data-window-chrome] .gravity-workspace-top > :not(.gravity-workspace-breadcrumb),
+:root[data-window-chrome] .gravity-workspace-top :is(button, a, input) {
+  -webkit-app-region: no-drag;
+}
+:root[data-window-chrome] .gravity-workspace-breadcrumb {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+:root[data-window-chrome] .gravity-app-shell.gravity-glass-workspace .gravity-chat-panel.gravity-chat-expanded {
+  top: var(--win-chrome-h);
+}
+:root[data-window-chrome] .gravity-canvas-caption {
+  top: 0;
+  height: var(--win-chrome-h);
+  right: max(0px, calc(var(--win-controls) - 20px));
+  gap: 40px;
+  -webkit-app-region: drag;
+  pointer-events: auto;
+}
+:root[data-window-chrome] .gravity-canvas-caption .gravity-canvas-island {
+  -webkit-app-region: no-drag;
+}
+:root[data-window-chrome] .gravity-canvas-root .gravity-studio-dock {
+  padding-top: var(--win-chrome-h);
+}
+:root[data-window-chrome] .gravity-canvas-caption .gravity-canvas-island:last-child {
+  max-width: calc(100% - 210px);
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+:root[data-window-chrome] .gravity-canvas-caption .gravity-canvas-island:last-child > * {
+  flex-shrink: 0;
+}
+:root[data-window-chrome] .gravity-canvas-caption .gravity-canvas-title-input {
+  min-width: 64px;
+}
+@media (max-width: 1480px) {
+  :root[data-window-chrome] .gravity-canvas-caption .gravity-canvas-island:first-child {
+    max-width: 25%;
+  }
+  :root[data-window-chrome] .gravity-canvas-caption .gravity-canvas-island:first-child > span {
+    display: none;
+  }
+  :root[data-window-chrome] .gravity-canvas-caption .gravity-canvas-island:first-child > button:not(:first-child) {
+    min-width: 0;
+    max-width: 105px;
+    overflow: hidden;
+    flex-shrink: 1;
+  }
+}
+@media (max-width: 1280px) {
+  :root[data-window-chrome] .gravity-production-trigger .gravity-production-summary { display: none; }
+}
+
+/* Deeper Studio Glass refinement across dark & light themes */
+.gravity-app-shell.gravity-glass-workspace {
+  --workspace-art-base: #0b111c;
+  --frost-fill: rgb(16 28 45 / .68);
+  --frost-edge: rgb(176 206 244 / .24);
+  --frost-glint: rgb(224 239 255 / .34);
+  --frost-shadow: rgb(3 8 18 / .48);
+}
+
+:root[data-theme="light"] .gravity-app-shell.gravity-glass-workspace {
+  --workspace-art-base: #e7eef6;
+  --frost-fill: rgb(252 254 255 / .76);
+  --frost-edge: rgb(255 255 255 / .84);
+  --frost-glint: rgb(255 255 255 / .96);
+  --frost-shadow: rgb(32 58 92 / .14);
+}
+
+/* Sleeker top glass bar proportion & pill micro-polish */
+.gravity-app-shell.gravity-glass-workspace .gravity-workspace-top {
+  height: 50px;
+  min-height: 50px;
+  padding: 0 12px 0 18px;
+  border-radius: 15px;
+}
+
+.gravity-app-shell.gravity-glass-workspace .gravity-workspace-top :is(.gravity-production-trigger, .gravity-guide-toggle, .gravity-theme-toggle) {
+  height: 32px;
+  min-height: 32px;
+  padding: 0 12px;
+  border-color: var(--frost-divider);
+  box-shadow: inset 0 1px 0 var(--frost-sheen);
+  transition: background-color 150ms ease, border-color 150ms ease, transform 140ms ease, box-shadow 150ms ease;
+}
+
+.gravity-app-shell.gravity-glass-workspace .gravity-workspace-top :is(.gravity-production-trigger, .gravity-guide-toggle, .gravity-theme-toggle):hover {
+  transform: translateY(-1px);
+  border-color: var(--primary-border);
+  box-shadow: inset 0 1px 0 var(--frost-glint), 0 4px 12px -6px var(--frost-shadow);
+}
+
+/* Sidebar navigation, profile card & assistant button refinement */
+.gravity-app-shell.gravity-glass-workspace .gravity-app-profile > div > button {
+  transition: border-color 150ms ease, background-color 150ms ease, transform 140ms ease, box-shadow 150ms ease;
+}
+
+.gravity-app-shell.gravity-glass-workspace .gravity-app-profile > div > button:hover {
+  border-color: var(--primary-border);
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px -10px var(--frost-shadow);
+}
+
+:root .gravity-app-shell.gravity-glass-workspace .gravity-app-nav-link.is-active {
+  background: linear-gradient(125deg, color-mix(in srgb, var(--primary) 22%, transparent), color-mix(in srgb, var(--primary) 9%, transparent));
+  border-color: color-mix(in srgb, var(--primary) 42%, transparent);
+  box-shadow: inset 0 1px 0 var(--frost-glint), 0 4px 14px -8px var(--frost-shadow);
+}
+
+.gravity-app-shell.gravity-glass-workspace .gravity-app-nav-link.is-active i {
+  width: 6px;
+  height: 6px;
+  box-shadow: 0 0 8px var(--primary);
+}
+
+.gravity-app-shell.gravity-glass-workspace .gravity-app-assistant {
+  background: linear-gradient(135deg, color-mix(in srgb, var(--primary) 16%, transparent), color-mix(in srgb, var(--card) 72%, transparent));
+  border-color: color-mix(in srgb, var(--primary) 34%, var(--glass-border));
+  box-shadow: inset 0 1px 0 var(--frost-glint);
+}
+
+.gravity-app-shell.gravity-glass-workspace .gravity-app-assistant:hover {
+  border-color: var(--primary);
+  transform: translateY(-1px);
+  box-shadow: inset 0 1px 0 var(--frost-glint), 0 8px 18px -10px var(--frost-shadow);
+}
+
+.gravity-app-shell.gravity-glass-workspace .gravity-app-assistant small {
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--foreground) 8%, transparent);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Status widget & crisp scrollbars */
+.gravity-app-shell.gravity-glass-workspace .gravity-status-next {
+  border-radius: 10px;
+  padding: 9px 11px;
+  transition: background-color 150ms ease, border-color 150ms ease, transform 140ms ease;
+}
+
+.gravity-app-shell.gravity-glass-workspace .gravity-status-next:hover {
+  border-color: var(--primary-border);
+  transform: translateY(-1px);
+}
+
+.gravity-app-shell.gravity-glass-workspace *::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+
+.gravity-app-shell.gravity-glass-workspace *::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.gravity-app-shell.gravity-glass-workspace *::-webkit-scrollbar-thumb {
+  background-color: color-mix(in srgb, var(--muted-foreground) 30%, transparent);
+  border-radius: 999px;
+}
+
+.gravity-app-shell.gravity-glass-workspace *::-webkit-scrollbar-thumb:hover {
+  background-color: color-mix(in srgb, var(--muted-foreground) 52%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gravity-app-shell.gravity-glass-workspace .gravity-workspace-top :is(.gravity-production-trigger, .gravity-guide-toggle, .gravity-theme-toggle):hover,
+  .gravity-app-shell.gravity-glass-workspace .gravity-app-profile > div > button:hover,
+  .gravity-app-shell.gravity-glass-workspace .gravity-app-assistant:hover,
+  .gravity-app-shell.gravity-glass-workspace .gravity-status-next:hover {
+    transform: none;
+  }
+}

@@ -1,0 +1,17 @@
+import {beforeEach,it,expect,vi} from 'vitest';
+const h=vi.hoisted(()=>({handlers:new Map<string,Function>(),profile:'p',assets:[] as any[],fetch:vi.fn(),credentials:vi.fn()}));
+vi.mock('../../ipcSecurity',()=>({secureHandle:(n:string,f:Function)=>h.handlers.set(n,f)}));
+vi.mock('../../repo',()=>({getActiveProfileId:()=>h.profile,getPlanTask:async()=>({id:'t',channel:'xiaohongshu',format:'note'}),listAssets:async()=>h.assets,addAsset:async(a:any)=>{h.assets.push(a);}}));
+vi.mock('../../sessionWork',()=>({assertSessionWork:vi.fn()}));
+vi.mock('../../agent/draftTaskGuard',()=>({draftTaskError:async()=>null}));
+vi.mock('../../secrets',()=>({getCreativeHotCredentials:h.credentials,setCreativeHotCredentials:vi.fn(),clearCreativeHotCredentials:vi.fn()}));
+vi.mock('@gravity/core',async original=>({...await original<any>(),fetchCreativeHotlist:h.fetch}));
+import {registerCreativeHotlistIpc,readCreativeHotEvidence} from './creativeHotlists';
+const call=(name:string,...args:unknown[])=>h.handlers.get('creative:'+name)!(null,...args);
+const snapshot=()=>({id:'s',source:'xiaohongshu-topics',platform:'xiaohongshu',sourceName:'公开转载',sourceUrl:'https://www.46.la/api/hot/hot/xiaohongshu.txt',fetchedAt:Date.now(),expiresAt:Date.now()+7200000,query:'',window:'来源列表',items:[{id:'i',title:'旅行',url:'https://www.xiaohongshu.com/search_result?keyword=旅行',rank:2,kind:'topic',heatText:'918.6万',metrics:{}}]});
+beforeEach(()=>{vi.clearAllMocks();h.profile='p';h.assets=[];h.credentials.mockReturnValue(null);h.fetch.mockImplementation(async()=>snapshot());registerCreativeHotlistIpc();});
+it('公开小红书无需凭据，保存快照且短时间重复刷新不重复联网',async()=>{const first=await call('hotRefresh','t','image','xiaohongshu-topics');const second=await call('hotRefresh','t','image','xiaohongshu-topics');expect(second.id).toBe(first.id);expect(h.fetch).toHaveBeenCalledTimes(1);expect(h.credentials).not.toHaveBeenCalled();expect(h.assets[0].profileId).toBe('p');});
+it('只从当前任务快照选择，拒绝伪造或跨任务选择',async()=>{const s=await call('hotRefresh','t','image','xiaohongshu-topics');await expect(call('hotSelect','other','image',s.id,'i')).rejects.toThrow('当前任务');await expect(call('hotSelect','t','image',s.id,'fake')).rejects.toThrow('无效');await call('hotSelect','t','image',s.id,'i');expect(readCreativeHotEvidence(h.assets,'t','image')?.item.heatText).toBe('918.6万');});
+it('过期依据阻断而不静默降级；用户可明确取消',async()=>{const s=await call('hotRefresh','t','image','xiaohongshu-topics');await call('hotSelect','t','image',s.id,'i');expect(()=>readCreativeHotEvidence(h.assets,'t','image',Date.now()+86400000)).toThrow('过期');h.assets.at(-1).createdAt-=1;await call('hotSelect','t','image',null);expect(readCreativeHotEvidence(h.assets,'t','image')).toBeUndefined();});
+it('付费源缺凭据不联网；平台不一致不联网',async()=>{await expect(call('hotRefresh','t','image','xiaohongshu-notes')).rejects.toThrow('配置');await expect(call('hotRefresh','t','image','douyin-topics')).rejects.toThrow('平台');expect(h.fetch).not.toHaveBeenCalled();});
+it('网络返回前切换工作空间不得写入数据',async()=>{h.fetch.mockImplementation(async()=>{h.profile='other';return snapshot();});await expect(call('hotRefresh','t','image','xiaohongshu-topics')).rejects.toThrow('切换');expect(h.assets).toHaveLength(0);});

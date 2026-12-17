@@ -1,0 +1,169 @@
+# 引力场 Gravity · electron-builder 配置(评审 §3 M2 段:分发就绪)
+#
+# 设计要点:
+# - 多平台产出(dmg+nsis+AppImage),按 OS 走
+# - 代码签名走 env var,CI 注入(Owner 买的 cert 存 GitHub secrets),本地没设时
+#   dev build 仍能产出(无签名但可本地 install —— CI 才强制)
+# - auto-update feed:GitHub Releases(`provider: github`, `owner/repo` 改成你 fork)
+# - 主进程 `apps/desktop/src/main/autoUpdate.ts` 走 `electron-updater`,
+#   dev 环境(process.env.NODE_ENV 或 app.isPackaged=false)跳过
+#
+# ⚠️ 上线前必做:把 `owner` 改成 Reshapenet(或其他发布账号),配 GitHub secrets:
+#   MAC_CSC_LINK / MAC_CSC_KEY_PASSWORD(macOS Developer ID)
+#   WIN_CSC_LINK / WIN_CSC_KEY_PASSWORD(Windows Authenticode)
+#   APPLE_ID / APPLE_APP_SPECIFIC_PASSWORD / APPLE_TEAM_ID(mac notarize)
+# 本地开发 build 可无签名；正式发行由 release workflow 和 release 脚本强制签名。
+
+appId: com.reshapenet.gravity
+# productName 用 ASCII:当初是为绕「apps/desktop not a file」改的,而那个报错
+# 后来查明是 code signing 的空 CSC_LINK(见 release.yml),**不是中文名导致的** ——
+# 也就是说这次改动并没有修掉什么。保留 ASCII 是因为它本身合理(产物名 / 路径不涉及
+# 编码问题),中文显示名走 mac.extendInfo.CFBundleDisplayName 与 nsis.shortcutName。
+productName: Gravity
+copyright: Copyright © 2026 Reshapenet
+
+directories:
+  # electron-vite 输出目录(out/main + out/preload + out/renderer)
+  output: dist
+  buildResources: build
+
+# ⚠️ 关掉 native 依赖重建。electron-builder 默认会为 Electron ABI 重编原生模块,
+# 而 better-sqlite3 v13 已经是 N-API + 自带 8 平台预编译产物
+# (prebuilds/<plat>-<arch>.node,随 tarball 发布),**根本没有源码要编** ——
+# 但 node-gyp 9.4.1 在 win32 下无条件探测 Visual Studio,探测失败就整体报错
+# (`Could not find any Visual Studio installation to use`),把 Windows 打包带崩。
+# 关掉后运行时走 N-API 预编译产物(ABI 跨 Node/Electron 稳定)。
+# 新增原生依赖时必须重新评估这一行。
+npmRebuild: false
+
+# 源码压缩:asar 目前关着。原本是为绕开「apps/desktop not a file」而关的,但那个报错
+# 的真实原因是 code signing 拿到空 CSC_LINK(见 release.yml 的注释),**与 asar 无关** ——
+# 也就是说这个 workaround 当初修的不是病。留着的代价是包体略大、启动略慢;
+# 想加回来(asar: true + asarUnpack prebuilds/*.node)需要先冒烟验证
+# better-sqlite3 的预编译产物在 asar 内能被正确加载。
+asar: false
+afterPack: scripts/bundle-rea-dependencies.cjs
+
+# 只分发运行产物；临时输出目录打包时也不能递归收进旧 dist/*.app。
+# 生产依赖由 electron-builder 自动加入，包含固定版本的 REA。
+files:
+  - out/main/**/*
+  - out/preload/**/*
+  - out/renderer/**/*
+  - package.json
+
+# ---- macOS ----
+mac:
+  icon: build/icon.icns
+  category: public.app-category.productivity
+  target:
+    - target: dmg
+      arch:
+        - arm64
+        - x64
+    # zip 用于 auto-update 的差异更新(electron-updater 读 mac.yml 走 zip 流)
+    - target: zip
+      arch:
+        - arm64
+        - x64
+  # hardenedRuntime + notarize,需 Apple Developer 账号 + app-specific password
+  hardenedRuntime: true
+  gatekeeperAssess: false
+  # hardenedRuntime 需要 entitlements plist;build/ 目录随仓库走
+  entitlements: build/entitlements.mac.plist
+  entitlementsInherit: build/entitlements.mac.inherit.plist
+  # 本地无 cert 时跳过签名(开发自测可装):CI 注入 CSC_LINK 后会自动签名
+  # 不写 `identity` 让 electron-builder 用 env: CSC_NAME(默认 "Developer ID Application: ...")
+  extendInfo:
+    NSHumanReadableCopyright: Copyright © 2026 Reshapenet
+    LSApplicationCategoryType: public.app-category.productivity
+    # 中文显示名(productName 改 ASCII 避 CI runner path 解析 bug)
+    CFBundleDisplayName: 引力场 Gravity
+
+# ---- Windows ----
+win:
+  icon: build/icon.ico
+  target:
+    - target: nsis
+      arch:
+        - x64
+        - arm64
+  # 浏览器通信宿主随包分发(2026-09-24)。
+  #
+  # 在这之前,Windows 用户装完 Gravity 之后插件**永远连不上** —— 宿主要自己 clone 仓库、
+  # 开 PowerShell 跑 register.ps1、还得有 .NET Framework 的 csc.exe,而界面只会说
+  # 「插件待唤起」。宿主本身是个 ~10 KB 的 exe,没有理由不装进去。
+  #
+  # ⚠️ 这个文件由 CI 在打包**之前**用 apps/native-host/build.ps1 编出来(见 release.yml
+  # 的 build-win);本地打 Windows 包也要先跑它,否则 electron-builder 会因为找不到
+  # from 路径直接失败 —— 这正是我们要的,静默少装一个宿主才是坏的那种失败。
+  # 注册(写 manifest + HKCU)在应用内做:apps/desktop/src/main/collection/nativeHost.ts
+  extraResources:
+    # 独立资源不受目标 ARM64 的 optionalDependency 裁剪影响。
+    - from: ../../node_modules/@ffmpeg-installer/win32-x64
+      to: ffmpeg
+      filter:
+        - "ffmpeg.exe"
+        - "LICENSE*"
+        - "README*"
+    - from: ../native-host/dist/gravity-collector.exe
+      to: native-host/gravity-collector.exe
+  # nsis 一键安装 + 自动卸载 + 不弹 UAC(perMachine=false)
+  # 图标生成要 win 自带的 rsrc 工具,CI 上跑(mac/linux runner 不能 build windows)
+  # artifactName 模板保证 update feed 文件名稳定
+
+nsis:
+  installerIcon: build/icon.ico
+  uninstallerIcon: build/icon.ico
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  # Windows 显示名(走 shortcutName,productName 是 ASCII)
+  shortcutName: 引力场 Gravity
+
+# ---- Linux ----
+linux:
+  icon: build/icon.png
+  target:
+    - target: AppImage
+      arch:
+        - x64
+        - arm64
+    - target: deb
+      arch:
+        - x64
+        - arm64
+  category: Office
+  # deb 的 control 文件必须有 Maintainer;不写会取 package.json 的 author(现已补上)。
+  # TODO(域名到位后):换成产品邮箱,现在用的是 GitHub 的 noreply 地址,不会真收信。
+  maintainer: Reshapenet <Reshapenet@users.noreply.github.com>
+  synopsis: AI 推广运营合伙人
+  description: |
+    引力场 Gravity:产品诊断 / 策略 / 30 天计划 / 内容生成 / 发布 / 数据复盘的一站式增长工作台。
+  desktop:
+    entry:
+      # Linux .desktop Name(支持 i18n 时走 desktop entry,这里用中文显示)
+      Name: 引力场 Gravity
+      Comment: AI 推广运营合伙人
+      Categories: Office;Network;
+  mimeTypes:
+    - x-scheme-handler/gravity
+  # MIME 注册 gravity:// 协议(评审 #202 文档 §3 已接)
+  # electron-builder 自动写入 .desktop 文件,Linux 桌面环境识别
+
+# ---- auto-update(electron-updater) ----
+# 默认从 GitHub Releases 拉更新;CI 打完包会同步上传 *.yml / *.blockmap / latest-*
+publish:
+  provider: github
+  owner: giacuongvu50-star
+  repo: Auto-Work
+  releaseType: release
+  # 私有仓需 GH_TOKEN;公开仓自动走 GITHUB_TOKEN(workflow 默认)
+  # tag 格式 vX.Y.Z,CI 用 git tag v*.*.* 触发
+  # 正式 mac/win 发布由 workflow 和 release 脚本强制签名。
+
+# ---- artifact 命名 ----
+# 全部产出 <productName>-<version>-<arch>.<ext>,Release 页面人类可读
+artifactName: "${productName}-${version}-${arch}.${ext}"

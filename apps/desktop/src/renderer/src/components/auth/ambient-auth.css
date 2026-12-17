@@ -1,0 +1,28 @@
+.gravity-ambient.desktop-auth{--foreground:#f4f3f9;--muted-foreground:#afb0be;--card:#131219;--input:#35313f;--primary:#c8b7ff;--primary-foreground:#21152d;--border:#2b2936;--ring:#bc9ce2;overflow:auto;height:100%;color:#f4f3f9}
+.gravity-ambient.desktop-auth .gravity-auth-form{width:100%;max-width:410px;color:#f4f3f9}
+.gravity-ambient.desktop-auth .gravity-auth-form h2{font-size:30px;line-height:1.4;color:#f4f3f9;margin:0 0 10px}
+.gravity-ambient.desktop-auth .gravity-auth-form>p{color:#afb0be;font-size:14px;margin:0 0 30px}
+.gravity-ambient.desktop-auth .gravity-auth-form form{margin-top:0}
+.gravity-ambient.desktop-auth .gravity-auth-form label{display:grid;gap:8px;margin:22px 0;color:#dedbe6;font-size:13px}
+.gravity-ambient.desktop-auth .gravity-auth-form input{width:100%;height:51px;border:1px solid #35313f;border-radius:7px;background:#131219;padding:0 14px;color:#f4f3f9;font-size:14px;caret-color:#c8b7ff;box-shadow:none;outline:none}
+.gravity-ambient.desktop-auth .gravity-auth-form input::placeholder{color:#a7a0b5}
+.gravity-ambient.desktop-auth .gravity-auth-form input:focus{border-color:#bc9ce2;box-shadow:0 0 0 3px #b392dc1f;outline:none}
+.gravity-ambient.desktop-auth .gravity-auth-form input[aria-invalid=true]{border-color:#d47c92}
+.gravity-ambient.desktop-auth .gravity-password-wrap,.gravity-ambient.desktop-auth .gravity-field-wrap{position:relative}
+.gravity-ambient.desktop-auth .gravity-password-wrap input,.gravity-ambient.desktop-auth .gravity-field-wrap input{padding-right:45px}
+.gravity-ambient.desktop-auth .gravity-password-toggle{position:absolute;right:5px;top:6px;height:39px;width:39px;border:0;background:none;color:#bfb1cd;display:grid;place-items:center}
+.gravity-ambient.desktop-auth .gravity-field-status{position:absolute;right:13px;top:17px;color:#a9d8c0}
+.gravity-ambient.desktop-auth .gravity-field-status[data-state=invalid]{color:#e5a0af}
+.gravity-ambient.desktop-auth .gravity-form-link{color:#c8b7ff;font-size:13px;background:none}
+.gravity-ambient.desktop-auth .gravity-form-links{margin:20px 0;text-align:right;display:flex;justify-content:flex-end}
+.gravity-ambient.desktop-auth .gravity-auth-submit{margin-top:6px;min-height:51px;width:100%;font-size:14px;font-weight:550}
+.gravity-ambient.desktop-auth .gravity-auth-footer{margin-top:22px;font-size:12px;color:#aaa1b6;display:flex;justify-content:center;gap:8px}
+.gravity-ambient.desktop-auth .gravity-form-error{display:flex;gap:10px;padding:12px 14px;border:1px solid #78465b;border-radius:8px;background:#321f2b;color:#ffcbda;font-size:13px;margin:15px 0;line-height:1.7}
+.gravity-ambient.desktop-auth .segmented button{padding:10px 0 14px;color:#afb0be;font-size:14px;border-bottom:2px solid transparent}
+.gravity-ambient.desktop-auth .segmented button[aria-current=page]{border-color:#c4a7ef;color:#f4f3f9}
+.gravity-ambient.desktop-auth .gravity-form-success{color:#c0e4d1;background:#183127;border:1px solid #385746;padding:16px;border-radius:8px}
+.gravity-ambient.desktop-auth .gravity-spinner{width:16px;height:16px;border:2px solid #c7b1df66;border-top-color:#eee3fc;border-radius:50%;animation:gravity-auth-spin .8s linear infinite}
+@keyframes gravity-auth-spin{to{transform:rotate(360deg)}}
+@media(max-width:700px){.gravity-ambient.desktop-auth .gravity-auth-form h2{font-size:26px}}
+.gravity-ambient.desktop-auth .gravity-auth-form{padding:0;background:transparent;border:0;border-radius:0;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+.gravity-ambient.desktop-auth .gravity-password-toggle,.gravity-ambient.desktop-auth .gravity-field-status{transform:none}

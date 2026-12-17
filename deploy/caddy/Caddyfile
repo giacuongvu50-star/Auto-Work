@@ -1,0 +1,26 @@
+# 引力场官网 + API 反代(技术方案 §3.9:Caddy 终止 TLS)
+# 内部联调阶段(无域名):tls internal 由 Caddy 自签,CA 根证书需导入客户端(见 docs/04-部署手册.md)
+# 买域名后:把主机名换成域名并删除 tls internal 一行,Caddy 自动签发 Let's Encrypt
+https://YOUR_SERVER_IP_OR_HOST {
+	tls internal
+
+	# 桌面端安装包(自建分发,见 docs/29)。
+	# handle_path 会把 /downloads 前缀剥掉再找文件,所以
+	#   /downloads/<版本>/<平台>/<文件>
+	# 对应磁盘上的 /var/gravity/releases/<版本>/<平台>/<文件>
+	# —— 与 site 进程的 UPDATE_RELEASES_DIR 默认值一致。
+	# 走 Caddy 而不是 Node:几十上百 MB 的包体交给静态文件服务器(range 请求 / 断点续传
+	# 原生支持),不占 Node 的线程。
+	handle_path /downloads/* {
+		root * /var/gravity/releases
+		file_server
+	}
+
+	# 其余全部走 Next.js(含 /updates/<平台>/latest*.yml 更新清单)
+	handle {
+		reverse_proxy 127.0.0.1:3000 {
+			# 覆盖客户端传入值；仅本机 Next 可读取此可信来源。
+			header_up X-Gravity-Client-IP {remote_host}
+		}
+	}
+}

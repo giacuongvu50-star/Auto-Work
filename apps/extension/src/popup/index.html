@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>Gravity 数据采集</title>
+<style>body{font:14px system-ui;width:320px;padding:16px;color:#26212f}h1{font-size:18px}input{width:95%;padding:8px}button{margin:10px 6px 0 0;padding:7px 12px}p{line-height:1.6;overflow-wrap:anywhere}.hint{font-size:12px;color:#666}</style></head>
+<body><h1>Gravity 数据采集</h1><p id="status" role="status">正在读取状态…</p><p id="task"></p>
+<details id="pairing" open><summary>首次配对 / 更换配对</summary>
+<label for="code">Gravity 配对码</label><input id="code" type="password" autocomplete="off" placeholder="首次从 Gravity 数据中心复制">
+<button id="connect">连接并记住</button></details>
+<button id="reconnect" hidden>立即重连</button><button id="forget" hidden>忘记配对</button><button id="retry">重传当前批次</button>
+<p class="hint">首次配对成功后会自动连接，无需每次输入。保持 Gravity 和本浏览器运行并登录小红书，在 Gravity 任务看板发起发布。更换电脑、浏览器用户配置或清除插件数据后需重新配对。</p>
+<p class="hint">仅在本浏览器保存连接凭据，业务数据仍由 Gravity 服务端保存。重连不会重复发布；发布中断请回任务看板核对状态。</p>
+<script src="popup.js"></script></body></html>

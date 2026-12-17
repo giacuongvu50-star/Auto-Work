@@ -1,0 +1,15 @@
+.gravity-weekly-page .gravity-weekly-marker {
+  display:inline-flex;align-items:center;vertical-align:middle;
+  padding:2px 8px;margin-inline-start:10px;border:1px solid var(--border);
+  border-radius:10px;font-size:15px;font-weight:600;line-height:1.6;
+  color:var(--foreground);background:var(--accent);white-space:nowrap;
+}
+.gravity-weekly-page .gravity-weekly-keyphrase {
+  color:var(--foreground);font-weight:700;background:var(--accent);
+  padding:1px 3px;box-decoration-break:clone;-webkit-box-decoration-break:clone;
+
+}
+.gravity-weekly-page .gravity-weekly-priority-action>.gravity-weekly-marker,
+.gravity-weekly-page .gravity-weekly-priority-action>div>.gravity-weekly-marker {
+  margin:0 10px 8px 0;
+}

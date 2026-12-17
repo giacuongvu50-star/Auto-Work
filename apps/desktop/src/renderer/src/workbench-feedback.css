@@ -1,0 +1,95 @@
+/* Fast, visible feedback for the workspace's everyday actions. */
+.gravity-chat-workspace button,
+.gravity-app-main[data-page="command"] button {
+  cursor:pointer;
+  transition:background-color 140ms ease, border-color 140ms ease, color 140ms ease,
+    box-shadow 140ms ease, transform 120ms cubic-bezier(.23,1,.32,1);
+}
+.gravity-chat-workspace button:disabled,
+.gravity-app-main[data-page="command"] button:disabled {
+  cursor:not-allowed;
+  opacity:.45;
+  box-shadow:none;
+}
+.gravity-chat-workspace button:focus-visible,
+.gravity-app-main[data-page="command"] button:focus-visible,
+.gravity-app-sidebar button:focus-visible {
+  outline:2px solid var(--primary);
+  outline-offset:3px;
+}
+.gravity-chat-workspace button:focus-visible {opacity:1}
+.gravity-context-actions button {
+  margin:6px 0;
+  border:1px solid var(--primary-border);
+  background:var(--card);
+  color:var(--foreground);
+  box-shadow:0 1px 2px #30213e06;
+}
+.gravity-context-actions button svg {color:var(--primary);transition:transform 140ms ease}
+.gravity-chat-workspace button[aria-label="发送"] {
+  color:var(--primary-foreground);
+  box-shadow:0 3px 9px color-mix(in srgb,var(--primary) 24%,transparent);
+}
+@media (hover:hover) and (pointer:fine) {
+  .gravity-chat-workspace button:not(:disabled):not([data-variant="default"]):not([data-variant="destructive"]):not([aria-label="发送"]):hover {
+    background-color:var(--accent);
+    color:var(--accent-foreground);
+    box-shadow:inset 0 0 0 1px var(--primary-border),0 2px 6px #30213e0c;
+  }
+  .gravity-chat-workspace .gravity-ui-button[data-variant="default"]:not(:disabled):hover,
+  .gravity-chat-workspace button[aria-label="发送"]:not(:disabled):hover {
+    background-color:var(--primary-hover);
+    box-shadow:0 4px 12px color-mix(in srgb,var(--primary) 32%,transparent);
+  }
+  .gravity-context-actions button:not(:disabled):hover svg {transform:translateX(3px)}
+  .gravity-app-main[data-page="command"] :is(.gravity-quick-starts,.gravity-health-stages,.gravity-todo-list,.gravity-creator-actions) button:hover {
+    border-color:var(--primary-border);
+    box-shadow:0 4px 12px #7452ec16;
+    filter:brightness(1.03);
+  }
+}
+.gravity-chat-workspace button:not(:disabled):active:not(:focus-visible),
+.gravity-app-main[data-page="command"] button:not(:disabled):active:not(:focus-visible) {
+  transform:scale(.98);
+  box-shadow:inset 0 2px 5px #30213e18;
+}
+/* An airy navigation surface in the light theme, with a solid fallback. */
+:root:not([data-theme="dark"]) .gravity-app-sidebar {
+  color:#423750;
+  background:linear-gradient(165deg,#ffffffdd,#f6f2fbd9 58%,#ede8f8dd);
+  border-right-color:#dad3e7;
+  box-shadow:inset -1px 0 #ffffffb3,4px 0 18px #65517d08;
+  backdrop-filter:blur(18px);
+  -webkit-backdrop-filter:blur(18px);
+}
+:root:not([data-theme="dark"]) .gravity-app-brand {border-color:#ded6eb}
+:root:not([data-theme="dark"]) .gravity-app-brand > div:last-child > div:last-child {color:#786987}
+:root:not([data-theme="dark"]) .gravity-app-profile > div > button {
+  color:#423750;background:#ffffffa6;border-color:#d8cfe6;box-shadow:inset 0 1px #fff;
+}
+:root:not([data-theme="dark"]) .gravity-app-search input {color:#423750;background:#ffffffa6;border-color:#d8cfe6}
+:root:not([data-theme="dark"]) .gravity-app-search input::placeholder {color:#786987}
+:root:not([data-theme="dark"]) .gravity-app-search button {color:#675775}
+:root:not([data-theme="dark"]) .gravity-app-nav-heading {color:#786987}
+:root:not([data-theme="dark"]) .gravity-app-nav-toggle {color:#4d405d}
+:root:not([data-theme="dark"]) .gravity-app-nav-icon {color:#7957ae;background:#e9e0f580}
+:root:not([data-theme="dark"]) .gravity-app-nav-count {color:#746282;background:#e9e0f580}
+:root:not([data-theme="dark"]) .gravity-app-nav-toggle.is-current {background:#ffffffb8;border-color:#d6c7e9;box-shadow:0 2px 8px #75559008}
+:root:not([data-theme="dark"]) .gravity-app-nav-toggle.is-current .gravity-app-nav-icon {color:#fff;background:#9474ce}
+:root:not([data-theme="dark"]) .gravity-app-nav-items {border-left-color:#d6c9e6}
+:root:not([data-theme="dark"]) .gravity-app-nav-link {color:#675775}
+:root:not([data-theme="dark"]) .gravity-app-nav-link.is-active {color:#fff;background:#7452ec;border-color:#8e73e5;box-shadow:0 3px 9px #7452ec24}
+:root:not([data-theme="dark"]) :is(.gravity-app-plan,.gravity-app-assistant) {color:#62418c;background:#ffffff9c;border-color:#d4c4e8;box-shadow:inset 0 1px #ffffffcc}
+:root:not([data-theme="dark"]) .gravity-app-sidebar-foot {color:#786987;background:#ffffff50;border-color:#ded6eb}
+@media (hover:hover) and (pointer:fine) {
+  :root:not([data-theme="dark"]) .gravity-app-sidebar :is(.gravity-app-nav-toggle,.gravity-app-nav-heading button,.gravity-app-nav-link:not(.is-active),.gravity-app-plan,.gravity-app-assistant):hover {
+    background:#e9def6;color:#5e3b86;
+  }
+  :root:not([data-theme="dark"]) .gravity-app-profile > div > button:hover {background:#eee5f7}
+}
+@media (prefers-reduced-motion:reduce) {
+  .gravity-chat-workspace button,.gravity-chat-workspace button svg,
+  .gravity-app-main[data-page="command"] button {transition:none}
+  .gravity-chat-workspace button:not(:disabled):active:not(:focus-visible),.gravity-app-main[data-page="command"] button:not(:disabled):active:not(:focus-visible),
+  .gravity-context-actions button:not(:disabled):hover svg {transform:none}
+}

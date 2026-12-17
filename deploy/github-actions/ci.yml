@@ -1,0 +1,176 @@
+name: ci
+
+# ⚠️ 2026-09-23 起本 workflow 已 `gh workflow disable`(Actions 预算用尽,Owner 决定只 push)。
+# **文件保留、可一键恢复**:`gh workflow enable ci`。
+# 在那之前,下面这些触发条件都不会生效 —— 读到它们时别以为这条 CI 还在跑。
+# 替代做法见 CLAUDE.md「main 怎么更新」的本地自检清单。
+
+on:
+  # paths-ignore:纯文档 / Markdown 改动不值得起 5 个 job。
+  # 已核实仓库内没有测试在运行时读 docs/(只有注释引用),故安全。
+  # 注意:若日后在 protect-main 里把 typecheck / test 设为 required status checks,
+  # 纯文档 PR 会因为 workflow 未触发而拿不到检查结果 —— 届时改用
+  # "起 job 但内部 skip" 的写法,或给文档 PR 单独配一条 always-green workflow。
+  pull_request:
+    paths-ignore:
+      - 'docs/**'
+      - '**/*.md'
+  push:
+    branches: [main]
+    # 排查提示(2026-09-21):曾观察到一次「推到 main 却没有 run」—— 98fe32f(含 10 个代码文件)
+    # 推上去后该 sha 上零 check run,而 workflow state=active、同时刻的 PR run 正常。
+    # 当时想用空提交复测,但那**证明不了任何事**:官方文档写明「If there are no files changed,
+    # the workflow will not run」,空提交零文件变更,本来就命中这里被跳过。
+    # 下次再遇到:先用**带文件变更**的提交复测,再查 push 事件是否投递到了 Actions。
+    paths-ignore:
+      - 'docs/**'
+      - '**/*.md'
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # ─── 基础:typecheck / 必须在所有构建之前通过 ───
+  typecheck:
+    name: typecheck
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      # 显式列 sparse-checkout 路径:actions/checkout 的 sparse-checkout 默认 cone-mode,
+      # 与 fetch-depth: 1 组合在老分支(stacked chain)上会跳过子目录文件,导致 typecheck / build 误报绿。
+      # 列全 apps / packages / scripts / docs 等 workspace 必需路径,任何后续目录需补这里。
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            apps
+            packages
+            scripts
+            docs
+            vitest.config.mts
+            pnpm-workspace.yaml
+            package.json
+            pnpm-lock.yaml
+            tsconfig.base.json
+            .github
+            .npmrc
+            .nvmrc
+      - uses: pnpm/action-setup@v6
+      # pnpm 版本由 package.json 的 packageManager 字段提供,避免两处维护
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck
+
+  # ─── 单元测试:vitest 跑所有 *.test.ts ───
+  test:
+    name: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    needs: typecheck
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            apps
+            packages
+            scripts
+            docs
+            vitest.config.mts
+            pnpm-workspace.yaml
+            package.json
+            pnpm-lock.yaml
+            tsconfig.base.json
+            .github
+            .npmrc
+            .nvmrc
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm test
+
+  # ─── 桌面端构建:验证 electron-vite build 不破 ───
+  # .npmrc 在国内开发机上把 ELECTRON_MIRROR 指向 npmmirror;GitHub runner
+  # 在境外,这里覆盖到官方源避免拉 ~100MB 二进制慢且不稳。
+  build-desktop:
+    name: build desktop
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    needs: typecheck
+    env:
+      ELECTRON_MIRROR: https://github.com/electron/electron/releases/download/v
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            apps
+            packages
+            scripts
+            docs
+            vitest.config.mts
+            pnpm-workspace.yaml
+            package.json
+            pnpm-lock.yaml
+            tsconfig.base.json
+            .github
+            .npmrc
+            .nvmrc
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      # Linux 上跳过签名/分发,只验证 build 不破;macOS/Windows 由 release workflow 处理
+      - run: pnpm build
+      # 评审 §3 M2 段:依赖膨胀防护。扫 out/{main,preload,renderer},超阈值 → fail
+      # 阈值定义见 apps/desktop/scripts/check-bundle-size.ts(主进程 5MB / preload 200KB / renderer 1.5MB)
+      - run: cd apps/desktop && pnpm run build:bundle-check
+
+  # ─── 官网构建:Next.js build ───
+  build-site:
+    name: build site
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    needs: typecheck
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            apps
+            packages
+            scripts
+            docs
+            vitest.config.mts
+            pnpm-workspace.yaml
+            package.json
+            pnpm-lock.yaml
+            tsconfig.base.json
+            .github
+            .npmrc
+            .nvmrc
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build:site
+
+  # ─── 主分支额外门禁:typecheck + test + 两个 build 全过 ───
+  # 注意:此 job 本身不起 merge gate 作用,真正的合并门禁需要在 GitHub
+  # ruleset(protect-main)里把 typecheck / test / build-desktop / build-site
+  # 加为 required_status_checks,由 repo owner 完成。
+  full:
+    name: full check
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    needs: [test, build-desktop, build-site]
+    if: github.ref == 'refs/heads/main'
+    steps:
+      - run: echo "全绿才能合 main"

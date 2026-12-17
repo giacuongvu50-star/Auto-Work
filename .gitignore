@@ -1,0 +1,47 @@
+node_modules/
+dist/
+out/
+release/
+*.log
+.DS_Store
+.env
+.env.*
+!.env.example
+*.local
+.next/
+*.tsbuildinfo
+
+# Next.js 生成的文件:内容跟着最后一次跑的是 dev 还是 build 在
+# .next/dev/types 与 .next/types 之间切换,谁提交都会跟别人打架
+# (Next 官方 create-next-app 的 .gitignore 也忽略它)
+apps/site/next-env.d.ts
+
+# Claude Code 本地配置(per-user,不入库)
+.claude/
+
+# 本地界面评审产物不作为设计源码提交
+**/.impeccable/review/
+docs/prototypes/**/review/
+docs/prototypes/**/preview/
+
+# 本地生成试片含队列记录与用户路径，不随源码发布。
+artifacts/buddha-reconstruction-v2/
+
+# Local ComfyUI checkout, virtualenv, models and generated files.
+/work/runtime/
+/work/exports/
+# Local installed-app backups are not source artifacts.
+/work/backups/
+__pycache__/
+*.py[cod]
+
+# Local data and signing material
+*.sqlite*
+*.db
+*.db-*
+*.pem
+*.key
+*.pfx
+*.p12
+*.env.local
+*.dump

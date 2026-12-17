@@ -1,0 +1,17 @@
+[Unit]
+Description=Gravity backup failure notification (independent webhook)
+After=network-online.target
+StartLimitIntervalSec=300
+StartLimitBurst=5
+
+[Service]
+Type=oneshot
+User=gravity-backup
+EnvironmentFile=/etc/gravity/backup-alert.env
+ExecStart=/usr/bin/node /opt/gravity/deploy/database/notify-backup-failure.mjs
+Restart=on-failure
+RestartSec=30
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
