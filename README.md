@@ -19,26 +19,17 @@
 
 ## 本地开发（macOS / Windows）
 
-### 环境要求
-- Node.js `>= 20`
-- `pnpm@10.23.0`（推荐 `corepack enable`）
-- **Windows 本地编译说明**：安装依赖若触发 `better-sqlite3` 原生模块编译，需先安装 Visual Studio Build Tools（Desktop development with C++）；若 Electron 与本机 Node ABI 不一致，运行 `pnpm --filter @gravity/desktop rebuild:native`。
+完整步骤见 [本地环境配置指南](LOCAL_SETUP.md)，包含 Windows 和 macOS 安装、PostgreSQL 初始化、管理员登录、模型密钥和桌面端联调。
 
-### 快速启动
+推荐 Node.js 22 LTS 和 pnpm 10.23.0。在仓库根目录执行以下命令即可启动本地桌面端。
 
-```bash
-# 1. 复制环境变量模板（按需填写）
-cp .env.example .env
-
-# 2. 安装依赖
-pnpm install
-
-# 3. 启动桌面客户端（Electron + Vite HMR）
+```sh
+pnpm install --frozen-lockfile
+pnpm --filter @gravity/desktop rebuild:native
 pnpm dev
-
-# 4. 启动官网与管理员控制台（Next.js，可选）
-pnpm dev:site
 ```
+
+另开终端运行 `pnpm dev:site` 可预览官网。需要账号和管理后台时，先按指南配置 `apps/site/.env.local`。桌面端可直接在设置中填写模型密钥，或按指南加载根目录 `.env`。
 
 ### 常用工程命令
 
