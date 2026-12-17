@@ -61,6 +61,7 @@ export async function refreshAccountStats(accountId: string): Promise<RefreshAcc
   if (!account) {
     return { ok: false, error: "账号不存在" };
   }
+  if (account.id.startsWith("demo_offline_")) return { ok: false, error: "演示账号只展示本地模拟数据" };
   if (account.autoDisabled) {
     return { ok: false, error: "账号已停用,跳过刷新" };
   }

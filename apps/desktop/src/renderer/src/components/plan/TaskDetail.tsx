@@ -1,3 +1,5 @@
+import TaskProduction from './TaskProduction';
+import { taskBrief } from "@/lib/taskCanvas";
 import DraftMaterialPrompt, { type DraftMaterialReply } from '../content/workspace/drafts/DraftMaterialPrompt';
 import ManualVideoBoundary from '@/components/content/video/studio/ManualVideoBoundary';
 import CreativeUnderstandingNotice from '@/components/content/workspace/conversation/CreativeUnderstandingNotice';
@@ -639,20 +641,14 @@ export default function TaskDetail({ task, onClose, onChanged, onTaskReplaced, o
               <Button
                 variant="outline"
                 size="sm"
-                disabled={mediaBusy}
+                disabled={mediaBusy || contentLoading || task.status === "generating"}
                 onClick={() => {
-                  const seedBrief = [
-                    task.topic,
-                    task.angle ? `切入角度：${task.angle}` : "",
-                    variant?.body ? `参考文案：${variant.body.slice(0, 220)}` : "",
-                  ]
-                    .filter(Boolean)
-                    .join("；");
-                  onOpenCanvas(task, seedBrief);
+                  const seedBrief = taskBrief(task, variant?.body);
+                  onOpenCanvas({ ...task, format: isScript ? "video_script" : "note" }, seedBrief);
                 }}
               >
                 <Workflow className="h-3.5 w-3.5" />
-                在创作画布制作视频
+                进入创作画布
               </Button>
             )}
             <Button variant="ghost" size="sm" onClick={onClose} aria-label="返回任务列表" disabled={mediaBusy}>
@@ -679,8 +675,9 @@ export default function TaskDetail({ task, onClose, onChanged, onTaskReplaced, o
           <nav className="task-editor-steps" aria-label="任务步骤">
             {([['copy','文案'],['media',isScript?'视频':'配图'],['publish','发布']] as const).map(([key,label]) => <button key={key} type="button" aria-current={stage===key?'step':undefined} disabled={editing && key!=='copy'} onClick={() => { setStage(key); if(key==='media' && variant) { if(isScript) setStudioOpen(true); else setImageStudioOpen(true); } }}>{label}</button>)}
           </nav>
+          {stage==="media"&&onOpenCanvas&&<div ref={mediaSection} tabIndex={-1}><TaskProduction key={task.id} task={{...task,format:isScript?"video_script":"note"}} body={variant?.body} disabled={editing||generating||mediaBusy||contentLoading} open={()=>onOpenCanvas({...task,format:isScript?"video_script":"note"},taskBrief(task,variant?.body))}/></div>}
           <details open={stage==="copy"&&!task.contentId} className="task-reference-context"><summary>{isScript?'参考作品与创作想法':'任务参考与原始想法'}{isScript&&variant&&<span className="ml-2 text-xs text-muted-foreground">{variant.notes?.split("\n").find(line=>line.startsWith("参考作品《"))?.split(" · ")[0]??'本稿未记录平台参考'}</span>}</summary><TaskReferences ref={referencesHandle} onIntentChange={onIntentChange} task={task} disabled={editing || generating || mediaBusy} onStartVideo={guidedMedia&&isScript&&variant?()=>{setStage("media");setEditDestination("media");}:undefined}/></details>
-          {!(guidedMedia&&isScript)&&<TaskProgress task={task} variant={variant} records={records} onContinue={next=>{if(editing)return;setStage(next);if(next==='media'){setStudioOpen(true);setImageStudioOpen(true);}}} />}
+          {!(onOpenCanvas&&stage==="media")&&!(guidedMedia&&isScript)&&<TaskProgress task={task} variant={variant} records={records} onContinue={next=>{if(editing)return;setStage(next);if(next==='media'){setStudioOpen(true);setImageStudioOpen(true);}}} />}
 
           <div ref={copySection} tabIndex={-1} aria-label={isScript ? '脚本编辑区' : '文案编辑区'} hidden={stage !== 'copy'} className="space-y-4">
           {chooseFormat && <MediaFormatChoice channel={task.channel} value={creationFormat} onChange={setCreationFormat} disabled={generating || editing} />}
@@ -798,7 +795,7 @@ export default function TaskDetail({ task, onClose, onChanged, onTaskReplaced, o
               {savedMessage && <p role="status" className="text-sm text-primary">{savedMessage}</p>}
               {currentCompliance && variant && !editing && <ComplianceBox issues={currentCompliance.issues} variant={variant} channel={task.channel} script={isScript} />}
               </div>
-              <div ref={mediaSection} tabIndex={-1} aria-label={isScript ? '视频制作区' : '配图制作区'} hidden={stage !== "media"}>
+              {!onOpenCanvas && <div ref={mediaSection} tabIndex={-1} aria-label={isScript ? '视频制作区' : '配图制作区'} hidden={stage !== "media"}>
               {guidedMedia && isScript && stage === "media" && variant && !editing && <>
                 <AssistedCreativePanel sourceVariant={variant} key={task.id+variant.id} kind={task.format === "video_script" ? "video" : "image"} tasks={[task]} onGenerated={() => { setAssetsRevision(n => n + 1); onChanged(); }} onOpenTask={(_,path) => {
                   if(path){setMediaHandoff({variantId:variant.id,paths:[path],kind:"video",nonce:Date.now()});setStage("publish");}
@@ -812,13 +809,13 @@ export default function TaskDetail({ task, onClose, onChanged, onTaskReplaced, o
               {(studioOpen || stage === "media") && variant && isScript && !editing && <div id="task-video-studio"><ManualVideoBoundary enabled={guidedMedia} key={task.id+':'+variant.id}><ExplainerPanel onUseMedia={(paths,kind)=>{setMediaHandoff({variantId:variant.id,paths,kind,nonce:Date.now()});setStage("publish");}} key={variant.id} tasks={[{ ...task, contentId: content.id, format: content.format }]} sourceVariant={variant} onGenerated={() => setAssetsRevision(n => n + 1)} onClose={() => setStage("copy")} /></ManualVideoBoundary></div>}
               </>}
 
-              </div>
+              </div>}
             </div>
           )}
 
           {contentLoading&&<p role="status">正在读取已保存的文案与方案，请稍候…</p>}
           {contentError&&<div role="alert"><p>草稿暂时无法读取：{contentError}</p><Button variant="outline" disabled={contentLoading} onClick={()=>setContentReadAttempt(v=>v+1)}>重新读取草稿</Button></div>}
-          {!content && !generating && !contentLoading && !contentError && (
+          {!(onOpenCanvas&&stage==="media") && !content && !generating && !contentLoading && !contentError && (
             <p className="text-sm text-muted-foreground">还没有生成内容。生成后可在这里比较和修改方案。</p>
           )}
 

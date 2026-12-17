@@ -1,3 +1,9 @@
+import WebsiteAssets from '@/components/WebsiteAssets';
+import { alertDialog } from '@/lib/uiDialog';
+import { latestTaskCanvas, taskBrief, taskCanvasDefaults } from '@/lib/taskCanvas';
+import { readTaskVariant } from '@/components/content/workspace/tasks/useWorkshopMemory';
+import type { CanvasTaskSeedRequest } from '@/pages/CanvasPage';
+import type { GeneratedContent } from '@gravity/core';
 import CreationTools, { CreationToolPage, creationChoices, type CreationMode } from './components/creative-workspace/CreationTools';
 import { usePlanCreatedNavigation } from './components/plan/usePlanCreatedNavigation';
 import BrowserWorkspace from './components/browser/BrowserWorkspace';
@@ -233,20 +239,14 @@ function AppShell({ onSignOut }: { onSignOut: () => void }) {
   const [page, setPageState] = useState<Page>("chat");
   const [requestedCanvasId, setRequestedCanvasId] = useState<string | null>(null);
   const [canvasWorkspaceOpen, setCanvasWorkspaceOpen] = useState(false);
-  const [canvasSeedRequest, setCanvasSeedRequest] = useState<{
-    taskId: string;
-    taskTitle: string;
-    channel: PlanTask["channel"];
-    brief: string;
-    aspectRatio: string;
-    nonce: number;
-  } | null>(null);
+  const [canvasSeedRequest, setCanvasSeedRequest] = useState<CanvasTaskSeedRequest | null>(null);
   const [creationMode,setCreationMode]=useState<CreationMode|null>(null);
   const [visitedCreation,setVisitedCreation]=useState<CreationMode[]>([]);
   const setPage=useCallback((next:Page)=>{setCreationMode(null);setPageState(next);},[]);
   useEffect(() => {
     const off = window.gravity?.canvas?.onOpen?.(({ canvasId }) => {
       if (canvasId) {
+        setCanvasSeedRequest(null);
         setRequestedCanvasId(canvasId);
         setPage("canvas");
       }
@@ -340,6 +340,7 @@ function AppShell({ onSignOut }: { onSignOut: () => void }) {
     window.addEventListener('gravity:comment-source', source);
     return () => window.removeEventListener('gravity:comment-source', source);
   }, [page, wbState?.profile?.id]);
+  const [assetRevision,setAssetRevision]=useState(0);
   const planBundle = useWorkspacePlan(wbState?.profile?.id);
   const [restoredWorkspace,setRestoredWorkspace]=useState('');
   useEffect(()=>{const id=wbState?.profile?.id;if(!id||id===restoredWorkspace)return;let target:Page='chat';try{const saved=localStorage.getItem(`gravity:workspace-page:${id}`);if(saved==='command')target='chat';else if(saved==='diagnosis')target='strategy';else if(SIDEBAR_GROUPS.some(group=>group.items.some(item=>item.id===saved)))target=saved as Page;}catch{}setPage(target);setCommandTask(null);setRestoredWorkspace(id);},[wbState?.profile?.id,restoredWorkspace]);
@@ -472,6 +473,7 @@ function AppShell({ onSignOut }: { onSignOut: () => void }) {
   }, [q, line]);
 
   function openCanvasFromPalette(canvasId: string) {
+    setCanvasSeedRequest(null);
     setRequestedCanvasId(canvasId);
     setPage("canvas");
     setQuery("");
@@ -563,32 +565,47 @@ function AppShell({ onSignOut }: { onSignOut: () => void }) {
     setPage('data');
   }, []);
   /** 从单篇任务详情一键跳入创作画布：已有绑定画布直开，否则带入文案与渠道画幅预填。 */
-  const openTaskInCanvas = useCallback(async (task: PlanTask, seedBrief?: string) => {
-    setCreationMode(null);
-    setBrowserOpen(false);
-    setCommandTask({ taskId: task.id, nonce: Date.now(), profileId: wbState?.profile?.id });
-    try {
-      const existing = await window.gravity?.canvas?.list({ taskId: task.id });
-      if (existing && existing.length > 0) {
-        setCanvasSeedRequest(null);
-        setRequestedCanvasId(existing[0].id);
-        setPage('canvas');
-        return;
-      }
-    } catch {
-      // 查询失败时平滑回退到带入预填新建
-    }
+  const canvasNavigation = useRef(0);
+  useEffect(() => {
+    canvasNavigation.current++;
+    setCanvasSeedRequest(null);
     setRequestedCanvasId(null);
-    setCanvasSeedRequest({
-      taskId: task.id,
-      taskTitle: task.topic,
-      channel: task.channel,
-      brief: (seedBrief || task.topic).trim(),
-      aspectRatio: task.channel === 'bilibili' || task.channel === 'zhihu' ? '16:9' : '9:16',
-      nonce: Date.now(),
-    });
-    setPage('canvas');
   }, [wbState?.profile?.id]);
+
+  const openTaskInCanvas = useCallback(async (task: PlanTask, seedBrief?: string) => {
+    const profileId = wbState?.profile?.id;
+    if (!profileId || (task.profileId && task.profileId !== profileId)) return;
+    const nonce = ++canvasNavigation.current;
+    try {
+      const existing = latestTaskCanvas(await window.gravity.canvas.list({ taskId: task.id }), task.id, profileId);
+      if (nonce !== canvasNavigation.current) return;
+      let format = task.format;
+      let brief = seedBrief;
+      if (!existing && !brief && task.contentId) {
+        const content = await window.gravity.content.get(task.contentId) as GeneratedContent | null;
+        if (nonce !== canvasNavigation.current) return;
+        if (!content) throw Error("未能读取任务文案，请刷新后重试。");
+        const saved = readTaskVariant(task.id);
+        const variant = content.variants.find(v => v.id === saved) ?? content.variants[0];
+        format = variant?.mediaKind ? (variant.mediaKind === "video" ? "video_script" : "note") : content.format ?? format;
+        if (variant?.body) brief = taskBrief(task, variant.body);
+      }
+      setCreationMode(null);
+      setBrowserOpen(false);
+      setCommandTask({ taskId: task.id, nonce: Date.now(), profileId });
+      setRequestedCanvasId(existing?.id ?? null);
+      setCanvasSeedRequest({
+        taskId: task.id, taskTitle: task.topic, channel: task.channel,
+        brief: brief || taskBrief(task), ...taskCanvasDefaults({ format, channel: task.channel }),
+        resumeId: existing?.id, nonce,
+      });
+      setPage('canvas');
+    } catch (error) {
+      if (nonce === canvasNavigation.current) {
+        await alertDialog(error instanceof Error ? error.message : "请稍后重试。", { title: "打开任务画布失败" });
+      }
+    }
+  }, [wbState?.profile?.id, setPage]);
   return (
     <ContentHandoffNavigation.Provider value={result=>{if(result.profileId!==wbState?.profile?.id)return;setCommandTask({taskId:result.taskId,nonce:Date.now(),profileId:result.profileId});setPage('calendar');setDrawerOpen(true);}}>
     <ContentHandoffStrategyNavigation.Provider value={profileId=>{if(profileId!==wbState?.profile?.id)return;if(!window.dispatchEvent(new CustomEvent('gravity:review-strategy',{cancelable:true})))return;setPage('strategy');setDrawerOpen(true);}}>
@@ -640,6 +657,7 @@ function AppShell({ onSignOut }: { onSignOut: () => void }) {
               <span>{guideExpanded ? "收起指南" : "展开指南"}</span>
             </button>
           )}
+          {wbState?.profile?.kind==='product'&&wbState.profile.url&&<WebsiteAssets key={wbState.profile.id+wbState.profile.url} id={wbState.profile.id} url={wbState.profile.url} visible={page==='assets'||page==='chat'||page==='calendar'||page==='canvas'} onImport={()=>{setAssetRevision(n=>n+1);window.dispatchEvent(new Event('gravity:site-import'))}}/>}
           <ThemeToggle />
           <WindowControls />
         </div>
@@ -793,7 +811,7 @@ function AppShell({ onSignOut }: { onSignOut: () => void }) {
         >
           <CanvasPage
             initialCanvasId={requestedCanvasId}
-            taskId={canvasSeedRequest?.taskId ?? (commandTask?.profileId === wbState?.profile?.id ? commandTask?.taskId : null)}
+            taskId={canvasSeedRequest?.taskId ?? null}
             seedRequest={canvasSeedRequest}
             onClearSeed={() => setCanvasSeedRequest(null)}
             boundTasks={tasks}
@@ -811,10 +829,10 @@ function AppShell({ onSignOut }: { onSignOut: () => void }) {
             initialTaskId={commandTask?.profileId === wbState?.profile?.id ? commandTask?.taskId : undefined}
             onNavigate={setPage}
             onOpenTask={taskId => openTaskAt(taskId, 'copy')}
-            onOpenCanvas={canvasId => { setRequestedCanvasId(canvasId); setPage("canvas"); }}
+            onOpenCanvas={canvasId => { setCanvasSeedRequest(null); setRequestedCanvasId(canvasId); setPage("canvas"); }}
           />
         )}
-        {page === "assets" && <AssetLibrary workspaceId={wbState?.profile?.id ?? "no-profile"} onOpenAccounts={() => setPage("accounts")} onSendToCanvas={(canvasId) => { setRequestedCanvasId(canvasId); setPage("canvas"); }} />}
+        {page === "assets" && <AssetLibrary key={assetRevision} workspaceId={wbState?.profile?.id ?? "no-profile"} onOpenAccounts={() => setPage("accounts")} onSendToCanvas={(canvasId) => { setCanvasSeedRequest(null); setRequestedCanvasId(canvasId); setPage("canvas"); }} />}
         <RetainedView key={`calendar-${wbState?.profile?.id ?? "loading"}`} active={page === "calendar"}>{(page === "calendar" || materialNavigation?.profileId === wbState?.profile?.id && !!materialNavigation) && <CalendarPage boardRequest={planBoardRequest} taskRequest={page === "calendar" && commandTask?.profileId === wbState?.profile?.id ? commandTask : null} onOpenData={openTaskData} onOpenAccounts={taskId => { if(wbState?.profile)setPublishReturn({taskId,profileId:wbState.profile.id});setPage("accounts"); }} onOpenSettings={taskId => { if(wbState?.profile)setPublishReturn({taskId,profileId:wbState.profile.id});setPage("settings"); }} onOpenCanvas={(task, brief) => void openTaskInCanvas(task, brief)} />}</RetainedView>
         {page === "queue" && <PublishQueue onOpenTasks={openPlanBoard} initialTaskId={publishJump?.page === "queue" ? publishJump.taskId : commandTask?.profileId===wbState?.profile?.id?commandTask?.taskId:undefined} onOpenTask={taskId => openTaskAt(taskId, 'publish')} onAdjustContent={target=>{
           if(target.profileId!==wbState?.profile?.id)return;

@@ -99,7 +99,7 @@ export function CanvasStudioDock({
     for (const n of nodes) {
       const rec = n as unknown as CanvasNodeRecord;
       if (n.type === 'PromptCard') promptCount += 1;
-      if (n.type === 'ImageGenNode' || n.type === 'SequenceGridNode' || n.type === 'ImageCard' || n.type === 'AssetCard') {
+      if (n.type === 'ImageGenNode' || n.type === 'SequenceGridNode' || n.type === 'ImageCard' || (n.type === 'AssetCard' && !n.data?.websiteReference)) {
         imageCount += 1;
         if (getNodeImageUrl(rec)) imageReady += 1;
       }

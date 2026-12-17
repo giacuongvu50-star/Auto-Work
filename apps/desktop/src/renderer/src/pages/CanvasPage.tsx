@@ -1,3 +1,4 @@
+import WebsiteReference from '@/components/WebsiteReference';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   ArrowRight,
@@ -46,6 +47,9 @@ export interface CanvasTaskSeedRequest {
   taskTitle: string;
   channel?: string;
   brief: string;
+  mode?: 'video' | 'photo_carousel';
+  shotCount?: number;
+  resumeId?: string;
   aspectRatio: string;
   nonce: number;
 }
@@ -156,6 +160,8 @@ export default function CanvasPage({
   const [canvases, setCanvases] = useState<CanvasSummary[]>([]);
   const [templates, setTemplates] = useState<CanvasSummary[]>([]);
   const [loading, setLoading] = useState(true);
+  const [websiteImageId,selectImage]=useState('');
+  useEffect(()=>selectImage(''),[taskId]);
   const [quickBrief, setQuickBrief] = useState('');
   const [workflowMode, setWorkflowMode] = useState<'video' | 'photo_carousel'>('video');
   const [aspectRatio, setAspectRatio] = useState<string>('9:16');
@@ -175,7 +181,9 @@ export default function CanvasPage({
 
   useEffect(() => {
     if (!seedRequest) return;
-    setActiveCanvasId(null);
+    setActiveCanvasId(seedRequest.resumeId ?? null);
+    setWorkflowMode(seedRequest.mode ?? 'video');
+    setShotCount(seedRequest.shotCount ?? 3);
     setQuickBrief(seedRequest.brief);
     if (seedRequest.aspectRatio) setAspectRatio(seedRequest.aspectRatio);
   }, [seedRequest]);
@@ -247,6 +255,7 @@ export default function CanvasPage({
     setDispatchMode(autoRun ? 'run' : 'draft');
     try {
       const res = await window.gravity.canvas.dispatchAndRun({
+        ...(taskId?{reuseTask:true,websiteImageId}:{}),
         brief: quickBrief.trim(),
         mode: workflowMode,
         style,
@@ -257,7 +266,7 @@ export default function CanvasPage({
       });
       setQuickBrief('');
       setActiveCanvasId(res.canvas.id);
-    } finally {
+    } catch(e){await alertDialog(String(e),{title:"创建画布失败"})} finally {
       setDispatchMode(null);
     }
   };
@@ -511,6 +520,7 @@ export default function CanvasPage({
             </span>
           </div>
 
+          {taskId&&<WebsiteReference value={websiteImageId} onChange={selectImage}/>}
           <textarea
             rows={3}
             value={quickBrief}

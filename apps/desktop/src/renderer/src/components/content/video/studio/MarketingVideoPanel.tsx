@@ -87,12 +87,12 @@ export default function MarketingVideoPanel({ initialKind = 'video', tasks, onCh
     try { await work(id); } catch (err) { if (live(id)) setError(errorText(err)); }
     finally { if (mounted.current) setStage(''); }
   }
-  const research = () => perform('正在读取产品官网与相关文档…', async id => {
+  const research = () => perform('正在读取产品资料并同步官网素材…', async id => {
     const result = await window.gravity.marketing.research(url.trim());
     if (!live(id)) return;
     if (!result.ok) throw new Error(result.gaps.join('；') || '网址读取失败，请粘贴产品资料后继续');
     setBrief(result.text); setSources(result.sources.map(source => source.url));
-    setNotice(['资料已读取，请核对功能、受众和卖点后生成方案。', ...result.gaps].join(' '));
+    setNotice(['资料已读取，请核对功能、受众和卖点后生成方案。', result.assetNotice, ...result.gaps].filter(Boolean).join(' '));
   });
   const generate = () => perform('正在整理三个营销方案…', async id => {
     if (dirty && !await save(id)) return;

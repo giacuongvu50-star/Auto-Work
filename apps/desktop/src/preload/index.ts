@@ -651,6 +651,12 @@ const api = {
     }> => ipcRenderer.invoke("quota:get", kind),
   },
   assets: {
+    syncWebsite:(id:string):Promise<string>=>ipcRenderer.invoke("assets:sync-website",id),
+    onWebsiteSynced:(callback:(v:{id:string;message:string})=>void)=>{
+      const listener=(_e:unknown,v:{id:string;message:string})=>callback(v);
+      ipcRenderer.on("assets:website-synced",listener);
+      return ()=>{ipcRenderer.removeListener("assets:website-synced",listener)};
+    },
     exportImage: (id: string): Promise<{ canceled: boolean }> => ipcRenderer.invoke("assets:export-image", id),
     exportBatch: (ids: string[]): Promise<{ canceled: boolean; directory?: string; exportedCount: number; skippedCount: number }> =>
       ipcRenderer.invoke("assets:export-batch", ids),
@@ -1093,6 +1099,7 @@ const api = {
     ): Promise<import("@gravity/core").CanvasAgentMessage[]> =>
       ipcRenderer.invoke("canvas:agent-mark-applied", canvasId, messageId, summary),
     dispatchAndRun: (input: {
+      reuseTask?: boolean; websiteImageId?: string;
       brief: string;
       mode?: "video" | "photo_carousel";
       style?: string;
@@ -1105,7 +1112,7 @@ const api = {
       plan?: import("@gravity/core").DirectorPlan;
     }): Promise<{
       canvas: import("@gravity/core").CanvasDetail;
-      plan: import("@gravity/core").DirectorPlan;
+      plan: import("@gravity/core").DirectorPlan | null;
       runState: import("@gravity/core").CanvasRunState;
     }> => ipcRenderer.invoke("canvas:dispatch-run", input),
     runAll: (

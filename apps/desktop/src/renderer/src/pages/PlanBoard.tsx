@@ -1,3 +1,4 @@
+import { TaskCanvasShortcut } from "@/components/plan/TaskCanvasShortcut";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { alertDialog, confirmDialog } from "@/lib/uiDialog";
 import type { Plan, PlanTask } from "@gravity/core";
@@ -47,7 +48,7 @@ function TaskCard({ task, onClick }: { task: PlanTask; onClick: () => void }) {
   );
 }
 
-export default function PlanBoard({ embedded = false, onOpenTask }: { embedded?: boolean; onOpenTask?: (task: PlanTask) => void } = {}) {
+export default function PlanBoard({ embedded = false, onOpenTask, onOpenCanvas }: { onOpenCanvas?: (task: PlanTask) => void; embedded?: boolean; onOpenTask?: (task: PlanTask) => void } = {}) {
   const [bundle, setBundle] = useState<PlanBundle | null>(null);
   const [view, setView] = useState<View>("board");
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -254,7 +255,7 @@ export default function PlanBoard({ embedded = false, onOpenTask }: { embedded?:
                   </div>
                   <div className="gravity-live-task-scroll">
                     {colTasks.map((task) => (
-                      <TaskCard key={task.id} task={task} onClick={() => onOpenTask ? onOpenTask(task) : setSelectedId(task.id)} />
+                      <TaskCanvasShortcut key={task.id} task={task} onOpen={onOpenCanvas}><TaskCard task={task} onClick={() => onOpenTask ? onOpenTask(task) : setSelectedId(task.id)} /></TaskCanvasShortcut>
                     ))}
                     {colTasks.length === 0 && (
                       <p className="px-1 pt-2 text-center text-[11px] text-muted-foreground">暂无</p>
@@ -282,9 +283,8 @@ export default function PlanBoard({ embedded = false, onOpenTask }: { embedded?:
                   </div>
                   <div className="mt-1.5 space-y-1">
                     {dayTasks.map((task) => (
-                      <button
-                        key={task.id}
-                        data-channel={task.channel}
+                      <TaskCanvasShortcut key={task.id} task={task} onOpen={onOpenCanvas}>
+                      <button data-channel={task.channel}
                         onClick={() => onOpenTask ? onOpenTask(task) : setSelectedId(task.id)}
                         className={cn(
                           "gravity-plan-calendar-task w-full rounded-md px-1.5 py-1 text-left text-xs leading-tight hover:bg-accent",
@@ -294,7 +294,7 @@ export default function PlanBoard({ embedded = false, onOpenTask }: { embedded?:
                       >
                         <ChannelIcon channel={task.channel} size={20}/>
                         <span className="gravity-plan-calendar-topic">{task.topic}</span>
-                      </button>
+                      </button></TaskCanvasShortcut>
                     ))}
                   </div>
                 </div>

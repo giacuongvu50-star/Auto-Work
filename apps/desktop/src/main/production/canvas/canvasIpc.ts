@@ -137,6 +137,7 @@ export function registerCanvasIpc(): void {
     (
       _e,
       input: {
+        reuseTask?: boolean; websiteImageId?: string;
         brief: string;
         mode?: 'video' | 'photo_carousel';
         style?: string;

@@ -154,7 +154,7 @@ function LibraryInspector({ item, close, onSendToCanvas }: { item: Inspection | 
     {asset?.type === "video" && asset.filePath && !localVideo && !reference && <p className="text-sm text-muted-foreground">这条旧参考没有可用的本地视频或原文链接，请从收藏重新导入。</p>}
     {asset?.body && <section><div className="gravity-inspector-section-title"><h3>完整内容</h3><Button size="sm" variant="ghost" onClick={() => void copy(asset.body ?? "", "asset")}><Copy />{copied === "asset" ? "已复制" : "复制"}</Button></div><p className="selectable whitespace-pre-wrap">{asset.body}</p></section>}
     {content?.variants.map((variant, index) => <section key={variant.id}><div className="gravity-inspector-section-title"><h3>方案 {index + 1}</h3><Button size="sm" variant="ghost" onClick={() => void copy(formatPublishCopy({ title: variant.title, body: variant.body, hashtags: variant.hashtags }), variant.id)}>{copied === variant.id ? <Check className="text-emerald-600" /> : <Copy />}{copied === variant.id ? "已复制" : "复制"}</Button></div>{variant.title && <h4>{variant.title}</h4>}<p className="selectable whitespace-pre-wrap">{variant.body}</p><div className="gravity-inspector-tags">{variant.hashtags.map((tag,i) => <Badge key={i} variant="secondary">{tag}</Badge>)}</div></section>)}
-    {asset && asset.tags.filter(tag => tag !== PLACEHOLDER_TAG && !/^(media-job:|media-page:|variant:|poster:)/.test(tag)).length > 0 && <div className="gravity-inspector-tags">{asset.tags.filter(tag => tag !== PLACEHOLDER_TAG && !/^(media-job:|media-page:|variant:|poster:)/.test(tag)).map((tag,i) => <Badge key={i} variant="secondary">{tag}</Badge>)}</div>}
+    {asset && asset.tags.filter(tag => tag !== PLACEHOLDER_TAG && !/^(site-id:|media-job:|media-page:|variant:|poster:)/.test(tag)).length > 0 && <div className="gravity-inspector-tags">{asset.tags.filter(tag => tag !== PLACEHOLDER_TAG && !/^(site-id:|media-job:|media-page:|variant:|poster:)/.test(tag)).map((tag,i) => <Badge key={i} variant="secondary">{tag}</Badge>)}</div>}
     {error && <p role="alert" className="text-destructive">{error}</p>}
     <footer><Button variant="ghost" className="text-destructive" onClick={async () => { try { await item.remove(); } catch { setError("删除失败，请重试。"); } }}><Trash2 />{asset ? "移到回收站" : "删除生成内容"}</Button><small>{asset ? "删除后保留 15 天，可恢复" : "删除后不可恢复"}</small></footer>
     </div>
@@ -638,7 +638,11 @@ function GeneratedContents({ query, inspect, selected }: BrowseProps) {
   useEffect(() => { inspect(null); }, [filter, inspect]);
   const mediaPage=useAssetPages("generated",query,filter,filter!=="text");
   const textPage=useContentPages(query,filter==="all"||filter==="text");
-  const media=mediaPage.assets, contents=textPage.contents;
+  // Structured reports belong to the coaching and review panels, not the media gallery.
+  const media = mediaPage.assets.filter(asset => !asset.tags.some(tag =>
+    ["account-coach-result", "growth-insight", "growth-experiment"].includes(tag)
+  ));
+  const contents = textPage.contents;
   const loading=mediaPage.loading||textPage.loading, error=mediaPage.error||textPage.error;
   const load=async()=>{await Promise.all([mediaPage.load(),textPage.load()]);};
 

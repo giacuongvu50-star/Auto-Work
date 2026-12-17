@@ -29,3 +29,8 @@ export function useWorkshopMemory(key: string, fallback = "", allowed?: readonly
   }, [storageKey]);
   return [value, remember] as const;
 }
+
+export function readTaskVariant(taskId: string) {
+  const key = PREFIX + 'task-variant:' + taskId;
+  try { return localStorage.getItem(key); } catch { return volatile.get(key); }
+}

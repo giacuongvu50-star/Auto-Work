@@ -202,3 +202,16 @@ it('切换为「多图图文」模式时自动切 3:4 比例并按 photo_carouse
     ),
   );
 });
+
+it('从任务进入时同步切换图文和视频设置，不自动派发', async () => {
+  const seed = { taskId: 'note', taskTitle: '记忆提醒', brief: '图文说明', nonce: 1,
+    mode: 'photo_carousel' as const, aspectRatio: '3:4', shotCount: 4 };
+  const { rerender } = render(<CanvasPage seedRequest={seed} taskId="note" />);
+  expect(await screen.findByLabelText('配图张数')).toHaveValue('4');
+  expect(screen.getByLabelText('画面比例')).toHaveValue('3:4');
+  rerender(<CanvasPage taskId="clip" seedRequest={{ ...seed, taskId: 'clip',
+    mode: 'video', aspectRatio: '9:16', shotCount: 6, nonce: 2 }} />);
+  expect(screen.getByLabelText('镜头数量')).toHaveValue('6');
+  expect(screen.getByLabelText('画面比例')).toHaveValue('9:16');
+  expect(window.gravity.canvas.dispatchAndRun).not.toHaveBeenCalled();
+});

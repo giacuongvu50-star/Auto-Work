@@ -1,6 +1,7 @@
 import { fetchPageText, isDownloadUrl } from "../../fetcher";
 
 export interface ProductResearch {
+  assetNotice?:string;
   ok: boolean;
   inputKind: "webpage" | "download";
   sources: { url: string; text: string; depth: number; discoveredFrom?: string; readAt: string }[];

@@ -455,7 +455,7 @@ function CanvasWorkspaceInner({ canvasId, onBack, onNavigateReview, onOpenSettin
     const hasVideoNodes = state.nodes.some((n) => n.type === 'VideoGenNode' || n.type === 'VideoCard' || n.type === 'FinalCutNode');
     const hasReadyImages = state.nodes.some(
       (n) =>
-        (n.type === 'ImageGenNode' || n.type === 'SequenceGridNode' || n.type === 'ImageCard' || n.type === 'AssetCard') &&
+        (n.type === 'ImageGenNode' || n.type === 'SequenceGridNode' || n.type === 'ImageCard' || (n.type === 'AssetCard' && !n.data?.websiteReference)) &&
         Boolean(n.data?.snapshot?.media_url || n.data?.versions?.some((v) => Boolean(v.url)))
     );
     if (!finalPath && !hasReadyImages) {
@@ -491,7 +491,7 @@ function CanvasWorkspaceInner({ canvasId, onBack, onNavigateReview, onOpenSettin
           n.type === 'ImageGenNode' ||
           n.type === 'SequenceGridNode' ||
           n.type === 'ImageCard' ||
-          n.type === 'AssetCard'
+          (n.type === 'AssetCard' && !n.data?.websiteReference)
       )
       .map((n) => ({
         node: n,
@@ -557,7 +557,7 @@ function CanvasWorkspaceInner({ canvasId, onBack, onNavigateReview, onOpenSettin
     () =>
       nodes.filter(
         (n) =>
-          (n.type === 'ImageGenNode' || n.type === 'SequenceGridNode' || n.type === 'ImageCard' || n.type === 'AssetCard') &&
+          (n.type === 'ImageGenNode' || n.type === 'SequenceGridNode' || n.type === 'ImageCard' || (n.type === 'AssetCard' && !n.data?.websiteReference)) &&
           Boolean(n.data?.snapshot?.media_url || n.data?.versions?.some((v) => Boolean(v.url)))
       ).length,
     [nodes]

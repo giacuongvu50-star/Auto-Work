@@ -1,3 +1,4 @@
+import { syncWebsite } from './research/product/websiteAssets';
 import { app, dialog } from "electron";
 import { copyFileSync, mkdirSync, statSync } from "node:fs";
 import { basename, extname, join } from "node:path";
@@ -27,6 +28,7 @@ const MAX_DROP_BYTES = 200 * 1024 * 1024;
  * 注册素材库相关 IPC（列表、分页、增删、回收站、导出、文档与拖拽导入）。
  */
 export function registerAssetsIpc(workerDir: string): void {
+  secureHandle("assets:sync-website",(_e,id:string)=>runSessionWork(()=>syncWebsite(id)));
   secureHandle("assets:list", (_e, kind?: AssetKind) => listAssets(kind));
 
   secureHandle("assets:export-image", (_e, id: unknown) =>

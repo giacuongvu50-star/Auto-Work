@@ -1,3 +1,4 @@
+import { TaskCanvasShortcut } from "@/components/plan/TaskCanvasShortcut";
 import LoadErrorBar from '@/components/LoadErrorBar';
 import { useWorkshopMemory } from "@/components/content/workspace/tasks/useWorkshopMemory";
 import ChannelIcon from "@/components/layout/ChannelIcon";
@@ -432,7 +433,7 @@ export default function CalendarPage({ taskRequest, boardRequest, onOpenData, on
               </section>
             );
           })}
-          {(plan || !works.length) && <PlanBoard onOpenTask={setSelectedTask} />}
+          {(plan || !works.length) && <PlanBoard onOpenTask={setSelectedTask} onOpenCanvas={onOpenCanvas} />}
         </>
       ) : !loading && !loadError && !plan && allTasks.length === 0 && !showBlankCalendar ? (
         <EmptyStateCard
@@ -553,7 +554,7 @@ export default function CalendarPage({ taskRequest, boardRequest, onOpenData, on
                 const isToday = dateKey === todayKey;
                 return <div key={dateKey} ref={isToday ? todayCellRef : undefined} className={cn("gravity-calendar-cell", !inWindow(date) && dayTasks.length === 0 && "is-outside", isToday && "is-today")}>
                   <div className="gravity-calendar-date"><time dateTime={dateKey} aria-current={isToday ? "date" : undefined}>{date.getDate() === 1 || dateKey === fmt(first) ? `${date.getMonth() + 1}月` : ""}<b>{date.getDate()}</b></time>{isToday ? <span>今天</span> : dayTasks.length > 0 ? <small>{dayTasks.length} 条</small> : null}</div>
-                  <div className="gravity-calendar-events">{dayTasks.map(task => <button type="button" key={task.id} data-status={task.status} data-channel={task.channel} className="gravity-calendar-event" title={`${task.topic} · ${CHANNEL_LABELS[task.channel]} · ${STATUS_LABEL[task.status]}`} onClick={() => workIds.has(task.id) ? setOpenWorkId(task.id) : setSelectedTask(task)}><strong>{task.topic}</strong><span><ChannelIcon channel={task.channel} size={20}/><span>{CHANNEL_LABELS[task.channel]}</span><small>{STATUS_LABEL[task.status]}</small></span></button>)}</div>
+                  <div className="gravity-calendar-events">{dayTasks.map(task => <TaskCanvasShortcut key={task.id} task={task} onOpen={workIds.has(task.id) ? undefined : onOpenCanvas}><button type="button" data-status={task.status} data-channel={task.channel} className="gravity-calendar-event" title={`${task.topic} · ${CHANNEL_LABELS[task.channel]} · ${STATUS_LABEL[task.status]}`} onClick={() => workIds.has(task.id) ? setOpenWorkId(task.id) : setSelectedTask(task)}><strong>{task.topic}</strong><span><ChannelIcon channel={task.channel} size={20}/><span>{CHANNEL_LABELS[task.channel]}</span><small>{STATUS_LABEL[task.status]}</small></span></button></TaskCanvasShortcut>)}</div>
                 </div>;
               })}
             </div>

@@ -710,8 +710,9 @@ export default function PublishQueue({ initialTaskId, onAdjustContent, onOpenTas
                   const needsRecovery = !receiptJob && !!liveJob && !row.linkedUrl && !row.records.some(item => !item.record.deletedAt) && !jobArchived(liveJob, row) && !liveJob.payload.extension?.deletionRetired && liveJob.status !== "published" && (!!liveJob.payload.extension || liveJob.status === "waiting_user_action");
                   const latestUrl = row.linkedUrl ?? (!row.archived && liveJob ? noteUrls[liveJob.id] : undefined);
                   const channelAccounts = accounts.filter((a) => a.channel === row.channel && !a.autoDisabled);
-                  const canCapture = connected && (!!liveJob || channelAccounts.length === 1);
-                  const captureReason = !connected
+                  const simulated = latestRecord?.record.url?.startsWith("https://example.invalid/gravity-demo/") ?? false;
+                  const canCapture = !simulated && connected && (!!liveJob || channelAccounts.length === 1);
+                  const captureReason = simulated ? "演示作品未在平台发布" : !connected
                     ? "插件未连接，请先在数据中心完成配对"
                     : channelAccounts.length !== 1 && !liveJob
                       ? `这条是手动补录的记录，该渠道有多个账号，没法确定用哪个核对`
@@ -759,11 +760,11 @@ export default function PublishQueue({ initialTaskId, onAdjustContent, onOpenTas
                           )}
                         </td>
                         <td className="whitespace-nowrap px-3 py-2.5 text-xs text-muted-foreground tabular-nums">
-                          <div className="gravity-ledger-time"><span>计划</span>{fmtTime(row.plannedAt)}</div>
-                          <div className="gravity-ledger-time"><span>实际</span>{fmtTime(row.finishedAt)}</div>
+                          <div className="gravity-ledger-time"><span>计划</span>{row.plannedAt == null && latestRecord?.task?.date ? latestRecord.task.date : fmtTime(row.plannedAt)}</div>
+                          <div className="gravity-ledger-time"><span>实际</span>{fmtTime(row.finishedAt ?? latestRecord?.record.publishedAt ?? null)}</div>
                         </td>
                         <td className="px-3 py-2.5 text-xs">
-                          {latestUrl ? (
+                          {simulated ? <span>本地演示</span> : latestUrl ? (
                             <a
                               href={latestUrl}
                               target="_blank"
@@ -803,7 +804,7 @@ export default function PublishQueue({ initialTaskId, onAdjustContent, onOpenTas
                               </Button>
                             )}
                             {onAdjustContent && liveJob && (row.state === "needs_action" || row.state === "failed") && <Button size="sm" variant="outline" className="border-primary/50 bg-accent text-foreground" aria-label={`去调整内容：${row.title}`} onClick={()=>onAdjustContent({taskId:row.taskId,variantId:liveJob.payload.variantId,profileId:liveJob.profileId})}><PencilLine className="mr-1.5 size-4"/>去调整内容</Button>}
-                            {row.records.length > 0 && <Button
+                            {!simulated && row.records.length > 0 && <Button
                               size="sm"
                               variant="ghost"
                               className="h-7 px-2 text-xs"

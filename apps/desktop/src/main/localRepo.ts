@@ -1577,6 +1577,7 @@ export function listPublishOverview(): PublishOverviewItem[] {
   return records.map((row) => ({
     record: {
       id: row.id,
+      profileId,
       taskId: row.taskId,
       channel: row.channel,
       url: row.url,

@@ -47,6 +47,7 @@ import {
   addAsset,
   createIndependentCreation,
   getActiveProfileId,
+  listAssets,
   getPlanTask,
   saveContent,
   setTaskStatus,
@@ -61,7 +62,7 @@ import {
   renderSilentAudioMp3,
   type CanvasReelClipSpec,
 } from './canvasReel';
-import { createCanvasRepo, getCanvasRepo, updateCanvasRepo } from './canvasRepo';
+import { listCanvasesRepo, createCanvasRepo, getCanvasRepo, updateCanvasRepo } from './canvasRepo';
 import { formatCanvasMediaError } from './canvasErrorFormat';
 
 export type CanvasEventPayload =
@@ -1167,7 +1168,28 @@ export async function stopCanvasDagRun(canvasId: string): Promise<CanvasRunState
 }
 
 /** 一键创建画布并由 Gravity 主进程直接自生成（自动支持短视频 4 分区与多图图文 2 分区骨架） */
-export async function dispatchAndRunCanvas(input: {
+const dispatching = new Set<string>();
+export async function dispatchAndRunCanvas(input: Parameters<typeof createProduction>[0]){
+  if(!input.taskId||!input.reuseTask)return createProduction(input);
+  const taskId=input.taskId;
+  const profileId=getActiveProfileId();
+  const key=profileId+'|'+taskId;
+  if(dispatching.has(key))throw Error('正在为此任务建立画布，请稍后打开');
+  dispatching.add(key);
+  try{
+    const task=await getPlanTask(taskId);
+    if(!profileId||!task||(task.profileId&&task.profileId!==profileId))throw Error('请先切换到任务所属档案');
+    const current=(await listCanvasesRepo({taskId})).filter(c=>!c.isTemplate&&c.profileId===profileId&&c.taskId===taskId).sort((a,b)=>b.updatedAt-a.updatedAt)[0];
+    if(current){
+      const canvas=await getCanvasRepo(current.id);
+      if(canvas&&canvas.profileId===profileId&&canvas.taskId===taskId)return {canvas,plan:null,runState:canvas.runState??DEFAULT_CANVAS_RUN_STATE};
+      throw Error('请刷新后重新打开任务');
+    }
+    return await createProduction(input,profileId);
+  }finally{dispatching.delete(key)}
+}
+async function createProduction(input: {
+  websiteImageId?:string;reuseTask?:boolean;
   brief: string;
   mode?: CanvasWorkflowMode;
   style?: string;
@@ -1178,7 +1200,7 @@ export async function dispatchAndRunCanvas(input: {
   taskId?: string | null;
   autoRun?: boolean;
   plan?: DirectorPlan;
-}): Promise<{ canvas: CanvasDetail; plan: DirectorPlan; runState: CanvasRunState }> {
+},profileId?:string): Promise<{ canvas: CanvasDetail; plan: DirectorPlan; runState: CanvasRunState }> {
   const boundTask = input.taskId ? await getPlanTask(input.taskId).catch(() => null) : null;
   const resolvedMode: CanvasWorkflowMode =
     input.mode ??
@@ -1202,6 +1224,17 @@ export async function dispatchAndRunCanvas(input: {
           continuityChain: Boolean(input.continuityChain),
         });
 
+  if(profileId&&input.websiteImageId){
+    const asset=(await listAssets('real')).find(a=>a.id===input.websiteImageId&&a.profileId===profileId&&a.id.startsWith('web_')&&a.type==='image'&&a.tags.includes('官网素材'));
+    if(!asset?.filePath)throw Error('官网参考图已失效，请重新选择');
+    const path=await checkedAssetPath(join(app.getPath('userData'),'assets',profileId),asset.filePath,'media');
+    const id='website_'+randomUUID();
+    const roots=graph.nodes.filter(n=>n.type==='ImageGenNode'&&!graph.edges.some(e=>e.target===n.id&&e.targetHandle==='ref_images'));
+    if(!roots.length)throw Error('当前方案没有可连接的生图节点');
+    graph.nodes.push({id,type:'AssetCard',position:{x:-360,y:110},data:{websiteReference:true,ref_type:'asset',ref_id:asset.id,snapshot:{name:asset.title,media_url:path,thumbnail_url:path}}});
+    for(const n of roots)graph.edges.push({id:id+'_'+n.id,source:id,target:n.id,sourceHandle:'image',targetHandle:'ref_images',data:{portType:'image',role:'reference'}});
+  }
+  if(profileId&&getActiveProfileId()!==profileId)throw Error('工作空间已切换，已取消建图');
   const canvas = await createCanvasRepo({
     name: input.name?.trim() || plan.title,
     taskId: input.taskId ?? null,
@@ -1236,7 +1269,7 @@ export async function deliverCanvasFinalCutToReview(
 
   const IMAGE_NODE_TYPES = new Set(['ImageGenNode', 'SequenceGridNode', 'ImageCard', 'AssetCard']);
   const imageCandidates = canvas.nodes
-    .filter((n) => IMAGE_NODE_TYPES.has(n.type))
+    .filter((n) => !n.data.websiteReference && IMAGE_NODE_TYPES.has(n.type))
     .map((node) => ({ node, url: getNodeImageUrl(node) }))
     .filter((item): item is { node: CanvasNodeRecord; url: string } => Boolean(item.url));
 

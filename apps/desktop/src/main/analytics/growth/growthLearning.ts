@@ -67,7 +67,7 @@ export async function tickGrowthLearning(requestedRecordId?: string) {
     try {
       const c = await context(profileId); check();
       s.message = '正在检查已保存的作品指标与后续表现…'; write(s);
-      let candidates = detectGrowthSignals(c.works, profileId);
+      let candidates = detectGrowthSignals(c.works, profileId).filter(s => !s.url.startsWith("https://example.invalid/gravity-demo/"));
       if (requestedRecordId) {
         const item = c.works.find(w=>w.record.id===requestedRecordId);
         const observation = item ? growthObservation(item,undefined,Date.now(),true,true) : null;
