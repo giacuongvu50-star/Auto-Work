@@ -32,7 +32,14 @@ import { deleteSetting, getSetting, setSetting } from "./storage";
 
 /** 注册设置、API Key 检测、云端地址、系统应用信息、隐私导出与账号会话 IPC */
 export function registerSettingsAndAuthIpc(): void {
-  // ---- 设置 ----
+  secureHandle("settings:local-media", async () => (await import("./media/video/checkMedia")).checkLocalMedia());
+  secureHandle("settings:close-mode", (_event, value?: string) => {
+    if (value !== undefined) {
+      if (!["tray", "quit", "ask"].includes(value)) throw new Error("无效的关闭方式");
+      setSetting("close_mode", value);
+    }
+    return getSetting("close_mode") ?? "tray";
+  });
   secureHandle("settings:retry-key-access", (_e, provider: "deepseek" | "minimax") => {
     if (!["deepseek", "minimax"].includes(provider)) throw new Error("密钥类型无效");
     return retryKeyAccess(provider);

@@ -17,7 +17,7 @@ import {
 } from './canvasReel';
 
 describe('Gravity main-process canvas FFmpeg reel & tail frame synthesizer', () => {
-  it('merges two vertical 9:16 clips into one playable MP4 with poster and extracts tail frame', async () => {
+  it.each(['fade', 'dissolve', 'wipeleft'] as const)('merges vertical clips with %s, poster and tail frame', async (transition) => {
     const workDir = mkdtempSync(join(tmpdir(), 'gravity-canvas-test-'));
     try {
       const clip1 = join(workDir, 'clip1.mp4');
@@ -54,7 +54,7 @@ describe('Gravity main-process canvas FFmpeg reel & tail frame synthesizer', () 
         audioPaths: [bgmTrack],
         bgmVolume: 0.22,
         subtitleStyle: 'outline',
-        transition: 'fade',
+        transition,
         transitionDuration: 0.4,
         outputDir: workDir,
         outputFilename: 'final_reel.mp4',
@@ -77,5 +77,5 @@ describe('Gravity main-process canvas FFmpeg reel & tail frame synthesizer', () 
     } finally {
       rmSync(workDir, { recursive: true, force: true });
     }
-  }, 30000);
+  }, 60000);
 });

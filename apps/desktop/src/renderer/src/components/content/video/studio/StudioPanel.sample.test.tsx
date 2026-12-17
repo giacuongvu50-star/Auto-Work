@@ -27,6 +27,8 @@ function fixture(layout: 'card' | 'model' = 'card', jobs: any[] = [], status = t
 it('只填写第一页即可试样，整组提示缺失页，空白卡片保留为待补草稿',async()=>{
   const {start,generate}=fixture();
   const sample=await screen.findByRole('button',{name:'先生成第 1 张试样'});
+  expect(sample).toBeDisabled();
+  fireEvent.change(screen.getByLabelText('第 1 张画面构思'),{target:{value:'工程师在白板上拆解报价明细'}});
   expect(sample).toBeEnabled();expect(screen.getByRole('button',{name:'生成 3 张图片'})).toBeDisabled();
   expect(screen.getByText('第 2 张：标题应为 1–40 字')).toBeInTheDocument();
   expect(screen.getByText('第 3 张：标题应为 1–40 字')).toBeInTheDocument();
@@ -45,11 +47,14 @@ it('定位缺失页面并逐字段补齐，试样只受当前页校验限制',as
   fireEvent.change(screen.getByLabelText('第 2 张核心观点'),{target:{value:'后台增加开发工作量'}});
   expect(screen.getByText('第 2 张：图片要点需要 1–9 条，每条不超过 70 字')).toBeInTheDocument();
   fireEvent.change(screen.getByLabelText('第 2 张卡片要点'),{target:{value:'先确认管理范围'}});
+  expect(screen.getByRole('button',{name:'先生成第 2 张试样'})).toBeDisabled();
+  fireEvent.change(screen.getByLabelText('第 2 张画面构思'),{target:{value:'管理员在电脑前核对后台功能清单'}});
   expect(screen.getByRole('button',{name:'先生成第 2 张试样'})).toBeEnabled();
   expect(screen.getByRole('button',{name:'生成 3 张图片'})).toBeDisabled();
 });
 it('旧草稿只保存部分页面时，试样仍保留完整页数与空白待补页',async()=>{
   const {start}=fixture('card',[],'ready',true);
+  fireEvent.change(await screen.findByLabelText('第 1 张画面构思'),{target:{value:'工程师在白板上拆解报价明细'}});
   fireEvent.click(await screen.findByRole('button',{name:'先生成第 1 张试样'}));
   await waitFor(()=>expect(start).toHaveBeenCalledOnce());
   expect(start.mock.calls[0][0].pages).toMatchObject([{index:0,input:{card}},{index:1,input:{card:blankCard}},{index:2,input:{card:blankCard}}]);
@@ -74,16 +79,20 @@ it('补齐试样草稿后仅提交剩余页面，保留试样及原模型画风'
     fireEvent.change(screen.getByLabelText(`第 ${index} 张卡片标题`),{target:{value:`范围说明${index}`}});
     fireEvent.change(screen.getByLabelText(`第 ${index} 张核心观点`),{target:{value:'先确认需求范围'}});
     fireEvent.change(screen.getByLabelText(`第 ${index} 张卡片要点`),{target:{value:'接口集成也要评估'}});
+    fireEvent.change(screen.getByLabelText(`第 ${index} 张画面构思`),{target:{value:'工程师在展示接口对接流程图'}});
   }
   expect(next).toBeEnabled();fireEvent.click(next);
   await waitFor(()=>expect(start).toHaveBeenCalledOnce());
   expect(start.mock.calls[0][0]).toMatchObject({baseJobId:'sample',pages:[{index:1,input:{modelId:'image-01',style:'水彩'}},{index:2,input:{modelId:'image-01',style:'水彩'}}]});
   expect(start.mock.calls[0][0].pages).toHaveLength(2);expect(resume).not.toHaveBeenCalled();
 });
-it('卡片完整但画面描述为空仍可单张重做，其他空白页不拦截',async()=>{
+it('画面描述为空时拦截重做，补齐后可单张重做，其他空白页不拦截',async()=>{
   const job={id:'done',taskId:'t1',variantId:'default',kind:'image',state:'succeeded',createdAt:1,updatedAt:1,pages:[{index:0,input:{card,prompt:'旧画面'},state:'succeeded',result:{ok:true,filePath:'/sample.png'}}]};
   const {start}=fixture('card',[job]);
-  const redo=await screen.findByRole('button',{name:'按当前描述只重做第 1 张'});expect(redo).toBeEnabled();fireEvent.click(redo);
+  const redo=await screen.findByRole('button',{name:'按当前描述只重做第 1 张'});
+  expect(redo).toBeDisabled();
+  fireEvent.change(screen.getByLabelText('第 1 张画面构思'),{target:{value:'团队在讨论业务流程图'}});
+  expect(redo).toBeEnabled();fireEvent.click(redo);
   await waitFor(()=>expect(start).toHaveBeenCalledOnce());expect(start.mock.calls[0][0]).toMatchObject({baseJobId:'done',pages:[{index:0,input:{card}}]});
   expect(start.mock.calls[0][0].pages).toHaveLength(1);
 });

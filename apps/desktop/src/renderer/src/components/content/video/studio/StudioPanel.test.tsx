@@ -599,6 +599,8 @@ it("单图卡片切至多图再回来，按可见文案计数且能重新生成"
  fireEvent.click(screen.getByRole("radio",{name:"多图"}));
  fireEvent.click(screen.getByRole("radio",{name:"单图"}));
  expect(screen.getByLabelText("卡片标题")).toHaveValue("功能范围决定开发费用");
+ expect(screen.getByRole("button",{name:"生成图片"})).toBeDisabled();
+ fireEvent.change(screen.getByLabelText("画面构思 · 实际绘制的插画"),{target:{value:"研发团队在白板上拆解报价明细"}});
  expect(screen.getByRole("button",{name:"生成图片"})).toBeEnabled();
  expect(screen.queryByText(/^0 字/)).not.toBeInTheDocument();
  fireEvent.click(screen.getByRole("button",{name:"生成图片"}));

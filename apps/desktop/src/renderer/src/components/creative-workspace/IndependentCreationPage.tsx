@@ -20,6 +20,18 @@ export function independentMode(task: PlanTask): Mode {
 export default function IndependentCreationPage({profileId,mode,active,onBack,onAssets,onOpenSettings,initialTaskId,backLabel='返回工作台'}:{profileId:string;mode:Mode;active:boolean;onBack:()=>void;onAssets?:()=>void;onOpenSettings?:()=>void;initialTaskId?:string;backLabel?:string}) {
  const access = useCreationAccess(active);
  const [tasks,setTasks]=useState<PlanTask[]>([]),[contents,setContents]=useState<GeneratedContent[]>([]),[picked,setPicked]=useState(initialTaskId??'');
+ const memoryKey = 'gravity.lastCreation.' + profileId + '.' + mode;
+ const restoredKey = useRef('');
+ useEffect(()=>{
+  if (!tasks.length || restoredKey.current === memoryKey) return;
+  restoredKey.current = memoryKey;
+  if (initialTaskId || picked) return;
+  const last = localStorage.getItem(memoryKey);
+  if(last && tasks.some(row=>row.id===last && independentMode(row)===mode)) setPicked(last);
+ },[tasks, memoryKey, initialTaskId, picked, mode]);
+ useEffect(()=>{
+  if(picked && tasks.some(row=>row.id===picked && independentMode(row)===mode)) localStorage.setItem(memoryKey,picked);
+ },[picked,tasks,mode,memoryKey]);
  const [busy,setBusy]=useState(false),[error,setError]=useState(''),[view,setView]=useState<'copy'|'image'|'video'>(mode==='script'?'copy':mode);
  const [pendingChannel,setPendingChannel]=useState<Channel|null>(null),[idea,setIdea]=useState(''),[dirty,setDirty]=useState(false);
  const pendingTask=useRef<PlanTask|null>(null);
@@ -44,7 +56,7 @@ export default function IndependentCreationPage({profileId,mode,active,onBack,on
  useEffect(()=>{void refresh().catch(e=>setError(String(e.message??e)));return window.gravity.plan.onEvent(()=>void refresh().catch(e=>setError(String(e.message??e))));},[refresh]);
  const available=tasks.filter(matches),task=available.find(t=>t.id===picked);
  const channels=CHANNELS.filter(channel=>CHANNEL_SELECTABLE_FORMATS[channel].includes(creationFormat(mode,channel)));
- async function selectWork(id:string){if(dirty&&!(await confirmDialog('当前作品有未保存的修改，是否放弃修改并切换作品？')))return;setDirty(false);setPicked(id);setError('');setView(mode==='script'?'copy':mode);}
+ async function selectWork(id:string){if(dirty&&!(await confirmDialog('当前作品有未保存的修改，是否放弃修改并切换作品？')))return;setDirty(false);if(!id)localStorage.removeItem(memoryKey);setPicked(id);setError('');setView(mode==='script'?'copy':mode);}
  function startNew(){selectWork('');}
  const [toolBusy,setToolBusy]=useState(false),[editingName,setEditingName]=useState(false),[title,setTitle]=useState('');
  async function rename(){

@@ -58,6 +58,8 @@ export default function Settings({ onSignOut, initialSection, onOpenWorkspace, w
   useEffect(()=>{if(initialSection)setSection(initialSection);},[initialSection]);
   const [status, setStatus] = useState<KeyStatusView | null>(null);
   // 评审 #4:启动 safeStorage 状态(可用 / 强制要求),不可用时显示警告条
+  const [media, setMedia] = useState("检测中…");
+  const [closeMode, setCloseMode] = useState("");
   const [safeStorage, setSafeStorage] = useState<{ available: boolean; required: boolean } | null>(null);
   const [keyInput, setKeyInput] = useState("");
   const [busy, setBusy] = useState(false);
@@ -187,6 +189,8 @@ export default function Settings({ onSignOut, initialSection, onOpenWorkspace, w
   useEffect(() => {
     void window.gravity.settings.keyStatus().then(setStatus);
     void window.gravity.settings.minimaxKeyStatus().then(setMmStatus);
+    void window.gravity.settings.localMedia?.().then(setMedia).catch(() => setMedia("检测失败"));
+    void window.gravity.settings.closeMode?.().then(setCloseMode).catch(() => setCloseMode(""));
     void window.gravity.settings.safeStorageStatus().then(setSafeStorage);
     void window.gravity.app.info().then(setAppInfo);
     void window.gravity.auth.session().then((s) => setSessionEmail(s.email));
@@ -385,9 +389,9 @@ export default function Settings({ onSignOut, initialSection, onOpenWorkspace, w
                     生图 / 视频 / 配音（MiniMax）：{isPlatform ? "平台代理就绪" : mmStatus?.configured ? "本机密钥就绪" : "未配置（演示占位）"}
                   </span>
 
-                  <span className="inline-flex items-center gap-1 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-0.5 text-emerald-700 dark:text-emerald-200">
-                    <CheckCircle2 className="size-3.5" />
-                    本地剪辑（FFmpeg + Sharp）：就绪
+                  <span role="status" className="inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-xs">
+                    {media === "就绪" && <CheckCircle2 className="size-3.5" />}
+                    本地剪辑（FFmpeg + Sharp）：{media}
                   </span>
                 </div>
 
@@ -441,6 +445,17 @@ export default function Settings({ onSignOut, initialSection, onOpenWorkspace, w
       <section hidden={section !== "workspace"} className="gravity-section-stack"><Card><CardHeader><CardTitle>工作空间</CardTitle></CardHeader><CardContent className="gravity-settings-form"><div className="gravity-settings-form-row"><strong>空间名称</strong><span>{workspace?.profile?.name || "尚未选择"}</span></div><div className="gravity-settings-form-row"><strong>创作方向</strong><span>{workspace?.profile?.kind === 'personal' ? workspace.profile.interests || '尚未填写' : workspace?.profile?.kind === 'product' ? workspace.profile.problem || '尚未填写' : '尚未填写'}</span></div><div className="gravity-settings-form-row"><strong>空间类型</strong><span>{workspace?.profile?.kind === 'personal' ? '个人创作' : workspace?.profile ? '产品推广' : '尚未选择'}</span></div>{onOpenWorkspace && <div className="gravity-settings-form-row"><div><strong>完善创作档案</strong><small>在工作台中编辑定位、目标与可用资源</small></div><Button variant="outline" onClick={onOpenWorkspace}>编辑档案 <ArrowRight size={17}/></Button></div>}</CardContent></Card></section>
       <section hidden={section !== "appearance"} className="gravity-section-stack"><Card><CardHeader><CardTitle>外观偏好</CardTitle></CardHeader><CardContent className="gravity-settings-form"><div className="gravity-settings-form-row"><div><strong>界面主题</strong><small>选择适合当前环境的外观，自动保存在本机</small></div><ThemeToggle/></div></CardContent></Card>
       </section><section hidden={section !== "services"} className="gravity-section-stack">
+        {appInfo?.platform === "win32" && closeMode && <div className="rounded-xl border p-4">
+          <label>关闭窗口时
+            <select className="ml-3 rounded-lg border bg-background p-2" value={closeMode}
+              onChange={e => void window.gravity.settings.closeMode(e.target.value).then(setCloseMode).catch(() => setMessage({ok:false,text:"关闭方式保存失败"}))}>
+              <option value="tray">最小化到托盘</option>
+              <option value="quit">退出应用</option>
+              <option value="ask">每次询问</option>
+            </select>
+          </label>
+          <p className="mt-2 text-sm text-muted-foreground">退出应用会停止后台制作与定时发布。</p>
+        </div>}
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">

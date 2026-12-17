@@ -23,7 +23,7 @@ import {
   scanImageBrief,
   type ImageBriefScan,
   validateImageCard,
-  imageInputIssue,
+  imageInputIssue as cardIssue,
   currentImagePageConcept,
   imagePageVisualConcept,
   IMAGE_QUALITIES, VIDEO_QUALITIES, imageModelForQuality, imageQualityFromModel, videoPresetForQuality, type ImageQuality, type VideoQuality,
@@ -166,7 +166,9 @@ export default function StudioPanel({ guidedImage = false, onOpenAssets, onChoos
   useEffect(() => {
     if (inputFocusRequest !== activeImagePage) return;
     const fields = Array.from(imageEditorRef.current?.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('input, textarea') ?? []).filter(field => !field.disabled && !field.closest('[hidden]'));
-    const field = fields.find(item => !item.value.trim()) ?? fields[0];
+    const field = fields.find(item => !item.value.trim() || item.value.trim() === "中文内容卡片") ?? fields[0];
+    const details = field?.closest("details");
+    if (details) details.open = true;
     field?.focus();
     field?.scrollIntoView?.({ block: 'center' });
     setInputFocusRequest(null);
@@ -432,6 +434,10 @@ export default function StudioPanel({ guidedImage = false, onOpenAssets, onChoos
   const visibleText = kind === "image" && imageLayout === "card"
     ? imageCount > 1 ? imagePrompts.map(item=>cardText(item.card)).join("") : cardText(imageCard)
     : kind === "image" && imageCount > 1 ? imagePrompts.map(item=>item.prompt).join("") : prompt;
+  function imageInputIssue(input: Parameters<typeof cardIssue>[0]) {
+    return cardIssue(input) || (input.card && ["", "中文内容卡片"].includes(String(input.prompt ?? "").trim())
+      ? "请填写画面构思，说明主体、动作和场景" : null);
+  }
   function imagePageInput(index: number) {
     const page = imageCount > 1 ? imagePrompts[index] : index === 0 ? { prompt, card: imageCard } : undefined;
     return imageLayout === "card"
@@ -876,8 +882,8 @@ export default function StudioPanel({ guidedImage = false, onOpenAssets, onChoos
             className="gravity-editor-copy generation-document-copy"
           />
           </>}
-          {kind === "image" && imageLayout === "card" && <details className="generation-prompt-details mt-4 space-y-2"><summary>编辑画面描述</summary>
-            <label className="text-xs font-medium" htmlFor={`${studioId}-visual-concept`}>画面构思 · 实际绘制的插画</label>
+          {kind === "image" && imageLayout === "card" && <details open className="generation-prompt-details mt-4 space-y-2"><summary>编辑画面描述</summary>
+            <label className="text-xs font-medium" htmlFor={`${studioId}-visual-concept`}>画面构思 · 实际绘制的插画</label><span className="ml-2 text-xs text-muted-foreground">必填</span>
             <p className="text-xs text-muted-foreground">标题与观点用于排版；下方描述决定画什么。检查主体和业务关系是否对应正文。</p>
             {imageCount === 1 ? <Textarea id={`${studioId}-visual-concept`} value={prompt} disabled={readOnlyTask || descriptionBusy || promptGenerating} onChange={e => { promptEdited.current = true; setPrompt(e.target.value); }} placeholder="描述正文中的具体对象与动作，例如用户端与管理后台如何增加开发范围…" /> : imagePrompts.map((page,index) => <Textarea key={index} hidden={index !== activeImagePage} aria-label={`第 ${index+1} 张画面构思`} value={page.prompt} disabled={readOnlyTask || descriptionBusy || promptGenerating} onChange={e => { editedImagePages.current.add(index); setImagePrompts(previous => previous.map((item,i) => i===index ? {...item,prompt:e.target.value} : item)); }} />)}
           </details>}

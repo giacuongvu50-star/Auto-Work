@@ -13,7 +13,7 @@ import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { resolveSafeLocalMediaPath } from "./mediaProtocol";
 import { loadAppCertificates } from "./certificateTrust";
-import { initStorage } from "./storage";
+import { getSetting, initStorage } from "./storage";
 import { registerIpc } from "./ipc";
 import { startPublisher } from "./publish/delivery/publisher";
 import { startHealthCheck } from "./healthCheck";
@@ -122,6 +122,13 @@ function createWindow(): BrowserWindow {
   win.on("close", (event) => {
     if (!shouldHideOnClose(process.platform, trayReady(), isQuitting())) return;
     event.preventDefault();
+    const mode = getSetting("close_mode");
+    const choice = mode === "ask" ? dialog.showMessageBoxSync(win, {
+      type: "question", buttons: ["最小化到托盘", "退出应用", "取消"], cancelId: 2, defaultId: 0,
+      message: "关闭引力场", detail: "退出应用将停止后台制作与定时发布。"
+    }) : mode === "quit" ? 1 : 0;
+    if (choice === 2) return;
+    if (choice === 1) { setImmediate(() => { markQuitting(); app.quit(); }); return; }
     win.hide();
     notifyBackgroundOnce();
   });

@@ -180,6 +180,8 @@ const api = {
     minimaxClearKey: (): Promise<KeyStatus> => ipcRenderer.invoke("settings:minimax-clear-key"),
     minimaxTestKey: (): Promise<TestKeyResult> => ipcRenderer.invoke("settings:minimax-test-key"),
     /** 评审 #4:启动 safeStorage 检查状态(Settings 显示警告徽章用) */
+    localMedia: (): Promise<string> => ipcRenderer.invoke("settings:local-media"),
+    closeMode: (mode?: string): Promise<string> => ipcRenderer.invoke("settings:close-mode", mode),
     safeStorageStatus: (): Promise<{ available: boolean; required: boolean }> =>
       ipcRenderer.invoke("settings:safe-storage-status"),
     testKey: (): Promise<TestKeyResult> => ipcRenderer.invoke("settings:test-key"),

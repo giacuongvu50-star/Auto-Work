@@ -1286,6 +1286,7 @@ function CanvasWorkspaceInner({ canvasId, onBack, onNavigateReview, onOpenSettin
             }}
             defaultViewport={viewport ?? undefined}
             fitView={!viewport}
+            fitViewOptions={{ padding: { top: '90px', bottom: '64px', left: '112px', right: '48px' }, minZoom: 0.4, maxZoom: 1 }}
             zoomOnDoubleClick={false}
             selectionMode={SelectionMode.Partial}
             deleteKeyCode={['Backspace', 'Delete']}

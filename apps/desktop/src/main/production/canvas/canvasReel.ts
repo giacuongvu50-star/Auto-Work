@@ -222,7 +222,7 @@ export async function renderPlaceholderVideoMp4(
         '-t',
         dur.toFixed(2),
         '-vf',
-        `scale=${width}:${height}:force_original_aspect_ratio=decrease:force_divisible_by=2,pad=${width}:${height}:(ow-iw)/2:(oh-ih)/2:black,setsar=1,fps=24,format=yuv420p`,
+        `scale=${width}:${height}:force_original_aspect_ratio=decrease,crop=trunc(iw/2)*2:trunc(ih/2)*2,pad=${width}:${height}:(ow-iw)/2:(oh-ih)/2:black,setsar=1,fps=24,format=yuv420p`,
         '-c:v',
         'libx264',
         '-preset',
@@ -353,7 +353,7 @@ export function buildBgmMixFilterComplex(opts: {
   let bgmTrack = bgmLabels[0];
   if (bgmLabels.length > 1) {
     filters.push(
-      `${bgmLabels.join('')}amix=inputs=${bgmLabels.length}:duration=longest:dropout_transition=2:normalize=0[bgm_sum]`
+      `${bgmLabels.join('')}amix=inputs=${bgmLabels.length}:duration=longest:dropout_transition=2,volume=${bgmLabels.length}[bgm_sum]`
     );
     bgmTrack = '[bgm_sum]';
   }
@@ -364,12 +364,12 @@ export function buildBgmMixFilterComplex(opts: {
       `${bgmTrack}[voice_sc]sidechaincompress=threshold=0.03:ratio=6:attack=40:release=320:makeup=1[bgm_ducked]`
     );
     filters.push(
-      '[voice_mix][bgm_ducked]amix=inputs=2:duration=first:dropout_transition=2:normalize=0,alimiter=level=0:limit=0.98[aout]'
+      '[voice_mix][bgm_ducked]amix=inputs=2:duration=first:dropout_transition=2,volume=2,alimiter=level=0:limit=0.98[aout]'
     );
   } else {
     filters.push('[0:a]volume=1.0[a0]');
     filters.push(
-      `[a0]${bgmTrack}amix=inputs=2:duration=first:dropout_transition=2:normalize=0,alimiter=level=0:limit=0.98[aout]`
+      `[a0]${bgmTrack}amix=inputs=2:duration=first:dropout_transition=2,volume=2,alimiter=level=0:limit=0.98[aout]`
     );
   }
 
@@ -481,7 +481,7 @@ export async function renderCanvasReelMp4(
       }
 
       const filters: string[] = [];
-      const baseVideoFilter = `scale=${width}:${height}:force_original_aspect_ratio=decrease:force_divisible_by=2,pad=${width}:${height}:(ow-iw)/2:(oh-ih)/2:black,setsar=1,fps=30,format=yuv420p`;
+      const baseVideoFilter = `scale=${width}:${height}:force_original_aspect_ratio=decrease,crop=trunc(iw/2)*2:trunc(ih/2)*2,pad=${width}:${height}:(ow-iw)/2:(oh-ih)/2:black,setsar=1,fps=30,format=yuv420p`;
       if (subIdx !== null) {
         const bandHeight = Math.round(height * 0.16);
         filters.push(`[0:v]${baseVideoFilter}[vbase]`);
@@ -495,7 +495,7 @@ export async function renderCanvasReelMp4(
         // 原声压低至 0.35（闪避），清晰叠加单镜配音
         filters.push(`${baseAudioStream}aresample=48000:async=1:first_pts=0,aformat=channel_layouts=stereo,volume=0.35,apad[abed]`);
         filters.push(`[${voiceIdx}:a]aresample=48000,aformat=channel_layouts=stereo,volume=1.0,apad[avoice]`);
-        filters.push(`[abed][avoice]amix=inputs=2:duration=first:normalize=0,alimiter=level=0:limit=0.98[aout]`);
+        filters.push(`[abed][avoice]amix=inputs=2:duration=first,volume=2,alimiter=level=0:limit=0.98[aout]`);
       } else {
         filters.push(`${baseAudioStream}aresample=48000:async=1:first_pts=0,aformat=channel_layouts=stereo,apad[aout]`);
       }
@@ -552,7 +552,7 @@ export async function renderCanvasReelMp4(
       : `正在无缝拼接 ${normalizedSegs.length} 个镜头…`);
 
     if (txKey && normalizedSegs.length >= 2 && minSegDur >= 0.8) {
-      // FFmpeg xfade + acrossfade 平滑转场拼接
+      // 画面叠化与音频交叉淡变
       const txInputs: string[] = [];
       for (const seg of normalizedSegs) {
         txInputs.push('-i', seg.name);
@@ -567,7 +567,22 @@ export async function renderCanvasReelMp4(
         const offset = Math.max(0.05, cumDur - txDur);
         const outV = i === normalizedSegs.length - 1 ? '[vfinal]' : `[vx${i}]`;
         const outA = i === normalizedSegs.length - 1 ? '[afinal]' : `[ax${i}]`;
-        vChains.push(`${prevV}[${i}:v]xfade=transition=${txKey}:duration=${txDur.toFixed(3)}:offset=${offset.toFixed(3)}${outV}`);
+        // Only blend the overlap so older bundled encoders can render transitions without xfade.
+        const start = offset.toFixed(3), duration = txDur.toFixed(3);
+        const progress = `min(1,T/${duration})`;
+        const blend = txKey === 'wipeleft' ? `if(gte(X,W*(1-${progress})),B,A)`
+          : txKey === 'dissolve' ? `if(lt(mod(abs(sin(X*12.9898+Y*78.233)*43758.5453),1),${progress}),B,A)`
+          : `A*(1-${progress})+B*${progress}`;
+        vChains.push(
+          `${prevV}split[head${i}][tail${i}]`,
+          `[head${i}]trim=end=${start},setpts=PTS-STARTPTS[pre${i}]`,
+          `[tail${i}]trim=start=${start},setpts=PTS-STARTPTS[left${i}]`,
+          `[${i}:v]split[front${i}][back${i}]`,
+          `[front${i}]trim=end=${duration},setpts=PTS-STARTPTS[right${i}]`,
+          `[back${i}]trim=start=${duration},setpts=PTS-STARTPTS[post${i}]`,
+          `[left${i}][right${i}]blend=all_expr='${blend}':shortest=1[mix${i}]`,
+          `[pre${i}][mix${i}][post${i}]concat=n=3:v=1:a=0${outV}`
+        );
         aChains.push(`${prevA}[${i}:a]acrossfade=d=${txDur.toFixed(3)}:c1=tri:c2=tri${outA}`);
         prevV = outV;
         prevA = outA;

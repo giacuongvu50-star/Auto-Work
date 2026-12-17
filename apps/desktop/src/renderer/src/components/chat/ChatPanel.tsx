@@ -987,7 +987,7 @@ export default function ChatPanel({
         <div className="mx-6 mt-4 flex h-[38px] shrink-0 items-center justify-between gap-3 rounded-lg border border-[var(--warning-border)] bg-[var(--warning-bg)] px-3 text-xs text-[var(--warning-text)]">
           <span className="flex min-w-0 items-center gap-1.5">
             <TriangleAlert className="size-3.5 shrink-0" />
-            <span className="truncate">Mock 模式:尚未配置 DeepSeek Key,当前为占位内容</span>
+            <span className="truncate">当前为演示回复，配置 DeepSeek 后即可开始真实对话</span>
           </span>
           <button className="shrink-0 font-medium underline underline-offset-2" onClick={onOpenSettings}>
             去设置

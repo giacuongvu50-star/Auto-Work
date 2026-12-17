@@ -1,6 +1,7 @@
 import { afterEach, expect, it, vi } from "vitest";
 import { mkdtempSync, rmSync, writeFileSync, readFileSync, existsSync, statSync } from "node:fs";
 import { join } from "node:path";
+import { execFileSync } from 'node:child_process';
 import { tmpdir } from "node:os";
 import { ExtensionPublisher } from "./publishing";
 import type { Asset, MediaAccount, PublishJob } from "@gravity/core";
@@ -21,7 +22,16 @@ it('视觉上传仅提供已核验的当前任务素材副本，结束后清理'
     expect(Object.keys(files)).toEqual(['media-0.png']);
     const file = files['media-0.png'];
     expect(readFileSync(file)).toEqual(readFileSync(s.payload.coverPaths[0]));
-    expect(statSync(file).mode & 0o777).toBe(0o600);
+    if (process.platform === 'win32') {
+      // Windows reports synthetic POSIX mode bits. Check the actual access rules.
+      const acl = execFileSync('powershell.exe', ['-NoProfile', '-Command',
+        '$acl = [System.IO.File]::GetAccessControl($env:GRAVITY_TEST_FILE); $acl.GetAccessRules($true,$true,[System.Security.Principal.SecurityIdentifier]) | Where-Object AccessControlType -eq Allow | ForEach-Object { $_.IdentityReference.Value }'
+      ], { encoding: 'utf8', windowsHide: true, env: { ...process.env, GRAVITY_TEST_FILE: file } });
+      expect(acl).toMatch(/S-1-/);
+      expect(acl).not.toMatch(/^(S-1-1-0|S-1-5-11|S-1-5-32-545)$/m);
+    } else {
+      expect(statSync(file).mode & 0o777).toBe(0o600);
+    }
     await s.publisher.receive(request);
     expect(s.sent.at(-1).result.files).toEqual(files);
     s.publisher.disconnect();

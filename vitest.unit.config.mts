@@ -22,6 +22,9 @@ export default defineConfig({
     ],
     exclude: ["**/node_modules/**", "**/out/**", "**/.next/**", "**/dist/**"],
     environment: "node",
+    // Node 25 exposes an incomplete global localStorage without a backing file.
+    // Let jsdom supply its per-window implementation in renderer tests.
+    execArgv: Number(process.versions.node.split(".")[0]) >= 25 ? ["--no-experimental-webstorage"] : [],
     testTimeout: 30_000,
     fileParallelism: true,
     coverage: {
