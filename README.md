@@ -19,6 +19,8 @@
 
 ## 本地开发（macOS / Windows）
 
+**Windows 桌面快捷方式**：安装 Node.js 22 和 pnpm 10.23.0 后，在仓库根目录双击 [Setup-Gravity.cmd](Setup-Gravity.cmd)。首次构建完成后，日常双击桌面的「引力场 Gravity」即可。请保留项目目录。
+
 完整步骤见 [本地环境配置指南](LOCAL_SETUP.md)，包含 Windows 和 macOS 安装、PostgreSQL 初始化、管理员登录、模型密钥和桌面端联调。
 
 推荐 Node.js 22 LTS 和 pnpm 10.23.0。在仓库根目录执行以下命令即可启动本地桌面端。

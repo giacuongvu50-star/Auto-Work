@@ -8,6 +8,17 @@
 | 只浏览官网 | 默认无需配置 | 否 |
 | 测试注册、登录、管理后台和托管服务 | `apps/site/.env.local`，桌面端设置服务地址 | 是 |
 
+## Windows 一键创建桌面快捷方式
+
+安装下方列出的 Node.js 和 pnpm 后，关闭正在运行的 Gravity，在项目根目录双击 [Setup-Gravity.cmd](Setup-Gravity.cmd)。首次运行需要联网下载依赖。脚本会安装锁文件中的依赖、准备 Electron 和 SQLite、编译桌面端，并在本机桌面创建 **引力场 Gravity** 快捷方式。完成后可跳过下方的手动构建步骤。
+
+日常双击快捷方式即可，无需打开终端、Codex 或启动开发服务器。客户端直接读取本机编译结果，启动时不加载根目录 `.env`，请在应用设置中保存模型密钥和服务地址。使用本地数据无需启动网站。若服务地址指向本机，请另行启动对应的服务端。
+
+- 这不是独立安装包。保留项目目录和依赖，更新源码或移动目录后重新运行脚本。
+- 脚本会复用指向当前副本的快捷方式。已有同名入口指向其他目录时，新入口会自动编号。
+- 仅需补建快捷方式时，在已完成编译的仓库根目录运行 `powershell.exe -NoProfile -File .\scripts\setup-gravity.ps1 -ShortcutOnly`。
+- 如系统策略禁止运行 PowerShell 脚本，可按下方步骤手动安装依赖并运行 `pnpm build`，然后在桌面新建快捷方式。目标选择本仓库的 `node_modules\electron\dist\electron.exe`，在带引号的路径后加空格和一个英文句点，起始位置填本仓库的 `apps\desktop` 绝对路径，图标选择 `apps\desktop\build\icon.ico`。
+
 ## 1. 安装开发工具
 
 推荐 Node.js 22 LTS 和项目锁定的 pnpm 10.23.0。已有对应版本可跳过安装命令。Windows 如遇 PowerShell 脚本策略限制，可将命令中的 `npm` 和 `pnpm` 换成 `npm.cmd` 和 `pnpm.cmd`。
