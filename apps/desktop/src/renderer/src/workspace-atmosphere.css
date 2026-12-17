@@ -182,21 +182,26 @@
    Desktop Frameless Windows Chrome & Studio Glass Craft Polish
    ============================================================================ */
 :root[data-window-chrome="win32-frameless"] {
-  --win-chrome-h: max(46px, env(titlebar-area-height, 54px));
-  --win-controls: max(150px, calc(100vw - env(titlebar-area-width, 100vw) + 14px));
+  --win-chrome-h: 56px;
+  --win-controls: 136px;
 }
 
-/* Login and loading screens don't have a navigation row to drag. */
-:root[data-window-chrome="win32-frameless"] body:not(:has(.gravity-workspace-top:not([hidden]), .gravity-canvas-caption))::before {
+/* Thin top-edge drag strip so grabbing the very ceiling still drags the window */
+:root[data-window-chrome="win32-frameless"] body::before {
   content: "";
   position: fixed;
   top: 0;
   left: 0;
   right: 0;
-  height: var(--win-chrome-h);
-  z-index: 60;
+  height: 10px;
+  z-index: 55;
   -webkit-app-region: drag;
   pointer-events: auto;
+}
+
+/* Login and loading screens get a full-height drag strip at the top */
+:root[data-window-chrome="win32-frameless"] body:not(:has(.gravity-workspace-top:not([hidden]), .gravity-canvas-caption))::before {
+  height: var(--win-chrome-h);
 }
 
 :root[data-window-chrome="win32-frameless"] .gravity-app-shell:has(.gravity-workspace-top[hidden]):not(:has(.gravity-canvas-caption)),
@@ -210,22 +215,117 @@
 }
 
 :root[data-window-chrome="win32-frameless"] .gravity-navigation-column {
-  padding-top: 8px;
+  padding-top: 10px;
 }
 
 :root[data-window-chrome="win32-frameless"] .gravity-app-shell.gravity-glass-workspace .gravity-workspace-top {
-  margin: 0 -20px 8px 0;
+  margin: 10px 0 10px 0;
   height: var(--win-chrome-h);
   min-height: var(--win-chrome-h);
-  padding-right: var(--win-controls);
-  border-radius: 0 0 0 16px;
-  border-width: 0 0 1px 1px;
+  padding: 0 12px 0 22px;
+  border-radius: 22px;
+  border-width: 1px;
   -webkit-app-region: drag;
   user-select: none;
 }
 :root[data-window-chrome] .gravity-workspace-top > :not(.gravity-workspace-breadcrumb),
-:root[data-window-chrome] .gravity-workspace-top :is(button, a, input) {
+:root[data-window-chrome] .gravity-workspace-top :is(button, a, input),
+.gravity-window-controls,
+.gravity-window-controls button {
   -webkit-app-region: no-drag;
+}
+
+/* Custom rounded tactile window control buttons (minimize / maximize / close) */
+.gravity-window-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-left: 6px;
+  padding-left: 12px;
+  position: relative;
+  flex-shrink: 0;
+}
+
+.gravity-window-controls::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 1px;
+  height: 18px;
+  transform: translateY(-50%);
+  background: var(--frost-divider);
+}
+
+.gravity-window-controls.is-floating {
+  position: fixed;
+  top: 12px;
+  right: 16px;
+  z-index: 75;
+  margin-left: 0;
+  padding: 5px 6px;
+  border-radius: 999px;
+  border: 1px solid var(--frost-edge, var(--border));
+  background: var(--frost-fill, var(--card));
+  box-shadow: inset 0 1px 0 var(--frost-glint, transparent), 0 8px 22px -8px var(--frost-shadow, rgb(0 0 0 / .24));
+  -webkit-backdrop-filter: blur(20px) saturate(130%);
+  backdrop-filter: blur(20px) saturate(130%);
+}
+
+.gravity-window-controls.is-floating::before {
+  display: none;
+}
+
+.gravity-window-controls button.gravity-win-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted-foreground);
+  box-shadow: none;
+  cursor: pointer;
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease,
+    color 160ms ease,
+    transform 170ms cubic-bezier(.22, 1, .36, 1),
+    box-shadow 170ms ease;
+}
+
+.gravity-window-controls button.gravity-win-btn:hover {
+  color: var(--foreground);
+  background: color-mix(in srgb, var(--foreground) 10%, transparent);
+  border-color: color-mix(in srgb, var(--foreground) 14%, transparent);
+  box-shadow: inset 0 1px 0 var(--frost-glint, rgb(255 255 255 / .35)), 0 4px 12px -6px var(--frost-shadow, rgb(0 0 0 / .24));
+  transform: translateY(-1px) scale(1.06);
+}
+
+.gravity-window-controls button.gravity-win-btn:active {
+  transform: scale(0.9);
+  transition-duration: 90ms;
+}
+
+.gravity-window-controls button.gravity-win-btn:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.gravity-window-controls button.gravity-win-btn.is-close:hover {
+  color: #ffffff;
+  background: #ef4444;
+  border-color: rgb(255 255 255 / .24);
+  box-shadow: 0 6px 16px -4px rgb(239 68 68 / .58), inset 0 1px 0 rgb(255 255 255 / .34);
+  transform: translateY(-1px) scale(1.06);
+}
+
+.gravity-window-controls button.gravity-win-btn.is-close:active {
+  background: #dc2626;
+  transform: scale(0.9);
 }
 :root[data-window-chrome] .gravity-workspace-breadcrumb {
   flex: 1 1 auto;
@@ -296,31 +396,220 @@
   --frost-shadow: rgb(32 58 92 / .14);
 }
 
-/* Sleeker top glass bar proportion & pill micro-polish */
+/* Balanced 56px floating rounded top bar — true multi-layer frosted glass */
 .gravity-app-shell.gravity-glass-workspace .gravity-workspace-top {
-  height: 50px;
-  min-height: 50px;
-  padding: 0 12px 0 18px;
-  border-radius: 15px;
+  height: 56px;
+  min-height: 56px;
+  padding: 0 14px 0 22px;
+  border-radius: 22px;
+  gap: 14px;
+}
+
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .gravity-app-shell.gravity-glass-workspace .gravity-workspace-top {
+    background:
+      linear-gradient(135deg, rgb(196 222 255 / .16) 0%, rgb(18 32 52 / .42) 46%, rgb(156 196 255 / .10) 100%);
+    border-color: rgb(198 224 255 / .25);
+    box-shadow:
+      inset 0 1px 0 rgb(236 246 255 / .36),
+      inset 0 -1px 0 rgb(134 176 232 / .12),
+      0 14px 34px -12px rgb(2 8 20 / .58),
+      0 1px 2px rgb(0 0 0 / .24);
+    -webkit-backdrop-filter: blur(26px) saturate(180%) brightness(1.08);
+    backdrop-filter: blur(26px) saturate(180%) brightness(1.08);
+  }
+
+  :root[data-theme="light"] .gravity-app-shell.gravity-glass-workspace .gravity-workspace-top {
+    background:
+      linear-gradient(135deg, rgb(255 255 255 / .56) 0%, rgb(242 249 255 / .34) 48%, rgb(255 255 255 / .48) 100%);
+    border-color: rgb(255 255 255 / .80);
+    box-shadow:
+      inset 0 1.5px 0 rgb(255 255 255 / .96),
+      inset 0 -1px 0 rgb(110 148 192 / .20),
+      0 12px 30px -12px rgb(28 56 92 / .20),
+      0 1px 2px rgb(28 56 92 / .06);
+    -webkit-backdrop-filter: blur(26px) saturate(190%) brightness(1.05);
+    backdrop-filter: blur(26px) saturate(190%) brightness(1.05);
+  }
+}
+
+.gravity-app-shell.gravity-glass-workspace .gravity-workspace-top .gravity-workspace-breadcrumb {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  font-size: 14.5px;
+  font-weight: 500;
+  color: var(--muted-foreground);
+}
+
+.gravity-app-shell.gravity-glass-workspace .gravity-workspace-top .gravity-breadcrumb-separator {
+  margin: 0 8px;
+  opacity: .5;
+}
+
+.gravity-app-shell.gravity-glass-workspace .gravity-workspace-top .gravity-breadcrumb-current {
+  font-weight: 600;
+  color: var(--foreground);
+  letter-spacing: -.01em;
 }
 
 .gravity-app-shell.gravity-glass-workspace .gravity-workspace-top :is(.gravity-production-trigger, .gravity-guide-toggle, .gravity-theme-toggle) {
-  height: 32px;
-  min-height: 32px;
-  padding: 0 12px;
-  border-color: var(--frost-divider);
-  box-shadow: inset 0 1px 0 var(--frost-sheen);
+  height: 36px;
+  min-height: 36px;
+  padding: 0 14px;
+  font-size: 13px;
+  gap: 7px;
+  background: rgb(255 255 255 / .07);
+  border-color: rgb(206 228 255 / .18);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .16);
   transition: background-color 150ms ease, border-color 150ms ease, transform 140ms ease, box-shadow 150ms ease;
+}
+
+:root[data-theme="light"] .gravity-app-shell.gravity-glass-workspace .gravity-workspace-top :is(.gravity-production-trigger, .gravity-guide-toggle, .gravity-theme-toggle) {
+  background: rgb(255 255 255 / .46);
+  border-color: rgb(255 255 255 / .76);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .92), 0 2px 8px -4px rgb(28 56 92 / .14);
 }
 
 .gravity-app-shell.gravity-glass-workspace .gravity-workspace-top :is(.gravity-production-trigger, .gravity-guide-toggle, .gravity-theme-toggle):hover {
   transform: translateY(-1px);
-  border-color: var(--primary-border);
-  box-shadow: inset 0 1px 0 var(--frost-glint), 0 4px 12px -6px var(--frost-shadow);
+  background: rgb(204 226 255 / .15);
+  border-color: rgb(186 216 255 / .40);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .26), 0 5px 14px -6px var(--frost-shadow);
 }
 
-/* Sidebar navigation, profile card & assistant button refinement */
+:root[data-theme="light"] .gravity-app-shell.gravity-glass-workspace .gravity-workspace-top :is(.gravity-production-trigger, .gravity-guide-toggle, .gravity-theme-toggle):hover {
+  background: rgb(255 255 255 / .74);
+  border-color: var(--primary-border);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .98), 0 5px 14px -6px rgb(28 56 92 / .18);
+}
+
+.gravity-app-shell.gravity-glass-workspace .gravity-workspace-top :is(.gravity-production-trigger, .gravity-guide-toggle, .gravity-theme-toggle):active {
+  transform: scale(0.96);
+  transition-duration: 90ms;
+}
+
+/* Slimmer, refined sidebar proportions harmonized with the 56px top bar */
+.gravity-app-shell.gravity-glass-workspace .gravity-navigation-column {
+  width: 248px;
+  padding: 10px 0 12px 12px;
+  gap: 10px;
+}
+
+.gravity-app-shell.gravity-glass-workspace .gravity-navigation-column.is-folded {
+  width: 72px;
+}
+
+.gravity-app-shell.gravity-glass-workspace .gravity-app-sidebar {
+  padding: 12px 10px 10px;
+  border-radius: 20px;
+}
+
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .gravity-app-shell.gravity-glass-workspace .gravity-navigation-column :is(.gravity-app-sidebar, .gravity-workspace-status) {
+    background:
+      linear-gradient(155deg, rgb(196 222 255 / .15) 0%, rgb(16 30 50 / .44) 44%, rgb(148 188 248 / .09) 100%);
+    border-color: rgb(198 224 255 / .24);
+    box-shadow:
+      inset 0 1px 0 rgb(236 246 255 / .34),
+      inset 1px 0 0 rgb(216 234 255 / .14),
+      inset 0 -1px 0 rgb(134 176 232 / .10),
+      0 16px 36px -14px rgb(2 8 20 / .58),
+      0 1px 2px rgb(0 0 0 / .22);
+    -webkit-backdrop-filter: blur(26px) saturate(180%) brightness(1.08);
+    backdrop-filter: blur(26px) saturate(180%) brightness(1.08);
+  }
+
+  :root[data-theme="light"] .gravity-app-shell.gravity-glass-workspace .gravity-navigation-column :is(.gravity-app-sidebar, .gravity-workspace-status) {
+    background:
+      linear-gradient(155deg, rgb(255 255 255 / .54) 0%, rgb(236 246 255 / .32) 48%, rgb(255 255 255 / .46) 100%);
+    border-color: rgb(255 255 255 / .80);
+    box-shadow:
+      inset 0 1.5px 0 rgb(255 255 255 / .96),
+      inset 1px 0 0 rgb(255 255 255 / .72),
+      inset 0 -1px 0 rgb(110 148 192 / .18),
+      0 14px 32px -12px rgb(28 56 92 / .18),
+      0 1px 2px rgb(28 56 92 / .05);
+    -webkit-backdrop-filter: blur(26px) saturate(190%) brightness(1.05);
+    backdrop-filter: blur(26px) saturate(190%) brightness(1.05);
+  }
+
+  .gravity-app-shell.gravity-glass-workspace .gravity-app-profile > div > button,
+  .gravity-app-shell.gravity-glass-workspace .gravity-app-search > div > div:first-child {
+    background: rgb(255 255 255 / .06);
+    border-color: rgb(206 228 255 / .17);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / .14);
+  }
+
+  :root[data-theme="light"] .gravity-app-shell.gravity-glass-workspace .gravity-app-profile > div > button,
+  :root[data-theme="light"] .gravity-app-shell.gravity-glass-workspace .gravity-app-search > div > div:first-child {
+    background: rgb(255 255 255 / .44);
+    border-color: rgb(255 255 255 / .74);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / .92);
+  }
+
+  .gravity-app-shell.gravity-glass-workspace .gravity-app-nav-group {
+    background: rgb(255 255 255 / .035);
+    border-color: rgb(206 228 255 / .13);
+  }
+
+  :root[data-theme="light"] .gravity-app-shell.gravity-glass-workspace .gravity-app-nav-group {
+    background: rgb(255 255 255 / .32);
+    border-color: rgb(255 255 255 / .68);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / .82);
+  }
+
+  :root[data-theme="light"] .gravity-app-shell.gravity-glass-workspace .gravity-app-nav-toggle {
+    background: rgb(255 255 255 / .24);
+  }
+
+  :root[data-theme="light"] .gravity-app-shell.gravity-glass-workspace .gravity-app-assistant {
+    background: linear-gradient(135deg, color-mix(in srgb, var(--primary) 12%, rgb(255 255 255 / .52)), rgb(255 255 255 / .38));
+    border-color: rgb(255 255 255 / .76);
+  }
+}
+
+.gravity-app-shell.gravity-glass-workspace .gravity-app-brand {
+  gap: 9px;
+  padding: 2px 2px 10px !important;
+}
+
+.gravity-app-shell.gravity-glass-workspace .gravity-navigation-column:not(.is-folded) .gravity-app-brand > :first-child {
+  width: 32px;
+  height: 32px;
+}
+
+.gravity-app-shell.gravity-glass-workspace .gravity-brand-copy strong {
+  font-size: 18.5px;
+  line-height: 1.2;
+  letter-spacing: -.03em;
+}
+
+.gravity-app-shell.gravity-glass-workspace .gravity-brand-copy small {
+  font-size: 12.5px;
+  margin-top: 2px;
+}
+
+.gravity-app-shell.gravity-glass-workspace .gravity-nav-fold {
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+}
+
+.gravity-app-shell.gravity-glass-workspace .gravity-nav-fold svg {
+  width: 16px;
+  height: 16px;
+}
+
+.gravity-app-shell.gravity-glass-workspace .gravity-app-profile {
+  padding: 0 0 8px;
+}
+
 .gravity-app-shell.gravity-glass-workspace .gravity-app-profile > div > button {
+  min-height: 42px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  font-size: 14.5px;
   transition: border-color 150ms ease, background-color 150ms ease, transform 140ms ease, box-shadow 150ms ease;
 }
 
@@ -328,6 +617,81 @@
   border-color: var(--primary-border);
   transform: translateY(-1px);
   box-shadow: 0 6px 16px -10px var(--frost-shadow);
+}
+
+.gravity-app-shell.gravity-glass-workspace .gravity-app-search {
+  margin: 0 0 8px;
+}
+
+.gravity-app-shell.gravity-glass-workspace .gravity-app-search > div {
+  margin: 0 !important;
+}
+
+.gravity-app-shell.gravity-glass-workspace .gravity-app-search > div > div:first-child {
+  height: 38px;
+  padding-inline: 10px;
+  border-radius: 10px;
+}
+
+.gravity-app-shell.gravity-glass-workspace .gravity-app-search input {
+  min-height: 0;
+  height: 100%;
+  padding: 0;
+  font-size: 14.5px;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
+.gravity-app-shell.gravity-glass-workspace .gravity-all-tools {
+  min-height: 36px;
+  margin: 0 0 6px;
+  padding: 6px 8px;
+  gap: 7px;
+  font-size: 14px;
+  border-radius: 9px;
+}
+
+.gravity-app-shell.gravity-glass-workspace .gravity-app-nav-group {
+  margin: 0 0 8px;
+  border-radius: 12px;
+}
+
+.gravity-app-shell.gravity-glass-workspace .gravity-app-nav-toggle {
+  min-height: 40px;
+  padding: 7px 9px;
+  gap: 8px;
+  font-size: 15px;
+}
+
+.gravity-app-shell.gravity-glass-workspace .gravity-app-nav-icon {
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
+}
+
+.gravity-app-shell.gravity-glass-workspace .gravity-app-nav-icon svg {
+  width: 15px;
+  height: 15px;
+}
+
+.gravity-app-shell.gravity-glass-workspace .gravity-app-nav-items {
+  padding: 4px 5px 5px;
+  margin: 0;
+}
+
+.gravity-app-shell.gravity-glass-workspace .gravity-app-nav-link {
+  min-height: 38px;
+  padding: 6px 9px;
+  gap: 9px;
+  margin: 0 0 2px;
+  font-size: 15px;
+  border-radius: 8px;
+}
+
+.gravity-app-shell.gravity-glass-workspace .gravity-app-nav-link svg {
+  width: 17px;
+  height: 17px;
 }
 
 :root .gravity-app-shell.gravity-glass-workspace .gravity-app-nav-link.is-active {
@@ -343,9 +707,20 @@
 }
 
 .gravity-app-shell.gravity-glass-workspace .gravity-app-assistant {
+  min-height: 40px;
+  margin: 8px 0 0;
+  padding: 7px 10px;
+  gap: 8px;
+  font-size: 14.5px;
+  border-radius: 10px;
   background: linear-gradient(135deg, color-mix(in srgb, var(--primary) 16%, transparent), color-mix(in srgb, var(--card) 72%, transparent));
   border-color: color-mix(in srgb, var(--primary) 34%, var(--glass-border));
   box-shadow: inset 0 1px 0 var(--frost-glint);
+}
+
+.gravity-app-shell.gravity-glass-workspace .gravity-app-assistant svg {
+  width: 17px;
+  height: 17px;
 }
 
 .gravity-app-shell.gravity-glass-workspace .gravity-app-assistant:hover {
@@ -355,22 +730,114 @@
 }
 
 .gravity-app-shell.gravity-glass-workspace .gravity-app-assistant small {
-  padding: 2px 7px;
-  border-radius: 6px;
+  padding: 2px 6px;
+  border-radius: 5px;
+  font-size: 12px;
   background: color-mix(in srgb, var(--foreground) 8%, transparent);
   font-variant-numeric: tabular-nums;
 }
 
-/* Status widget & crisp scrollbars */
-.gravity-app-shell.gravity-glass-workspace .gravity-status-next {
-  border-radius: 10px;
-  padding: 9px 11px;
+/* Compact status widget aligned with slim frosted sidebar */
+.gravity-app-shell.gravity-glass-workspace .gravity-navigation-column .gravity-workspace-status {
+  height: auto;
+  padding: 10px 10px 9px;
+  border-radius: 18px;
+}
+
+.gravity-app-shell.gravity-glass-workspace .gravity-navigation-column .gravity-status-title {
+  gap: 8px;
+  padding: 0 2px 2px;
+}
+
+.gravity-app-shell.gravity-glass-workspace .gravity-navigation-column .gravity-status-title strong {
+  font-size: 14.5px;
+}
+
+.gravity-app-shell.gravity-glass-workspace .gravity-navigation-column .gravity-status-title small {
+  font-size: 12.5px;
+  margin-top: 1px;
+}
+
+.gravity-app-shell.gravity-glass-workspace .gravity-navigation-column .gravity-status-tasks {
+  margin: 8px 0 7px;
+  gap: 6px;
+}
+
+.gravity-app-shell.gravity-glass-workspace .gravity-navigation-column.is-all-tools .gravity-status-tasks {
+  margin: 0 0 6px;
+  gap: 6px;
+}
+
+.gravity-app-shell.gravity-glass-workspace .gravity-navigation-column .gravity-status-tasks button {
+  min-height: 38px;
+  padding: 6px 8px;
+  gap: 6px;
+  border-radius: 9px;
+  font-size: 14px;
+}
+
+.gravity-app-shell.gravity-glass-workspace .gravity-navigation-column .gravity-status-tasks strong {
+  font-size: 15.5px;
+}
+
+.gravity-app-shell.gravity-glass-workspace .gravity-navigation-column .gravity-status-next {
+  min-height: 36px;
+  border-radius: 9px;
+  padding: 6px 10px;
+  font-size: 14px;
   transition: background-color 150ms ease, border-color 150ms ease, transform 140ms ease;
+}
+
+.gravity-app-shell.gravity-glass-workspace .gravity-navigation-column .gravity-status-next svg {
+  width: 20px;
+  height: 20px;
+  padding: 3px;
 }
 
 .gravity-app-shell.gravity-glass-workspace .gravity-status-next:hover {
   border-color: var(--primary-border);
   transform: translateY(-1px);
+}
+
+/* Folded rail polish */
+.gravity-app-shell.gravity-glass-workspace .gravity-navigation-column.is-folded .gravity-app-sidebar {
+  padding: 10px 7px;
+}
+
+.gravity-app-shell.gravity-glass-workspace .gravity-navigation-column.is-folded .gravity-app-brand {
+  gap: 8px;
+  padding-bottom: 6px !important;
+}
+
+.gravity-app-shell.gravity-glass-workspace .gravity-navigation-column.is-folded .gravity-nav-fold {
+  width: 34px;
+  height: 32px;
+}
+
+.gravity-app-shell.gravity-glass-workspace .gravity-navigation-column.is-folded .gravity-app-nav-link {
+  min-height: 36px;
+  padding: 7px;
+}
+
+.gravity-app-shell.gravity-glass-workspace .gravity-navigation-column.is-folded .gravity-workspace-status {
+  height: auto;
+  padding: 7px 6px;
+}
+
+.gravity-app-shell.gravity-glass-workspace .gravity-navigation-column.is-folded .gravity-status-tasks {
+  margin: 0;
+  gap: 5px;
+}
+
+.gravity-app-shell.gravity-glass-workspace .gravity-navigation-column.is-folded .gravity-status-tasks button {
+  min-height: 32px;
+  padding: 5px 4px;
+}
+
+@media (max-width: 1250px) {
+  .gravity-app-shell.gravity-glass-workspace .gravity-navigation-column:not(.is-folded) {
+    width: 228px;
+  }
 }
 
 .gravity-app-shell.gravity-glass-workspace *::-webkit-scrollbar {
@@ -393,9 +860,12 @@
 
 @media (prefers-reduced-motion: reduce) {
   .gravity-app-shell.gravity-glass-workspace .gravity-workspace-top :is(.gravity-production-trigger, .gravity-guide-toggle, .gravity-theme-toggle):hover,
+  .gravity-app-shell.gravity-glass-workspace .gravity-workspace-top :is(.gravity-production-trigger, .gravity-guide-toggle, .gravity-theme-toggle):active,
   .gravity-app-shell.gravity-glass-workspace .gravity-app-profile > div > button:hover,
   .gravity-app-shell.gravity-glass-workspace .gravity-app-assistant:hover,
-  .gravity-app-shell.gravity-glass-workspace .gravity-status-next:hover {
+  .gravity-app-shell.gravity-glass-workspace .gravity-status-next:hover,
+  .gravity-win-btn:hover,
+  .gravity-win-btn:active {
     transform: none;
   }
 }

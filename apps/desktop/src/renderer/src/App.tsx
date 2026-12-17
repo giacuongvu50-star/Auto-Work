@@ -32,6 +32,7 @@ import AccountHealthBanner from "@/components/layout/AccountHealthBanner";
 import GlobalDialogHost from "@/components/ui/GlobalDialogHost";
 import { PageErrorBoundary } from "@/components/PageErrorBoundary";
 import ThemeToggle from "@/components/layout/ThemeToggle";
+import WindowControls from "@/components/layout/WindowControls";
 import Sidebar, { type Page } from "@/components/layout/Sidebar";
 import { QUICK_ACTIONS, QUICK_NAV, SIDEBAR_GROUPS } from "@/components/layout/nav-data";
 import type { PublishJumpContext, PublishJumpPage } from "@/pages/AutoPublish";
@@ -115,72 +116,88 @@ export default function App() {
     window.location.reload();
   }
 
-  if (!surface) return <StartupProgress onRetry={retrySession}/>;
+  if (!surface) return <><WindowControls floating /><StartupProgress onRetry={retrySession}/></>;
 
   if (surface === "welcome") {
     return (
-      <Suspense fallback={<div className="p-6 text-sm text-muted-foreground">加载中…</div>}>
-        <Welcome
-          onLogin={() => setSurface("login")}
-          onSignup={() => setSurface("signup")}
-        />
-      </Suspense>
+      <>
+        <WindowControls floating />
+        <Suspense fallback={<div className="p-6 text-sm text-muted-foreground">加载中…</div>}>
+          <Welcome
+            onLogin={() => setSurface("login")}
+            onSignup={() => setSurface("signup")}
+          />
+        </Suspense>
+      </>
     );
   }
 
   if (surface === "login") {
     return (
-      <Login
-        onBack={() => setSurface("welcome")}
-        onSignup={() => setSurface("signup")}
-        onForgot={() => setSurface("forgot")}
-        onSuccess={() => setSurface("app")}
-        sessionError={sessionError}
-        onRetrySession={retrySession}
-      />
+      <>
+        <WindowControls floating />
+        <Login
+          onBack={() => setSurface("welcome")}
+          onSignup={() => setSurface("signup")}
+          onForgot={() => setSurface("forgot")}
+          onSuccess={() => setSurface("app")}
+          sessionError={sessionError}
+          onRetrySession={retrySession}
+        />
+      </>
     );
   }
 
   if (surface === "signup") {
     return (
-      <Suspense fallback={<div className="p-6 text-sm text-muted-foreground">加载中…</div>}>
-        <Signup
-          onBack={() => setSurface("welcome")}
-          onLogin={() => setSurface("login")}
-          onSuccess={async () => {
-            // 老用户(库中已有档案)注册后直进工作台,不重走新手引导,避免 startLine 清档
-            try {
-              const state = (await window.gravity.workbench.state()) as { profile?: unknown };
-              setSurface(state.profile ? "app" : "onboarding");
-            } catch {
-              // 读取工作台状态失败:抛给表单层展示错误,不静默卡死在注册页
-              throw new Error("会话已创建,但读取工作台状态失败,请重试");
-            }
-          }}
-        />
-      </Suspense>
+      <>
+        <WindowControls floating />
+        <Suspense fallback={<div className="p-6 text-sm text-muted-foreground">加载中…</div>}>
+          <Signup
+            onBack={() => setSurface("welcome")}
+            onLogin={() => setSurface("login")}
+            onSuccess={async () => {
+              // 老用户(库中已有档案)注册后直进工作台,不重走新手引导,避免 startLine 清档
+              try {
+                const state = (await window.gravity.workbench.state()) as { profile?: unknown };
+                setSurface(state.profile ? "app" : "onboarding");
+              } catch {
+                // 读取工作台状态失败:抛给表单层展示错误,不静默卡死在注册页
+                throw new Error("会话已创建,但读取工作台状态失败,请重试");
+              }
+            }}
+          />
+        </Suspense>
+      </>
     );
   }
 
   if (surface === "forgot") {
     return (
-      <Suspense fallback={<div className="p-6 text-sm text-muted-foreground">加载中…</div>}>
-        <ForgotPassword onBack={() => setSurface("login")} onSent={(email) => {setRecoveryEmail(email);setSurface("reset-sent");}} />
-      </Suspense>
+      <>
+        <WindowControls floating />
+        <Suspense fallback={<div className="p-6 text-sm text-muted-foreground">加载中…</div>}>
+          <ForgotPassword onBack={() => setSurface("login")} onSent={(email) => {setRecoveryEmail(email);setSurface("reset-sent");}} />
+        </Suspense>
+      </>
     );
   }
 
   if (surface === "reset-sent") {
     return (
-      <Suspense fallback={<div className="p-6 text-sm text-muted-foreground">加载中…</div>}>
-        <ResetSent onBack={() => setSurface("login")} onResend={() => window.gravity.auth.requestPasswordReset(recoveryEmail)} />
-      </Suspense>
+      <>
+        <WindowControls floating />
+        <Suspense fallback={<div className="p-6 text-sm text-muted-foreground">加载中…</div>}>
+          <ResetSent onBack={() => setSurface("login")} onResend={() => window.gravity.auth.requestPasswordReset(recoveryEmail)} />
+        </Suspense>
+      </>
     );
   }
 
   if (surface === "onboarding") {
     return (
       <div className="h-screen overflow-y-auto bg-background">
+        <WindowControls floating />
         <Onboarding
           onSelect={async (line: Line) => {
             await window.gravity.chat.startLine(line);
@@ -614,7 +631,7 @@ function AppShell({ onSignOut }: { onSignOut: () => void }) {
         }
       />
 
-      <ProductionActivityProvider key={wbState?.profile?.id ?? "loading"}><div className="gravity-workspace-column"><header className="gravity-workspace-top" hidden={page === "canvas" && canvasWorkspaceOpen}><span className="gravity-workspace-breadcrumb">工作空间 <span className="gravity-breadcrumb-separator"> / </span> {creationMode ? `工作台 / ${creationChoices[creationMode]}` : SIDEBAR_GROUPS.flatMap(g => g.items).find(item => item.id === (page === 'diagnosis' ? 'strategy' : page))?.label ?? "工作台"}</span><MediaJobActivity page={page} tasks={planBundle?.tasks ?? []} onOpenTask={(taskId,creativeKind)=>{setCommandTask(creativeKind?null:{taskId,nonce:Date.now(),profileId:wbState?.profile?.id});setPage(creativeKind?'workshop':'calendar');}} />
+      <ProductionActivityProvider key={wbState?.profile?.id ?? "loading"}><div className="gravity-workspace-column"><header className="gravity-workspace-top" hidden={page === "canvas" && canvasWorkspaceOpen}><span className="gravity-workspace-breadcrumb">工作空间 <span className="gravity-breadcrumb-separator">/</span> <strong className="gravity-breadcrumb-current">{creationMode ? `工作台 / ${creationChoices[creationMode]}` : SIDEBAR_GROUPS.flatMap(g => g.items).find(item => item.id === (page === 'diagnosis' ? 'strategy' : page))?.label ?? "工作台"}</strong></span><MediaJobActivity page={page} tasks={planBundle?.tasks ?? []} onOpenTask={(taskId,creativeKind)=>{setCommandTask(creativeKind?null:{taskId,nonce:Date.now(),profileId:wbState?.profile?.id});setPage(creativeKind?'workshop':'calendar');}} />
         <div className="gravity-workspace-view-controls">
           <button type="button" className="gravity-guide-toggle" aria-pressed={browserOpen && page === 'chat'} onClick={() => { setBrowserOpen(v => page === 'chat' ? !v : true); setPage('chat'); setGuideVisibility('collapsed'); }}>浏览器工作区</button>
           {!inFirstTimeOnboarding && (
@@ -624,8 +641,10 @@ function AppShell({ onSignOut }: { onSignOut: () => void }) {
             </button>
           )}
           <ThemeToggle />
+          <WindowControls />
         </div>
       </header>
+      {page === "canvas" && canvasWorkspaceOpen && <WindowControls floating />}
       {/* 隐藏时释放整块高度，但保留指南挂载，避免切换展示状态重置当前作品和步骤说明。 */}
       <div id="workspace-guide" className="workspace-guide-region" hidden={!guideExpanded || autoHideGuide}>
         {wbState && <WorkspaceJourney key={`journey:${wbState.profile?.id??'new'}`} profileId={wbState.profile?.id??null} page={page} tasks={tasks} taskId={commandTask?.profileId===wbState.profile?.id?commandTask?.taskId:undefined} providerMissing={wbState.providerName==='mock'} busy={chat.busy} onNavigate={target=>{if(target==='settings')setPublishJump({page:'settings',settingsSection:'models'});setPage(target);}} onContinue={guideActions.run}/>}

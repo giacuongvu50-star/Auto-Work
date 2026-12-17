@@ -1266,6 +1266,20 @@ const api = {
       };
     },
   },
+  windowControls: {
+    enabled: process.platform === "win32",
+    minimize: (): void => ipcRenderer.send("gravity:window-minimize"),
+    toggleMaximize: (): void => ipcRenderer.send("gravity:window-toggle-maximize"),
+    close: (): void => ipcRenderer.send("gravity:window-close"),
+    isMaximized: (): Promise<boolean> => ipcRenderer.invoke("gravity:window-is-maximized"),
+    onMaximizedChange: (handler: (maximized: boolean) => void): (() => void) => {
+      const listener = (_e: unknown, maximized: boolean): void => handler(Boolean(maximized));
+      ipcRenderer.on("gravity:window-maximized-changed", listener);
+      return () => {
+        ipcRenderer.removeListener("gravity:window-maximized-changed", listener);
+      };
+    },
+  },
 };
 
 contextBridge.exposeInMainWorld("gravity", api);

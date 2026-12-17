@@ -51,13 +51,11 @@ function createWindow(): BrowserWindow {
     ? "out/renderer/brand/gravity-icon.png" : "src/renderer/public/brand/gravity-icon.png"));
   const area = screen.getPrimaryDisplay().workAreaSize;
   const isWin = process.platform === "win32";
-  const captionHeight = 46;
   const win = new BrowserWindow({
     ...windowSize(area),
     backgroundColor: "#0c131d",
     ...(isWin ? {
       titleBarStyle: "hidden" as const,
-      titleBarOverlay: { color: "#00000000", symbolColor: "#dce8ff", height: captionHeight },
     } : {}),
     title: "引力场 Gravity",
     icon,
@@ -73,15 +71,33 @@ function createWindow(): BrowserWindow {
   if (process.platform === "darwin" && !app.isPackaged && !icon.isEmpty()) app.dock?.setIcon(icon);
   if (isWin) {
     win.removeMenu();
+    const isMainSender = (event: Electron.IpcMainEvent | Electron.IpcMainInvokeEvent): boolean =>
+      event.senderFrame === win.webContents.mainFrame && !win.isDestroyed();
     win.webContents.ipc.on("gravity:caption-theme", (event, dark: unknown) => {
-      if (event.senderFrame !== win.webContents.mainFrame || typeof dark !== "boolean" || win.isDestroyed()) return;
-      win.setTitleBarOverlay({
-        color: "#00000000",
-        symbolColor: dark ? "#dce8ff" : "#23364e",
-        height: captionHeight,
-      });
+      if (!isMainSender(event) || typeof dark !== "boolean") return;
       win.setBackgroundColor(dark ? "#0c131d" : "#e8eef5");
     });
+    win.webContents.ipc.on("gravity:window-minimize", (event) => {
+      if (isMainSender(event)) win.minimize();
+    });
+    win.webContents.ipc.on("gravity:window-toggle-maximize", (event) => {
+      if (!isMainSender(event)) return;
+      if (win.isMaximized()) win.unmaximize();
+      else win.maximize();
+    });
+    win.webContents.ipc.on("gravity:window-close", (event) => {
+      if (isMainSender(event)) win.close();
+    });
+    win.webContents.ipc.handle("gravity:window-is-maximized", (event) =>
+      isMainSender(event) ? win.isMaximized() : false
+    );
+    const notifyMaximized = () => {
+      if (!win.isDestroyed() && !win.webContents.isDestroyed()) {
+        win.webContents.send("gravity:window-maximized-changed", win.isMaximized());
+      }
+    };
+    win.on("maximize", notifyMaximized);
+    win.on("unmaximize", notifyMaximized);
   }
   configureTrustedRenderer(win.webContents);
   const fitWorkspace = () => {
