@@ -7,7 +7,7 @@ const script=()=>({understanding:'按参考机位展示陶杯',continuity:'同�
  {id:'s1',start:0,end:6,purpose:'展示杯身质感',camera:'selfie',framing:'下巴以下胸前近景',movement:'手持稳定',initialState:'右手持杯',action:'右手缓慢旋转杯子后停下',endState:'右手持杯停止',actionCheck:{direction:'原地转杯',start:'右手持杯',end:'右手持杯停止',forbidden:['放下杯子']},referenceIds:['r1'],referenceWindow:{start:0,end:6},transition:{kind:'cut',explanation:'开场'},sound:{ambience:'杯子摩擦声',music:''}},
  {id:'s2',start:6,end:12,purpose:'呈现放杯动作',camera:'pov',framing:'俯看桌面与右手',movement:'轻微手持',initialState:'右手持杯停止',action:'右手放杯到桌面后松开',endState:'杯子静置桌面',actionCheck:{direction:'杯子向下移到桌面',start:'右手持杯停止',end:'杯子静置桌面',forbidden:['从桌面拿起杯子']},referenceIds:['r2'],referenceWindow:{start:6,end:12},transition:{kind:'continuous',explanation:'保持同一杯子状态，转为第一视角'},sound:{ambience:'杯底触桌声',music:''}}
 ],checks:[{requirement:0,shotIds:['s1','s2'],expected:'不露脸，两种参考视角；有真实接触声，无配乐和说话'}]});
-const planningScript=()=>{const s=script();return {...s,shots:s.shots.map((shot,index)=>({...shot,...(index?{transition:{kind:'cut',explanation:'按参考在此切换机位，保留杯子状态'}}:{}),render:{version:'video-direction-1',modelId:'MiniMax-H3',visual:shot.camera==='selfie'?'A chest-level selfie shows a white cup in the right hand, with the face cropped out. The right hand slowly turns the cup, then holds it still.':'From a first-person viewpoint above a wooden table, the right hand lowers the white cup onto the table and releases it. The cup remains still.',ambience:'A soft ceramic contact sound.',music:'',constraints:['Keep the face outside the frame.']}}))};};
+const planningScript=()=>{const s=script();return {...s,shots:s.shots.map((shot,index)=>({...shot,...(index?{transition:{kind:'cut',explanation:'按参考在此切换机位，保留杯子状态'}}:{}),render:{version:'video-direction-1',modelId:'MiniMax-H3-Lite',visual:shot.camera==='selfie'?'A chest-level selfie shows a white cup in the right hand, with the face cropped out. The right hand slowly turns the cup, then holds it still.':'From a first-person viewpoint above a wooden table, the right hand lowers the white cup onto the table and releases it. The cup remains still.',ambience:'A soft ceramic contact sound.',music:'',constraints:['Keep the face outside the frame.']}}))};};
 describe('professional creative contract',()=>{
  it('preserves individual camera, continuous action, reference window and sound per shot',()=>{
   const parsed=parseProductionScript(script(),brief,reference);
@@ -301,7 +301,7 @@ it('机内手机文字不隐式转为整幅覆盖，明确的全屏卡仍供后�
  expect(screenplayCards('【全屏文字卡'+record)).toEqual([{start:11,end:15,text:'昨日愿望'}]);
 });
 
-it.each(['MiniMax-H3-Lite','wan3.0-video'] as const)('切换到%s仅允许按原镜号绑定执行提示',async modelId=>{
+it.each(['MiniMax-H3','wan3.0-video'] as const)('切换到%s仅允许按原镜号绑定执行提示',async modelId=>{
   const board=parseProductionScript(planningScript(),brief,reference);
   const master=editorialBoard(board);
   const response={shots:[...board.shots].reverse().map(shot=>({...shot,id:shot.id,start:99,endState:'适配器试图改写落幅',
@@ -336,3 +336,5 @@ describe('通用分镜逐镜复核',()=>{
     expect(JSON.parse(complete.mock.calls[1][0].messages[1].content).output).toContain('shotReviews');
   });
 });
+
+it('defaults briefs without a model to H3 Lite',()=>expect(brief.modelId).toBe('MiniMax-H3-Lite'));

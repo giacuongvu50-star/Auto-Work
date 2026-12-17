@@ -42,7 +42,7 @@ export default function ProductionVideoJourney({task,initial,onGenerated,onOpenT
   const initialMode:CreationMode=draft?.mode??(draft?.referenceId||(restored?.referenceId&&!restored.inspirationOnly)?'reference':'idea');
   const scriptText=sourceVariant?[sourceVariant.title,sourceVariant.notes,sourceVariant.body,...sourceVariant.mediaPlan??[]].filter(Boolean).join('\n').slice(0,4000):'';
   const initialIntent=draft?.intent??restored?.brief.intent??scriptText;
-  const [modelId,setModelId]=useState<'MiniMax-H3'|'MiniMax-H3-Lite'|'wan3.0-video'>(draft?.modelId??(restored?(restored.brief.modelId??'MiniMax-H3'):'MiniMax-H3-Lite'));
+  const [modelId,setModelId]=useState<'MiniMax-H3'|'MiniMax-H3-Lite'|'wan3.0-video'>(draft?.modelId??restored?.brief.modelId??'MiniMax-H3-Lite');
   const [scriptType,setScriptType]=useState<'story'|'demo'>(draft?.scriptType??restored?.brief.scriptType??(restored?'demo':'story'));
   const [style,setStyle]=useState<ProductionStyle>(draft?.style??restored?.brief.style??productionStyles[0]);
   const resolutions=videoResolutions(modelId);
@@ -91,7 +91,7 @@ export default function ProductionVideoJourney({task,initial,onGenerated,onOpenT
   const usedReferenceId=mode==='reference'?referenceId:'';
   const usedRegion=mode==='reference'?region:undefined;
   const creativeDirty=scriptType!==(preparation?.brief.scriptType??'demo')||style!==(preparation?.brief.style??productionStyles[0])||JSON.stringify(directing)!==JSON.stringify(preparation?.brief.directing)||!preparation||(mode==='reference'&&!referenceId)||intent.trim()!==preparation.brief.intent||usedReferenceId!==(preparation.inspirationOnly?'':preparation.referenceId??'')||duration!==preparation.brief.duration||ratio!==preparation.brief.ratio||!sameReferenceRegion(usedRegion,preparation.brief.referenceRegion);
-  const dirty=creativeDirty||resolution!==(preparation?.brief.resolution??videoResolutions(preparation?.brief.modelId??modelId)[0])||modelId!==(preparation?.brief.modelId??'MiniMax-H3');
+  const dirty=creativeDirty||resolution!==(preparation?.brief.resolution??videoResolutions(preparation?.brief.modelId??modelId)[0])||modelId!==(preparation?.brief.modelId??'MiniMax-H3-Lite');
   const adaptingExisting=!!preparation?.script&&dirty&&!creativeDirty;
   const disabled=!!busy||active||preparing||expanding||directingEdited;
   const reference=references.find(a=>a.id===referenceId);
@@ -132,7 +132,7 @@ export default function ProductionVideoJourney({task,initial,onGenerated,onOpenT
     if(!pendingIdea)return;
     setIdeaIntent(append?ideaIntent.trim()+'\n\n'+pendingIdea.intent:pendingIdea.intent);setPendingIdea(null);changed();
   }
-  function restore(){if(!preparation)return;setScriptType(preparation.brief.scriptType??'demo');setStyle(preparation.brief.style??productionStyles[0]);setResolution(preparation.brief.resolution);setModelId(preparation.brief.modelId??'MiniMax-H3');setMode(preparation.referenceId&&!preparation.inspirationOnly?'reference':'idea');(preparation.referenceId&&!preparation.inspirationOnly?setReferenceIntent:setIdeaIntent)(preparation.brief.intent);setReferenceId(preparation.referenceId??'');setRegion(preparation.brief.referenceRegion);setDuration(preparation.brief.duration);setCustomDuration(![15,30,60].includes(preparation.brief.duration));setPendingIdea(null);setRatio(preparation.brief.ratio);changed();show(progress.step);}
+  function restore(){if(!preparation)return;setScriptType(preparation.brief.scriptType??'demo');setStyle(preparation.brief.style??productionStyles[0]);setResolution(preparation.brief.resolution);setModelId(preparation.brief.modelId??'MiniMax-H3-Lite');setMode(preparation.referenceId&&!preparation.inspirationOnly?'reference':'idea');(preparation.referenceId&&!preparation.inspirationOnly?setReferenceIntent:setIdeaIntent)(preparation.brief.intent);setReferenceId(preparation.referenceId??'');setRegion(preparation.brief.referenceRegion);setDuration(preparation.brief.duration);setCustomDuration(![15,30,60].includes(preparation.brief.duration));setPendingIdea(null);setRatio(preparation.brief.ratio);changed();show(progress.step);}
   async function importReference(){const id=await window.gravity.creative.import(task.id,'video','');if(id){await loadReferences();setReferenceId(id);setRegion(undefined);changed();}}
   function prepare(scope?:'screenplay'){void act(mode==='idea'?'正在根据想法整理分镜':'正在整理参考和分镜',async()=>{
     const result=await window.gravity.productionVideo.prepare(task.id,{...(usedReferenceId?{referenceId:usedReferenceId}:{}),scope:scope??'storyboard',requestKey:requestKey.current+(scope?':script':':full'),brief:{...(directing?{directing:{...directing,mode:mode==='reference'?'reference':directing.mode}}:{}),workflow:'studio',...(preparation&&preparation.brief.scriptType===undefined&&scriptType==='demo'?{}:{scriptType}),modelId,style,resolution,intent,speechPolicy:preparation?.brief.speechPolicy??'auto',revisions:preparation?.brief.revisions??[],duration,ratio,audio:preparation?.brief.audio??'native',confirmedSpeech:preparation&&scriptType!==(preparation.brief.scriptType??'demo')&&preparation.brief.speechPolicy==='auto'?[]:preparation?.brief.confirmedSpeech??[],...(usedRegion?{referenceRegion:usedRegion}:{})}});

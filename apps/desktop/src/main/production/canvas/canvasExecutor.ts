@@ -1,3 +1,4 @@
+import {matchWebsiteReferences} from './websiteMatching';
 import { canvasH3References } from './canvasH3References';
 import { randomUUID } from 'node:crypto';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
@@ -32,7 +33,8 @@ import {
   type GeneratedContent,
   type ImageAspectRatio,
   type ImageModelId,
-  type VideoModelId,
+  resolveVideoModel,
+  isH3Model,
 } from '@gravity/core';
 import { checkedAssetPath } from '../../assets/library/assetOpen';
 import { emitToRenderer } from '../../events';
@@ -147,12 +149,7 @@ function normalizeVideoRatio(ratio?: string): '16:9' | '9:16' {
   return ratio === '16:9' ? '16:9' : '9:16';
 }
 
-function normalizeVideoModel(model?: string): VideoModelId {
-  if (model === 'MiniMax-Hailuo-2.3' || model === 'wan3.0-video' || model === 'MiniMax-H3') {
-    return model;
-  }
-  return 'MiniMax-H3';
-}
+
 
 function normalizeImageModel(model?: string): ImageModelId {
   if (model === 'image-01' || model === 'image-01-live') return model;
@@ -448,7 +445,7 @@ async function executeVideoNode(
     return false;
   }
 
-  const modelId = normalizeVideoModel(params.model);
+  const modelId = resolveVideoModel(params.model);
   const ratio = normalizeVideoRatio(params.aspect_ratio);
   const duration =
     typeof params.duration_seconds === 'number' && params.duration_seconds >= 4
@@ -475,8 +472,8 @@ async function executeVideoNode(
     const refSources = [upstream.firstFrameUrl, ...upstream.imageUrls].filter(
       (u): u is string => Boolean(u)
     );
-    const refDataUrls = modelId === 'MiniMax-H3' ? await canvasH3References(refSources) : [];
-    if (modelId !== 'MiniMax-H3') {
+    const refDataUrls = isH3Model(modelId) ? await canvasH3References(refSources) : [];
+    if (!isH3Model(modelId)) {
       for (const src of refSources.slice(0, 3)) {
         const dataUrl = await fileToDataUrl(src);
         if (dataUrl) refDataUrls.push(dataUrl);
@@ -1013,8 +1010,9 @@ export async function startCanvasDagRun(
     };
   }
 
-  const canvas = await getCanvasRepo(canvasId);
-  if (!canvas) throw new Error('画布不存在');
+  const saved = await getCanvasRepo(canvasId);
+  if (!saved) throw new Error('画布不存在');
+  const canvas=await connectExistingWebsite(saved);
 
   let targetNodeIds: Set<string> | undefined = opts.fromNodeId
     ? computeDownstreamNodeIds(opts.fromNodeId, canvas.nodes, canvas.edges)
@@ -1168,6 +1166,31 @@ export async function stopCanvasDagRun(canvasId: string): Promise<CanvasRunState
 }
 
 /** 一键创建画布并由 Gravity 主进程直接自生成（自动支持短视频 4 分区与多图图文 2 分区骨架） */
+async function autoConnectWebsite(graph:Pick<CanvasDetail,'nodes'|'edges'>,taskId:string,profileId:string){
+  if(!taskId||profileId!==getActiveProfileId())return false;
+  const task=await getPlanTask(taskId);
+  if(!task||(task.profileId&&task.profileId!==profileId))return false;
+  const root=join(app.getPath('userData'),'assets',profileId);
+  const assets=(await listAssets('real')).filter(a=>a.profileId===profileId&&a.id.startsWith('web_')&&a.tags.includes('官网素材'));
+  if(!assets.length)return false;
+  const verified=await Promise.all(assets.map(async a=>{
+    if(a.type!=='image'||!a.filePath)return a;
+    const safePath=await checkedAssetPath(root,a.filePath,'media').catch(()=>undefined);
+    return {...a,filePath:safePath};
+  }));
+  return matchWebsiteReferences(graph,task,verified,profileId);
+}
+
+export async function connectExistingWebsite(canvas:CanvasDetail):Promise<CanvasDetail>{
+  if(!canvas.taskId||canvas.isTemplate||activeRuns.has(canvas.id)||canvas.runState?.status==='running')return canvas;
+  const graph=structuredClone({nodes:canvas.nodes,edges:canvas.edges});
+  if(!await autoConnectWebsite(graph,canvas.taskId,canvas.profileId).catch(()=>false))return canvas;
+  const current=await getCanvasRepo(canvas.id);
+  if(!current||current.profileId!==getActiveProfileId())throw Error('工作空间已切换');
+  if(current.updatedAt!==canvas.updatedAt||current.taskId!==canvas.taskId||activeRuns.has(canvas.id))return current;
+  return updateCanvasRepo(canvas.id,graph);
+}
+
 const dispatching = new Set<string>();
 export async function dispatchAndRunCanvas(input: Parameters<typeof createProduction>[0]){
   if(!input.taskId||!input.reuseTask)return createProduction(input);
@@ -1182,7 +1205,7 @@ export async function dispatchAndRunCanvas(input: Parameters<typeof createProduc
     const current=(await listCanvasesRepo({taskId})).filter(c=>!c.isTemplate&&c.profileId===profileId&&c.taskId===taskId).sort((a,b)=>b.updatedAt-a.updatedAt)[0];
     if(current){
       const canvas=await getCanvasRepo(current.id);
-      if(canvas&&canvas.profileId===profileId&&canvas.taskId===taskId)return {canvas,plan:null,runState:canvas.runState??DEFAULT_CANVAS_RUN_STATE};
+      if(canvas&&canvas.profileId===profileId&&canvas.taskId===taskId)return {canvas:await connectExistingWebsite(canvas),plan:null,runState:canvas.runState??DEFAULT_CANVAS_RUN_STATE};
       throw Error('请刷新后重新打开任务');
     }
     return await createProduction(input,profileId);
@@ -1224,7 +1247,14 @@ async function createProduction(input: {
           continuityChain: Boolean(input.continuityChain),
         });
 
-  if(profileId&&input.websiteImageId){
+  if(input.taskId&&boundTask&&input.websiteImageId!=='none'&&(!input.websiteImageId||input.websiteImageId==='auto')){
+    const owner=profileId??getActiveProfileId();
+    if(owner){
+      await autoConnectWebsite(graph,input.taskId,owner).catch(()=>false);
+      if(owner!==getActiveProfileId())throw Error('工作空间已切换，已取消建图');
+    }
+  }else if(profileId&&input.websiteImageId&&input.websiteImageId!=='none'){
+
     const asset=(await listAssets('real')).find(a=>a.id===input.websiteImageId&&a.profileId===profileId&&a.id.startsWith('web_')&&a.type==='image'&&a.tags.includes('官网素材'));
     if(!asset?.filePath)throw Error('官网参考图已失效，请重新选择');
     const path=await checkedAssetPath(join(app.getPath('userData'),'assets',profileId),asset.filePath,'media');
@@ -1233,6 +1263,9 @@ async function createProduction(input: {
     if(!roots.length)throw Error('当前方案没有可连接的生图节点');
     graph.nodes.push({id,type:'AssetCard',position:{x:-360,y:110},data:{websiteReference:true,ref_type:'asset',ref_id:asset.id,snapshot:{name:asset.title,media_url:path,thumbnail_url:path}}});
     for(const n of roots)graph.edges.push({id:id+'_'+n.id,source:id,target:n.id,sourceHandle:'image',targetHandle:'ref_images',data:{portType:'image',role:'reference'}});
+  }
+  if(input.websiteImageId&&input.websiteImageId!=='auto'){
+    for(const n of graph.nodes)n.data.websiteMode='off';
   }
   if(profileId&&getActiveProfileId()!==profileId)throw Error('工作空间已切换，已取消建图');
   const canvas = await createCanvasRepo({

@@ -16,8 +16,8 @@ export default function WebsiteReference({value,onChange}:{value:string;onChange
  if(!items.length)return null;
  return <label className="block text-sm py-2">官网参考图
   <select className="mx-2 border rounded-lg p-1 bg-background max-w-full" value={value} onChange={e=>onChange(e.target.value)}>
-   <option value="">不引用</option>{items.map(i=><option key={i.id} value={i.id}>{i.title}</option>)}
+   <option value="">自动匹配任务与镜头</option><option value="none">不引用</option>{items.map(i=><option key={i.id} value={i.id}>{i.title}</option>)}
   </select>
-  {value&&<small>执行生图时会将所选图片交给生成服务。</small>}
+  {value!=='none'&&<small>执行时会将已连接的参考图交给生成服务。可在画布中断开连线。</small>}
  </label>
 }

@@ -1,3 +1,4 @@
+import { resolveVideoModel } from './video';
 import { describe, expect, it, vi } from "vitest";
 import {
   createMockVideoProvider,
@@ -134,8 +135,8 @@ describe("视频模型清单与参数校验(数据驱动,加模型只改清单)"
     expect(toVideoModelId(undefined)).toBeUndefined();
   });
 
-  it("videoModelOf 对未知 id 回落第一条(不抛:调用方已经过白名单)", () => {
-    expect(videoModelOf("不存在的模型" as never).id).toBe(VIDEO_MODELS[0]!.id);
+  it("videoModelOf 对未知 id 回落默认模型(不抛:调用方已经过白名单)", () => {
+    expect(videoModelOf("不存在的模型" as never).id).toBe(VIDEO_MODEL_DEFAULT);
   });
 });
 
@@ -147,4 +148,14 @@ describe("createVideoProvider(注册表)", () => {
   it("未知 name → 回落 mock(真 provider 在宿主主进程里装配,不在这里)", () => {
     expect(createVideoProvider("byok-not-yet-implemented").name).toBe("mock");
   });
+});
+
+it('defaults unconfigured video nodes to H3 Lite and preserves explicit choices', () => {
+  for (const id of [undefined, '', 'default', 'MiniMax-H3-Lite']) {
+    expect(resolveVideoModel(id)).toBe('MiniMax-H3-Lite');
+    expect(videoResolutions(resolveVideoModel(id))[0]).toBe('480P');
+  }
+  for (const id of ['MiniMax-H3','MiniMax-H3-Max','MiniMax-H3-Highspeed','wan3.0-video','MiniMax-Hailuo-2.3']) {
+    expect(resolveVideoModel(id)).toBe(id);
+  }
 });

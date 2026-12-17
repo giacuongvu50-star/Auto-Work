@@ -55,7 +55,7 @@ export async function renderPresenterVideo(options: {
       writeFileSync(join(dir, `audio-${i}.mp3`), speech.audio);
       const clip = await createMinimaxVideoProvider(options.apiKey, {
         referenceImageUrl: imageUrl, referenceAudioUrl: `data:audio/mp3;base64,${speech.audio.toString("base64")}`,
-      }).generate({ modelId: "MiniMax-H3", resolution: options.quality === "ultra" ? "2K" : "768P", duration: requestedDuration, ratio: portrait ? "9:16" : "16:9",
+      }).generate({ modelId: "MiniMax-H3-Lite", resolution: options.quality === "ultra" ? "768P" : "480P", duration: requestedDuration, ratio: portrait ? "9:16" : "16:9",
         prompt: `Single continuous medium close-up of the person in reference image 1 speaking directly to camera in Mandarin. Preserve the same face, clothing and studio in all shots. Natural eye contact, restrained gestures, subtle camera push-in. Generate the dialogue and visible lip movements together as native synchronized audiovisual output. Use reference audio 1 for the voice and delivery. Preserve the complete spoken line; no extra words, background music or sound effects. Exact dialogue: “${scene.narration}”. No slides, no written text, no subtitles, no animal characters.`,
         onProgress: p => options.onProgress(`人物口播 ${i + 1} / ${plan.scenes.length}：${p.status === "queued" ? "排队" : "生成中"}，已等 ${Math.round(p.elapsedMs / 1000)} 秒`),
       });

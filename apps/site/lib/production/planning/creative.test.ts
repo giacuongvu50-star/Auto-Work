@@ -232,3 +232,8 @@ describe.skipIf(!isPgAvailable())('private professional workflow, PostgreSQL wit
   await reviewTick(d);expect(d.execute).toHaveBeenCalledTimes(1);
  });
 });
+
+it('sends H3 Lite at 480P for a video without an explicit model',async()=>{
+  const payload=await compileProductionPayload({brief:{...brief,modelId:undefined},script,reference:null,referenceVideo:null});
+  expect(payload.shots[0]).toMatchObject({path:'/v2/video_generation',body:{model:'MiniMax-H3-Lite',resolution:'480P'}});
+});

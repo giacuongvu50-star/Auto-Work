@@ -36,11 +36,13 @@ export default function TaskProduction({task,body,open,disabled}:{task:PlanTask;
    }catch(e){say(String(e))}finally{work(false)}
  }
  const r=canvas?.runState;
+ const refs=canvas?.nodes?.filter(n=>n.data.websiteReference&&canvas.edges.some(e=>e.source===n.id)).map(n=>n.data.snapshot?.name)??[];
  const running=r?.status==='running';
  return <section className="rounded-xl border p-4 space-y-3 text-sm">
  <strong>{canvas?.name||('任务画布 · '+(defaults.mode==='video'?'视频分镜':'图文套图'))}</strong>
  <p>{canvas?(r?.label||'草稿已就绪'):(defaults.aspectRatio+' · '+defaults.shotCount+(defaults.mode==='video'?' 镜':' 张')+' · 按任务和已保存文案编排。建草稿可能调用文字模型，不生成图片或视频。')}</p>
  {!!r?.totalCount&&<p>已完成 {r.completedCount} / {r.totalCount}　失败 {r.failedCount}</p>}
+ {refs.length>0&&<p>官网参考图 · {refs.join('、')}。在画布中可查看或断开连线，已有成片保持不变。</p>}
  {!canvas&&<WebsiteReference value={reference} onChange={select}/>}
  {error&&<p role="alert">{error}</p>}
  {confirm&&<p>将执行未完成的节点，可能产生模型费用。引用的素材会发送至生成服务。完成后请进入画布检查并送审。</p>}

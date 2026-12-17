@@ -78,12 +78,12 @@ async function collect(profileId:string,url:string):Promise<Scan> {
     const items:Candidate[]=[];
     const add=(item:Candidate)=>{if(!items.some(a=>a.id===item.id))items.push(item)};
     const text=(title:string,description:string)=>{if(description.trim())add({id:hash(description),title,type:'text',description,source:root.url})};
-    const image=async(title:string,source:string,bytes:Buffer)=>{
+    const image=async(title:string,source:string,bytes:Buffer,description?:string)=>{
       if(!mediaExtension(bytes,'image'))return;
       const pic=sharp(bytes,{limitInputPixels:24000000}).rotate();
       const result=await pic.resize(2200,2200,{fit:'inside',withoutEnlargement:true}).png().toBuffer();
       const thumb=await sharp(result).resize(280,160,{fit:'inside'}).png().toBuffer();
-      if(result.length<=12*1024*1024)add({title,source,id:hash(result),type:'image',ext:'.png',bytes:result,preview:'data:image/png;base64,'+thumb.toString('base64')});
+      if(result.length<=12*1024*1024)add({title,source,description,id:hash(result),type:'image',ext:'.png',bytes:result,preview:'data:image/png;base64,'+thumb.toString('base64')});
     };
     text('官网产品介绍',page.text.trim());
     text('官网界面配色',page.colors.map(c=>'#'+(c.match(/\d+/g)??[]).map(n=>Number(n).toString(16).padStart(2,'0')).join('')).join('  '));
@@ -92,8 +92,11 @@ async function collect(profileId:string,url:string):Promise<Scan> {
         if(i && page.height<y+300)break;
         await wc.executeJavaScript('window.scrollTo(0,'+y+')');
         await new Promise(r=>setTimeout(r,170));
+        const caption=await wc.executeJavaScript(`[...document.querySelectorAll('h1,h2,h3,p,button,li')].filter(e=>{
+          const r=e.getBoundingClientRect();return r.width>0&&r.height>0&&r.top<innerHeight&&r.bottom>0
+        }).map(e=>e.innerText).join(' ').slice(0,500)`);
         const shot=await wc.capturePage();
-        if(!shot.isEmpty())await image(i?'官网场景截图 '+i:'官网首页截图',root.url,shot.toPNG());
+        if(!shot.isEmpty())await image(i?'官网场景截图 '+i:'官网首页截图',root.url,shot.toPNG(),caption);
       }
     }
     await Promise.all(page.pics.map(async ([src,label])=>{
@@ -122,7 +125,7 @@ async function collect(profileId:string,url:string):Promise<Scan> {
 function alreadySaved(saved:Asset[],id:string,item:Pick<Candidate,'id'|'title'|'source'>){
   return saved.some(a=>a.profileId===id && (a.tags.includes('site-id:'+item.id) ||
     (a.tags.includes('官网素材') && /^官网(首页截图|场景截图 [12])$/.test(item.title)
-      && a.title===item.title && a.body==='来源 '+item.source)));
+      && a.title===item.title && a.body?.split('\n').at(-1)==='来源 '+item.source)));
 }
 
 

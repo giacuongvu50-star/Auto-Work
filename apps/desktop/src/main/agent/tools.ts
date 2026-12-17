@@ -1352,7 +1352,7 @@ export async function executeTool(
           snapshot: { name: `${title} · 视频` },
           params: {
             prompt: videoPrompt,
-            model: existingVideos[0]?.data?.params?.model || "MiniMax-H3",
+            model: existingVideos[0]?.data?.params?.model || "default",
             duration_seconds: durationSeconds,
             aspect_ratio: aspectRatio,
           },

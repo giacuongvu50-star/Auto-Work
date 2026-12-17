@@ -28,7 +28,7 @@ it.each(["standard", "ultra"] as const)("%s 质量真实编码人物、案例图
   // 不同平台 FFmpeg 的 AAC 封装可能补齐音频帧，不能假定容器恰好 4 秒。
   expect(result.durationSec).toBeGreaterThanOrEqual(12);
   expect(result.durationSec).toBeLessThanOrEqual(12.24);
-  expect(fixture.generate.mock.calls[0][1]).toEqual(expect.objectContaining({resolution: quality === "ultra" ? "2K" : "768P"}));
+  expect(fixture.generate.mock.calls[0][1]).toEqual(expect.objectContaining({modelId:"MiniMax-H3-Lite", resolution: quality === "ultra" ? "768P" : "480P"}));
   expect(readFileSync(result.filePath).length).toBeGreaterThan(1000);
   const subtitleTimes = [...readFileSync(join(dir, "subtitles.srt"), "utf8").matchAll(/(\d\d):(\d\d):(\d\d),(\d{3})/g)]
     .map(([,h,m,s,ms]) => Number(h)*3600+Number(m)*60+Number(s)+Number(ms)/1000);

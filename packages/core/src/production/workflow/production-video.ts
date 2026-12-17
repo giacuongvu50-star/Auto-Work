@@ -84,11 +84,11 @@ export function parseProductionBrief(input:unknown):ProductionBrief {
   if(v.modelId!==undefined&&!['MiniMax-H3','MiniMax-H3-Lite','wan3.0-video'].includes(v.modelId))throw Error('不支持的视频模型');
   if(v.workflow!==undefined&&v.workflow!=='studio')throw Error('不支持的制作流程');
   if(v.scriptType!==undefined&&(v.workflow!=='studio'||!['story','demo'].includes(v.scriptType)))throw Error('请选择有效的剧本类型');
-  const modelId=v.modelId??(v.workflow==='studio'?'MiniMax-H3-Lite':undefined);
+  const modelId=v.modelId??'MiniMax-H3-Lite';
   const style=v.style??(v.workflow==='studio'?productionStyles[0]:undefined);
   if(style!==undefined&&!productionStyles.includes(style))throw Error('请选择有效的视频风格');
   const resolution=v.resolution??(v.workflow==='studio'?videoResolutions(modelId)[0]:undefined);
-  if(resolution!==undefined&&!isVideoResolutionValid(modelId??'MiniMax-H3',resolution))throw Error('当前模型不支持所选分辨率');
+  if(resolution!==undefined&&!isVideoResolutionValid(modelId??'MiniMax-H3-Lite',resolution))throw Error('当前模型不支持所选分辨率');
   const duration=number(v.duration,4,120);if(!Number.isInteger(duration))throw Error('视频时长须为整秒');
   {
     const latest=String((Array.isArray(v.revisions)?v.revisions.at(-1):undefined)??v.intent??'');
@@ -221,7 +221,7 @@ export async function planProductionVideo(provider:LLMProvider,brief:ProductionB
   for(let attempt=0;attempt<2;attempt++){
     const repairBaseline=previousCandidate;
     if(previousCandidate)await options.checkpoint?.({candidate:previousCandidate,issue,stage:'repairing'});
-    const response=iteration++===0&&options.initialCandidate&&!resumeRepair?{content:options.initialCandidate,finishReason:'stop'}:await provider.complete({tier:'pro',reasoningEffort:options.planningEffort??'off',temperature:0,maxTokens:writingBudget,signal,messages:[{role:'system',content:PRODUCTION_SCRIPT_SYSTEM+'\n'+VIDEO_CREATION_METHOD+'\n'+PRODUCTION_DIRECTING_RULES+(!reference?'\n'+ORIGINAL_VIDEO_MARKETING_RULES:'')+'\n'+(options.editorialOnly?'产出通用剪辑分镜。按观众需要看见的信息和表演节拍分镜。对话写明朝向、双方可见反应和切点。跨镜承接写清位置与道具。只输出中文分镜事实，省略render。':adaptationInstructions(brief.modelId??'MiniMax-H3')+`understanding与continuity各用一两句；其他字段只写该字段的事实，不重复背景或解释推理。按叙事所需分镜，不为填满maxShots而拆镜。\n本次执行器要求每镜至少${minShotDuration}秒、至多15秒；严格遵守constraints。`)},{role:'user',content:JSON.stringify({brief,development:options.development,reference,constraints,previousCandidate,repair:issue||undefined})}]});
+    const response=iteration++===0&&options.initialCandidate&&!resumeRepair?{content:options.initialCandidate,finishReason:'stop'}:await provider.complete({tier:'pro',reasoningEffort:options.planningEffort??'off',temperature:0,maxTokens:writingBudget,signal,messages:[{role:'system',content:PRODUCTION_SCRIPT_SYSTEM+'\n'+VIDEO_CREATION_METHOD+'\n'+PRODUCTION_DIRECTING_RULES+(!reference?'\n'+ORIGINAL_VIDEO_MARKETING_RULES:'')+'\n'+(options.editorialOnly?'产出通用剪辑分镜。按观众需要看见的信息和表演节拍分镜。对话写明朝向、双方可见反应和切点。跨镜承接写清位置与道具。只输出中文分镜事实，省略render。':adaptationInstructions(brief.modelId??'MiniMax-H3-Lite')+`understanding与continuity各用一两句；其他字段只写该字段的事实，不重复背景或解释推理。按叙事所需分镜，不为填满maxShots而拆镜。\n本次执行器要求每镜至少${minShotDuration}秒、至多15秒；严格遵守constraints。`)},{role:'user',content:JSON.stringify({brief,development:options.development,reference,constraints,previousCandidate,repair:issue||undefined})}]});
     if(response.finishReason==='length'){
       writingBudget=16000;
       issue='专业脚本未完整返回；已保留上一份完整草稿，可继续整理';
@@ -358,7 +358,7 @@ function adaptationInstructions(modelId:NonNullable<ProductionBrief['modelId']>)
 }
 /** Bind only execution wording to existing IDs. Review the serialized prompts against the locked board. */
 export async function adaptProductionBoard(provider:LLMProvider,brief:ProductionBrief,board:ProductionScript,reference:ReferenceEvidence|null,development?:ProductionDevelopment,signal?:AbortSignal,lockedAfterOpening?:ProductionScript,h3Plan?:H3ShootingPlan):Promise<ProductionScript>{
-  const modelId=brief.modelId??'MiniMax-H3';
+  const modelId=brief.modelId??'MiniMax-H3-Lite';
   const system='根据已定稿的通用分镜细化执行提示。只返回 {"shots":[{"id":"原镜号","render":{...}}]}。逐镜保留原稿中的动作顺序、人物关系、视线和剪接。'+adaptationInstructions(modelId)+(h3Plan?' 先按h3Plan的镜内可用秒数安排动作与原声，再写render。逐句体现说话对象、听者可见反应和交接先后。生成段比剪入段长时，全部动作对白在keepSeconds内结束，余段保持落幅。local-card只描述已定读屏画面及原声，文字由后期合成。':'');
   let issue='';
   for(let attempt=0;attempt<2;attempt++){

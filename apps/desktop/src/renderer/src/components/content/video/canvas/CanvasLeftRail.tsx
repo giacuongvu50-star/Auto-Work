@@ -233,7 +233,7 @@ export function CanvasLeftRail({
       canvasStore.showToast(`已将预设「${preset.title}」添加为提示词卡`, 'success');
     } else if (preset.targetKind === 'video') {
       onAddNode('VideoGenNode', `视频 · ${preset.title}`, {
-        params: { prompt: preset.prompt, model: 'MiniMax-H3', duration_seconds: 6, aspect_ratio: '9:16' },
+        params: { prompt: preset.prompt, model: 'default', duration_seconds: 6, aspect_ratio: '9:16' },
         versions: [],
       });
       canvasStore.showToast(`已套用「${preset.title}」新建生视频节点`, 'success');
@@ -286,7 +286,7 @@ export function CanvasLeftRail({
             disabled: false,
             action: () => {
               onAddNode('VideoGenNode', '生视频节点', {
-                params: { prompt: '', model: 'MiniMax-H3', duration_seconds: 6, aspect_ratio: '9:16' },
+                params: { prompt: '', model: 'default', duration_seconds: 6, aspect_ratio: '9:16' },
                 versions: [],
               });
               setActiveTab(null);
@@ -1031,7 +1031,7 @@ export function CanvasLeftRail({
                   iconCls: 'text-rose-500',
                   onClick: () => {
                     onAddNode('VideoGenNode', '生视频节点', {
-                      params: { prompt: '', model: 'MiniMax-H3', duration_seconds: 6, aspect_ratio: '9:16' },
+                      params: { prompt: '', model: 'default', duration_seconds: 6, aspect_ratio: '9:16' },
                       versions: [],
                     });
                     setActiveTab(null);

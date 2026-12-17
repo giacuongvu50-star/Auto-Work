@@ -1152,7 +1152,7 @@ function CanvasWorkspaceInner({ canvasId, onBack, onNavigateReview, onOpenSettin
                     type="button"
                     onClick={() =>
                       addSimpleNode('VideoGenNode', '生视频节点', {
-                        params: { prompt: '', model: 'MiniMax-H3', duration_seconds: 6, aspect_ratio: '9:16' },
+                        params: { prompt: '', model: 'default', duration_seconds: 6, aspect_ratio: '9:16' },
                         versions: [],
                       })
                     }
@@ -1493,7 +1493,7 @@ function CanvasWorkspaceInner({ canvasId, onBack, onNavigateReview, onOpenSettin
               });
             } else {
               addSimpleNode('VideoGenNode', '生视频节点', {
-                params: { prompt: '', model: 'MiniMax-H3', duration_seconds: 6, aspect_ratio: '9:16' },
+                params: { prompt: '', model: 'default', duration_seconds: 6, aspect_ratio: '9:16' },
                 versions: [],
               });
             }

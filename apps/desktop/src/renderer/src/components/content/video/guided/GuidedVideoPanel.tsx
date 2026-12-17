@@ -133,7 +133,7 @@ function LegacyVideoJourney({ task, onGenerated, onOpenTask, onPreparedMaterials
     }
 
     if (next) {
-      setPlan(next.plan); setJudgments(next.judgments ?? []); setReview(next.review); setStale(next.stale); setFinished(next.finished ?? ''); const current = next.jobs.at(-1); setJob(current); if(restore&&current)setVideoModel(current.pages[0]?.input?.modelId==='wan3.0-video'?'wan3.0-video':current.pages[0]?.input?.modelId==='MiniMax-H3-Lite'?'MiniMax-H3-Lite':'MiniMax-H3');
+      setPlan(next.plan); setJudgments(next.judgments ?? []); setReview(next.review); setStale(next.stale); setFinished(next.finished ?? ''); const current = next.jobs.at(-1); setJob(current); if(restore&&current)setVideoModel(current.pages[0]?.input?.modelId==='wan3.0-video'?'wan3.0-video':current.pages[0]?.input?.modelId==='MiniMax-H3'?'MiniMax-H3':'MiniMax-H3-Lite');
       if (restore && next.productionTrials?.length) { setStep('trial'); if(next.plan)setPreference(next.plan.preference); }
       else if (restore && next.plan) { setPreference(next.plan.preference); setStep(next.stale ? 'preference' : current ? 'trial' : 'plan'); }
       else if (restore) setStep(inherited.length === 1 || next.workspace?.referenceId && inherited.some(r=>r.id===next.workspace?.referenceId) ? 'preference' : 'reference');
@@ -144,7 +144,7 @@ function LegacyVideoJourney({ task, onGenerated, onOpenTask, onPreparedMaterials
   useEffect(() => { alive.current = true; void load(true).catch(e => { if (alive.current) { setError(referenceError(e)); setLoaded(true); } }); return () => { alive.current = false; }; },[]);
   useEffect(() => {
     if (!guidance) return;
-    const refresh = () => void window.gravity.guidedVideo.state(task.id).then(next => { if(alive.current)setProgress(next.progress ?? ''); if (alive.current && !lock.current) { setProductionTrials(next.productionTrials??[]); setJudgments(next.judgments ?? []); setReview(next.review); setProgress(next.progress ?? ''); setJob(next.jobs.filter(j=>(j.pages[0]?.input?.modelId??'MiniMax-H3')===videoModel).at(-1)); setStale(next.stale); setFinished(next.finished ?? ''); } }).catch(e => { if (alive.current) setError(referenceError(e)); });
+    const refresh = () => void window.gravity.guidedVideo.state(task.id).then(next => { if(alive.current)setProgress(next.progress ?? ''); if (alive.current && !lock.current) { setProductionTrials(next.productionTrials??[]); setJudgments(next.judgments ?? []); setReview(next.review); setProgress(next.progress ?? ''); setJob(next.jobs.filter(j=>(j.pages[0]?.input?.modelId??'MiniMax-H3-Lite')===videoModel).at(-1)); setStale(next.stale); setFinished(next.finished ?? ''); } }).catch(e => { if (alive.current) setError(referenceError(e)); });
     const timer = setInterval(refresh,2500); return () => clearInterval(timer);
   },[guidance,task.id,videoModel]);
   useEffect(() => { heading.current?.focus(); },[step,referenceId,plan?.id,sample?.result?.filePath]);

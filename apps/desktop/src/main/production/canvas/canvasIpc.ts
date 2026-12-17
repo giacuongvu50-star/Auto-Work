@@ -9,6 +9,7 @@ import {
   cancelCanvasReelExportAction,
   deliverCanvasFinalCutToReview,
   dispatchAndRunCanvas,
+  connectExistingWebsite,
   draftCanvasDirectorPlan,
   exportCanvasReelAction,
   extractCanvasClipFilmstripAction,
@@ -75,12 +76,12 @@ export function registerCanvasIpc(): void {
     runSessionWork(async () => {
       const canvas = await getCanvasRepo(id);
       if (!canvas) throw new Error('画布不存在');
-      return healStaleCanvasState(canvas);
+      return connectExistingWebsite(await healStaleCanvasState(canvas));
     })
   );
 
   secureHandle('canvas:create', (_e, input?: CreateCanvasRepoInput) =>
-    runSessionWork(() => createCanvasRepo(input))
+    runSessionWork(() => createCanvasRepo(input).then(connectExistingWebsite))
   );
 
   secureHandle('canvas:update', (_e, id: string, patch: UpdateCanvasRepoPatch) =>
@@ -98,7 +99,7 @@ export function registerCanvasIpc(): void {
   secureHandle(
     'canvas:from-template',
     (_e, templateId: string, opts?: { taskId?: string | null; name?: string }) =>
-      runSessionWork(() => instantiateCanvasFromTemplateRepo(templateId, opts))
+      runSessionWork(() => instantiateCanvasFromTemplateRepo(templateId, opts).then(connectExistingWebsite))
   );
 
   secureHandle('canvas:delete', (_e, id: string) =>

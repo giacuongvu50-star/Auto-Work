@@ -155,12 +155,16 @@ for (const id of ["MiniMax-H3-Highspeed", "MiniMax-H3-Max"] as const) {
 
 VIDEO_MODELS.push({id:'wan3.0-video',displayName:'Wan 3.0 · UniRouter',note:'原生音画生成，2–30 秒；通过 UniRouter 调用。参考视频镜头最长 15 秒。',presets:[{resolution:'720P',durations:{min:2,max:30}},{resolution:'480P',durations:{min:2,max:30}},{resolution:'1080P',durations:{min:2,max:30}}]});
 
-export const VIDEO_MODEL_DEFAULT: VideoModelId = "MiniMax-H3-Lite";
+export const VIDEO_MODEL_DEFAULT = "MiniMax-H3-Lite";
 /** 新视频默认使用 H3 Lite 快速预览档。 */
 export const VIDEO_DEFAULT_RESOLUTION: VideoResolution = "480P";
 
+export function resolveVideoModel(id?: string): VideoModelId {
+  return toVideoModelId(id) ?? VIDEO_MODEL_DEFAULT;
+}
+
 export function videoModelOf(id: VideoModelId): VideoModelInfo {
-  return VIDEO_MODELS.find((m) => m.id === id) ?? VIDEO_MODELS[0]!;
+  return VIDEO_MODELS.find((m) => m.id === id) ?? VIDEO_MODELS.find(m => m.id === VIDEO_MODEL_DEFAULT)!;
 }
 
 /** 白名单:把外部传进来的字符串收成 `VideoModelId`,不认识给 undefined(调用方据此报错) */

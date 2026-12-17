@@ -709,7 +709,7 @@ export function applyCanvasAgentActionsToGraph(
                     snapshot: { name: action.name },
                     params: {
                       prompt: action.prompt ?? action.text ?? '',
-                      model: 'MiniMax-H3',
+                      model: 'default',
                       aspect_ratio: action.aspectRatio || '9:16',
                       duration_seconds: action.durationSeconds ?? 6,
                     },

@@ -220,7 +220,7 @@ describe('Gravity LibTV 风格三栏工作台与悬浮创作栏', () => {
     expect(onAddNode).toHaveBeenCalledWith(
       'VideoGenNode',
       expect.stringContaining('视频 ·'),
-      expect.objectContaining({ params: expect.objectContaining({ model: 'MiniMax-H3' }) })
+      expect.objectContaining({ params: expect.objectContaining({ model: 'default' }) })
     );
 
     // 打开「资产库」加载真实 window.gravity.assets.page 数据并支持点击上画布

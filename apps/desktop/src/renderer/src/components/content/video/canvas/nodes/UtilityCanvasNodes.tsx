@@ -90,7 +90,7 @@ export function PromptNode({ id, data, selected }: NodeProps) {
             position: { x: baseX, y: baseY },
             data: {
               snapshot: { name: `${cardData.snapshot?.name || '提示词'} · 视频` },
-              params: { prompt: textVal, model: 'MiniMax-H3', duration_seconds: 6, aspect_ratio: '9:16' },
+              params: { prompt: textVal, model: 'default', duration_seconds: 6, aspect_ratio: '9:16' },
               versions: [],
             },
           };
@@ -372,7 +372,7 @@ export function AssetCardNode({ id, data, selected, type }: NodeProps) {
             position: { x: baseX, y: baseY },
             data: {
               snapshot: { name: `${cardData.snapshot?.name || '参考图'} · 图生视频` },
-              params: { prompt: '', model: 'MiniMax-H3', duration_seconds: 6, aspect_ratio: '9:16' },
+              params: { prompt: '', model: 'default', duration_seconds: 6, aspect_ratio: '9:16' },
               versions: [],
             },
           };

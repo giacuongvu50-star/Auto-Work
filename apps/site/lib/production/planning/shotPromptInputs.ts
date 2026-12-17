@@ -39,7 +39,7 @@ export function attachContinuityInputs(spec:MediaSpec,frames:ContinuityFrame[],c
  let prompt=wan?body.input.prompt:text?.text;
  if(typeof prompt!=='string')throw Error('SHOT_PROMPT_MISSING');
  if(context?.script.shots[context.index]?.render){
-  if((context.brief.modelId??'MiniMax-H3')!==model)throw Error('CONTINUITY_MODEL_MISMATCH');
+  if((context.brief.modelId??'MiniMax-H3-Lite')!==model)throw Error('CONTINUITY_MODEL_MISMATCH');
   prompt=productionShotPrompt(context.brief,context.script,context.index,bindings);
   const shot=context.script.shots[context.index];
   if(model==='MiniMax-H3')prompt+=h3TimingNote(Number(body.duration),shot.end-shot.start);

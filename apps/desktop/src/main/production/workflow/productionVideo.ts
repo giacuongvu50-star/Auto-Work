@@ -220,7 +220,7 @@ export function registerProductionVideoIpc() {
     const hasContinuous = plan.script.shots.some((s, idx) => idx > 0 && s.transition?.kind === 'continuous');
     const graph = buildGraphFromDirectorPlan(directorPlan, { x: 80, y: 110 }, {
       aspectRatio: plan.brief.ratio || '9:16',
-      videoModel: plan.brief.modelId || 'MiniMax-H3',
+      videoModel: plan.brief.modelId || 'MiniMax-H3-Lite',
       continuityChain: hasContinuous,
     });
     const created = await createCanvasRepo({

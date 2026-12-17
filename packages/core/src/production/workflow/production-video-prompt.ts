@@ -16,7 +16,7 @@ export interface ShotRenderPrompt {
 export type VideoReferenceBinding={type:'image'|'video';index:number;purpose:'source'|'art-direction'|'identity'|'previous-end'|'action-match'|'next-start'};
 export function parseShotRenderPrompt(value:unknown,modelId:ProductionBrief['modelId']):ShotRenderPrompt {
   const v=value as ShotRenderPrompt;
-  if(!v||v.version!==VIDEO_PROMPT_VERSION||v.modelId!==(modelId??'MiniMax-H3'))throw Error('镜头提示词版本或目标模型不一致');
+  if(!v||v.version!==VIDEO_PROMPT_VERSION||v.modelId!==(modelId??'MiniMax-H3-Lite'))throw Error('镜头提示词版本或目标模型不一致');
   for(const key of ['visual','ambience','music'] as const){
     if(typeof v[key]!=='string'||v[key].length>(key==='visual'?4200:800)||key==='visual'&&!v[key].trim())throw Error('镜头模型提示词缺失或过长');
   }

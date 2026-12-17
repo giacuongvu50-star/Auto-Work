@@ -15,6 +15,7 @@ import {
   getActiveNodeVersion,
   PORT_COLORS,
   VIDEO_MODELS,
+  resolveVideoModel,
   type CanvasNodeData,
 } from '@gravity/core';
 import {
@@ -545,7 +546,7 @@ export function VideoGenNode({ id, data, selected }: NodeProps) {
               <div className="flex min-w-0 flex-1 items-center gap-1.5">
                 <select
                   aria-label="视频模型"
-                  value={params.model || VIDEO_MODELS[0]?.id || 'MiniMax-H3'}
+                  value={resolveVideoModel(params.model)}
                   onChange={(e) => updateParam({ model: e.target.value })}
                   className="gravity-canvas-field min-w-0 flex-1 px-2 py-1 text-[11px]"
                 >

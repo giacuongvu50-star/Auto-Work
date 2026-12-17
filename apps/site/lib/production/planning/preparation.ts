@@ -49,7 +49,8 @@ export function preparationView(row:Preparation) {
 export async function compileProductionPayload(packet:PreparationPacket,clip=analysisMediaData):Promise<ProductionPayload> {
   if(!packet.script)throw Error('SCRIPT_REQUIRED');
   const {brief,reference,script,referenceVideo}=packet;
-  if(packet.executor && ((brief.modelId??'MiniMax-H3')!=='MiniMax-H3'||!packet.h3Plan&&script.shots.some(s=>s.end-s.start<5)))throw Error('CLOUD_H3_FORMAT_UNSUPPORTED');
+  const modelId=brief.modelId??'MiniMax-H3-Lite';
+  if(packet.executor && (modelId!=='MiniMax-H3'||!packet.h3Plan&&script.shots.some(s=>s.end-s.start<5)))throw Error('CLOUD_H3_FORMAT_UNSUPPORTED');
   const shots:ProductionPayload['shots']=[];
   for(const [index,shot] of script.shots.entries()){
     const identity=index===0?(packet.artImage??packet.identityImage):undefined;
@@ -65,7 +66,7 @@ export async function compileProductionPayload(packet:PreparationPacket,clip=ana
       shots.push({path:WAN_CREATE_PATH,body:{model:'wan3.0-video',input:{prompt,media:content.filter(c=>c.type==='video_url'||c.type==='image_url').map(c=>({type:c.type==='image_url'?'reference_image':'reference_video',url:((c.image_url??c.video_url) as {url:string}).url}))},parameters:{resolution:brief.resolution??'720P',ratio:brief.ratio,duration:shot.end-shot.start,audio:brief.audio==='native'}}});
       continue;
     }
-    shots.push({path:'/v2/video_generation',body:{model:brief.modelId??'MiniMax-H3',resolution:brief.resolution??(brief.modelId==='MiniMax-H3-Lite'?'480P':'768P'),ratio:brief.ratio,duration:packet.h3Plan?.[index].requestSeconds||shot.end-shot.start,content}});
+    shots.push({path:'/v2/video_generation',body:{model:modelId,resolution:brief.resolution??(modelId==='MiniMax-H3-Lite'?'480P':'768P'),ratio:brief.ratio,duration:packet.h3Plan?.[index].requestSeconds||shot.end-shot.start,content}});
   }
   return parsePayload('trial',{creativePacket:{source:'professional-workflow',...(packet.h3Plan?{h3Plan:packet.h3Plan}:{}),...(packet.artImage?{openingArtReference:true}:{}),intent:brief.intent,scriptVersion:script.version,requiresAudio:brief.audio==='native',brief,reference,referenceVideo,script,...(packet.development?{development:packet.development}:{}),...(packet.executor?{videoExecutor:packet.executor,executorConfig:packet.executorConfig}:{}),...(packet.referenceSource?{referenceSource:packet.referenceSource}:{})},shots});
 }
