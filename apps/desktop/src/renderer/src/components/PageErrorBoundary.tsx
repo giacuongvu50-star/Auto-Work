@@ -34,7 +34,15 @@ export class PageErrorBoundary extends Component<PageErrorBoundaryProps, PageErr
     }
   }
 
+  private missingModule() {
+    return /Failed to fetch dynamically imported module|Importing a module script failed|Loading chunk .+ failed/i.test(this.state.error?.message ?? "");
+  }
+
   private handleRetry = () => {
+    if (this.missingModule()) {
+      window.location.reload();
+      return;
+    }
     this.setState({ error: null, copied: false });
   };
 
@@ -68,7 +76,7 @@ export class PageErrorBoundary extends Component<PageErrorBoundaryProps, PageErr
             <div className="min-w-0 flex-1">
               <h2 className="text-sm font-semibold text-foreground">{scope}暂时遇到异常</h2>
               <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-                其他功能与本地数据均不受影响。你可以重新加载该视图，或返回上级页面继续操作。
+                {this.missingModule() ? "页面资源已更新或缺失。请先保存其他页面的修改，再刷新整个客户端。若仍无法打开，请从托盘退出后重新启动。" : "你可以重新加载该视图，或返回上级页面继续操作。"}
               </p>
             </div>
           </div>
@@ -82,7 +90,7 @@ export class PageErrorBoundary extends Component<PageErrorBoundaryProps, PageErr
               className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-3.5 py-2 text-xs font-medium text-primary-foreground shadow-xs hover:opacity-90"
             >
               <RotateCcw className="h-3.5 w-3.5" />
-              重新加载
+              {this.missingModule() ? "刷新客户端" : "重新加载"}
             </button>
             {this.props.onGoHome && (
               <button

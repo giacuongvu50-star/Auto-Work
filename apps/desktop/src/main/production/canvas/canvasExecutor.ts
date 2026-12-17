@@ -1,3 +1,4 @@
+import { canvasH3References } from './canvasH3References';
 import { randomUUID } from 'node:crypto';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { extname, join } from 'node:path';
@@ -473,12 +474,15 @@ async function executeVideoNode(
     const refSources = [upstream.firstFrameUrl, ...upstream.imageUrls].filter(
       (u): u is string => Boolean(u)
     );
-    const refDataUrls: string[] = [];
-    for (const src of refSources.slice(0, 3)) {
-      const dataUrl = await fileToDataUrl(src);
-      if (dataUrl) refDataUrls.push(dataUrl);
+    const refDataUrls = modelId === 'MiniMax-H3' ? await canvasH3References(refSources) : [];
+    if (modelId !== 'MiniMax-H3') {
+      for (const src of refSources.slice(0, 3)) {
+        const dataUrl = await fileToDataUrl(src);
+        if (dataUrl) refDataUrls.push(dataUrl);
+      }
     }
 
+    if (signal.aborted) return false;
     const result = await provider.generate({
       prompt,
       modelId,

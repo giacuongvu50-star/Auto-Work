@@ -60,7 +60,7 @@ export default defineConfig({
     plugins: [externalizeDepsPlugin()],
   },
   renderer: {
-    build: { minify: true },
+    build: { minify: true, ...(process.env.GRAVITY_KEEP_RENDERER_ASSETS === "1" ? { emptyOutDir: false } : {}) },
     plugins: [react(), tailwindcss(), ...analyzerPlugins, {
       name: "development-renderer-csp",
       apply: "serve",

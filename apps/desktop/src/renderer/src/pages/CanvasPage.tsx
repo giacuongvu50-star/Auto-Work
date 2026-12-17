@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   ArrowRight,
   Bookmark,
@@ -39,8 +39,7 @@ import { parseCanvasWorkflowImportJson } from '@/components/content/video/canvas
 import { fileUrl } from '@/lib/fileUrl';
 import { alertDialog, confirmDialog } from '@/lib/uiDialog';
 import { PageErrorBoundary } from '@/components/PageErrorBoundary';
-
-const CanvasWorkspace = lazy(() => import('@/components/content/video/canvas/CanvasWorkspace'));
+import CanvasWorkspace from '@/components/content/video/canvas/CanvasWorkspace';
 
 export interface CanvasTaskSeedRequest {
   taskId: string;
@@ -364,23 +363,14 @@ export default function CanvasPage({
           onGoHome={() => setActiveCanvasId(null)}
           homeLabel="返回画布列表"
         >
-          <Suspense
-            fallback={
-              <div className="gravity-canvas-root flex h-full min-h-0 flex-1 items-center justify-center text-sm text-[var(--gc-muted)]">
-                <Loader2 className="mr-2 h-4 w-4 animate-spin text-[var(--primary)]" />
-                正在加载创作画布…
-              </div>
-            }
-          >
-            <CanvasWorkspace
-              canvasId={activeCanvasId}
-              onBack={() => setActiveCanvasId(null)}
-              onNavigateReview={onNavigateReview}
-              onOpenSettings={onOpenSettings}
-              boundTask={matchedTask}
-              onOpenBoundTask={onOpenBoundTask}
-            />
-          </Suspense>
+          <CanvasWorkspace
+            canvasId={activeCanvasId}
+            onBack={() => setActiveCanvasId(null)}
+            onNavigateReview={onNavigateReview}
+            onOpenSettings={onOpenSettings}
+            boundTask={matchedTask}
+            onOpenBoundTask={onOpenBoundTask}
+          />
         </PageErrorBoundary>
       </div>
     );
