@@ -183,6 +183,7 @@
    ============================================================================ */
 :root[data-window-chrome="win32-frameless"] {
   --win-chrome-h: 56px;
+  --win-chrome-offset: 74px;
   --win-controls: 136px;
 }
 
@@ -334,13 +335,13 @@
   text-overflow: ellipsis;
 }
 :root[data-window-chrome] .gravity-app-shell.gravity-glass-workspace .gravity-chat-panel.gravity-chat-expanded {
-  top: var(--win-chrome-h);
+  top: var(--win-chrome-offset, var(--win-chrome-h));
 }
 :root[data-window-chrome] .gravity-canvas-caption {
-  top: 0;
+  top: 6px;
   height: var(--win-chrome-h);
-  right: max(0px, calc(var(--win-controls) - 20px));
-  gap: 40px;
+  right: calc(var(--win-controls) + 16px);
+  gap: 32px;
   -webkit-app-region: drag;
   pointer-events: auto;
 }

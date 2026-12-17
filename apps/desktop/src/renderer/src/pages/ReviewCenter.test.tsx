@@ -41,8 +41,8 @@ it("没有待审内容时指向发布日历继续制作", async () => {
   } });
   const onNavigate = vi.fn();
   render(<ReviewCenter onNavigate={onNavigate} />);
-  expect(await screen.findByText(/暂无待审内容/)).toBeTruthy();
-  fireEvent.click(screen.getByRole("button", { name: "发布日历" }));
+  expect(await screen.findByText(/当前没有待审内容/)).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", { name: "查看发布日历" }));
   expect(onNavigate).toHaveBeenCalledWith("calendar");
 });
 

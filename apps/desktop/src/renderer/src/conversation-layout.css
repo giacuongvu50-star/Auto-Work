@@ -81,12 +81,12 @@
   .gravity-chat-workspace .gravity-chat-context-column[data-open="true"] { display: flex; }
   .gravity-chat-workspace:has(.gravity-chat-expanded) > .chat-context-scrim {
     position: fixed;
-    inset: var(--win-chrome-h, 12px) 12px 12px;
+    inset: var(--win-chrome-offset, var(--win-chrome-h, 12px)) 12px 12px;
     z-index: 101;
   }
   .gravity-chat-workspace:has(.gravity-chat-expanded) > .gravity-chat-context-column {
     position: fixed;
-    inset: var(--win-chrome-h, 12px) 12px 12px auto;
+    inset: var(--win-chrome-offset, var(--win-chrome-h, 12px)) 12px 12px auto;
     z-index: 102;
   }
   .gravity-chat-context-column .chat-context-close { align-self: flex-end; }
