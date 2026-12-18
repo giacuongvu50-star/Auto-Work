@@ -253,7 +253,8 @@ function imagesReady(doc: Document, expected: number) {
   return state.count === expected && expected > 0 && !state.busy && !state.failed && !state.ambiguous;
 }
 
-export async function fillPublish(doc: Document, command: PublishCommand, files: File[], currentIdentity?: () => string | null) {
+export async function fillPublish(doc: Document, command: PublishCommand, files: File[],
+  currentIdentity?: () => string | null, mode: 'publish' | 'draft' = 'publish') {
   verifyPublishAccount(doc, command.expectedAccountId, currentIdentity);
   if (files.length !== command.images.length || files.length < 1) throw new Error("素材传输未完成");
   await waitPublishCondition(() => !!imageFileInput(editorDocument(doc)), 15_000, () => "图片上传入口未出现");
@@ -286,9 +287,13 @@ export async function fillPublish(doc: Document, command: PublishCommand, files:
   const editor = queryUnique<HTMLElement>(form, "editors");
   writeEditorText(editor, command.body);
   await new Promise(resolve => setTimeout(resolve, 500));
-  let buttonMessage = '等待发布按钮就绪';
+  let buttonMessage = mode === 'draft' ? '等待图文回读' : '等待发布按钮就绪';
   await waitPublishCondition(() => {
-    try { checkPublish(doc, command, currentIdentity); return true; }
+    try {
+      if (mode === 'draft') checkDraft(doc, command, currentIdentity);
+      else checkPublish(doc, command, currentIdentity);
+      return true;
+    }
     catch (error) {
       if (!(error instanceof PublishButtonNotReady || error instanceof ImagesNotReady)) throw error;
       buttonMessage = error.message; return false;
@@ -296,7 +301,7 @@ export async function fillPublish(doc: Document, command: PublishCommand, files:
   }, 30_000, () => buttonMessage);
 }
 
-export function checkPublish(doc: Document, command: PublishCommand, currentIdentity?: () => string | null) {
+export function checkDraft(doc: Document, command: PublishCommand, currentIdentity?: () => string | null) {
   verifyPublishAccount(doc, command.expectedAccountId, currentIdentity);
   const target = formDocument(doc);
   if (queryUnique<HTMLInputElement>(target, "titleInputs").value !== command.title) throw new Error("标题未正确保存，请检查页面标题或字数限制");
@@ -307,7 +312,11 @@ export function checkPublish(doc: Document, command: PublishCommand, currentIden
     const state = uploadedImageState(target);
     throw new ImagesNotReady(`图片尚未全部上传成功：识别 ${state.count}/${command.images.length} 张，上传中=${state.busy ? '是' : '否'}，失败=${state.failed ? '是' : '否'}，编辑区歧义=${state.ambiguous ? '是' : '否'}`);
   }
-  return findPublishButton(target);
+  return target;
+}
+
+export function checkPublish(doc: Document, command: PublishCommand, currentIdentity?: () => string | null) {
+  return findPublishButton(checkDraft(doc, command, currentIdentity));
 }
 
 /** 只认关联作品卡片的明确状态；列表全局的“已发布”页签不是回执。 */

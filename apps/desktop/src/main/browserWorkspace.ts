@@ -5,7 +5,8 @@ import { randomUUID } from 'node:crypto';
 import { parseBrowserVisionDecision, type BrowserVisionRequest } from '@gravity/core';
 import { secureHandle } from './ipcSecurity';
 import { addAsset,getActiveProfile, listMediaAccounts } from './repo';
-import { apiBaseUrl, getApiToken } from './apiClient';
+import { creatorSession, fillLocalNote, loadLocalNote } from './collection/localXhsDraft';
+import { apiMode, apiBaseUrl, getApiToken } from './apiClient';
 import { validateApiBaseUrl } from './apiTransport';
 import { nativeViewBounds } from './windowLayout';
 import { browserWorkspaceAddress, browserWorkspaceUrl, browserWorkspacePartition, browserWorkspaceBounds } from './browserWorkspacePolicy';
@@ -311,6 +312,47 @@ export class BrowserWorkspace {
       if (this.controller === controller) this.takeover('网页已交还给你');
     }
   }
+  private preparingDraft = false;
+  async xhsDraft(taskId: string, variantId: string, expectedId?: string) {
+    if (apiMode() || this.busy() || this.preparingDraft) throw Error('请先确认本地模式且浏览器空闲');
+    this.preparingDraft = true;
+    try {
+      const editor = 'https://creator.xiaohongshu.com/publish/publish';
+      const ses = session.fromPartition(browserWorkspacePartition(this.profileId, null));
+      const account = await creatorSession(ses);
+      if (expectedId === undefined) return { ...account, count: 0 };
+      if (account.id !== expectedId) throw Error('登录账号已变化，请重新核对');
+      const note = await loadLocalNote(this.profileId, taskId, variantId);
+      const existing = [...this.tabs.values()].find(t => !t.state.accountId && !t.view.webContents.isDestroyed()
+        && t.view.webContents.getURL().split(/[?#]/)[0] === editor);
+      const id = existing?.state.id ?? await this.open(editor, null);
+      const tab = this.tabs.get(id);
+      if (!tab) throw Error('未找到小红书编辑页');
+      this.activeId = id;
+      this.layout();
+      this.emit();
+      this.win.webContents.send('browser-workspace:reveal', { profileId: this.profileId });
+      const wc = tab.view.webContents;
+      for (let i = 0; i < 100 && (!wc.getURL() || wc.isLoadingMainFrame()); i++)
+        await new Promise(resolve => setTimeout(resolve, 150));
+      const current = await creatorSession(ses);
+      if (current.id !== account.id || wc.session !== ses || this.activeId !== id || this.busy() ||
+        (await getActiveProfile())?.id !== this.profileId || wc.getURL().split(/[?#]/)[0] !== editor)
+        throw Error('当前账号、档案或编辑页面已变化，请重新核对');
+      this.message = '正在上传配图和填写文案，不会点击发布';
+      this.emit();
+      const count = await fillLocalNote(wc, current, note);
+      this.message = '已填写 ' + count + ' 张配图、标题和正文，尚未发布';
+      this.emit();
+      return { ...current, count };
+    } catch (error) {
+      this.message = error instanceof Error ? error.message : '填写未完成，请检查小红书页面';
+      this.emit();
+      throw error;
+    } finally {
+      this.preparingDraft = false;
+    }
+  }
   async command(command: WorkspaceCommand) {
     if (!command || typeof command.kind !== 'string') throw Error('浏览器操作无效');
     if (command.kind === 'open') { await this.open(browserWorkspaceAddress(command.url), command.accountId || null);
@@ -462,6 +504,8 @@ export function registerBrowserWorkspaceIpc() {
     if (!win) throw Error('工作窗口不可用');
     return workspaceFor(win, profileId);
   }
+  secureHandle('browser-workspace:xhs-draft', async (e, profileId: string, taskId: string, variantId: string, expectedId?: string) =>
+    (await get(e, profileId)).xhsDraft(taskId, variantId, expectedId));
   secureHandle('browser-workspace:state', async (e, profileId: string) => (await get(e, profileId)).state());
   secureHandle('browser-workspace:command', async (e, profileId: string, command: WorkspaceCommand) => (await get(e, profileId)).command(command));
   secureHandle('browser-workspace:bounds', async (e, profileId: string, bounds: WorkspaceBounds, visible: boolean) => {

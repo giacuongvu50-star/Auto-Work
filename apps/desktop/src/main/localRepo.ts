@@ -731,6 +731,7 @@ export function getLatestPlan(strategyId: string): Plan | null {
 function mapTaskRow(row: typeof t.planTasks.$inferSelect): PlanTask {
   return {
     id: row.id,
+    profileId: row.profileId ?? undefined,
     workflowStartedAt: row.workflowStartedAt,
     planId: row.planId,
     date: row.date,

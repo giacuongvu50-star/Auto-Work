@@ -206,6 +206,9 @@ export default function TaskDetail({ task, onClose, onChanged, onTaskReplaced, o
   const [referenceIntent,setReferenceIntent]=useState({taskId:"",text:""});
   const onIntentChange=useCallback((text:string)=>setReferenceIntent({taskId:task.id,text}),[task.id]);
   const hasCreativeIntent=referenceIntent.taskId===task.id&&!!referenceIntent.text.trim();
+  const [draftAccount, setDraftAccount] = useState<{id: string; name: string} | null>(null);
+  const [filling, setFilling] = useState(false);
+  const [draftHint, setDraftHint] = useState('');
   const [profileUrl, setProfileUrl] = useState<string | null>(null);
   const [records, setRecords] = useState<PublishRecord[]>([]);
   const [pubUrl, setPubUrl] = useState("");
@@ -536,6 +539,22 @@ export default function TaskDetail({ task, onClose, onChanged, onTaskReplaced, o
     try { await window.gravity.browserWorkspace.command(profileId, { kind: 'open', url, accountId }); }
     catch (error) { setError(error instanceof Error ? error.message : '无法打开内置浏览器'); }
   }
+  const localNote = task.channel === 'xiaohongshu' && task.status === 'ready' && variant?.mediaKind === 'images'
+    && connection.status?.apiMode === false && !!window.gravity.browserWorkspace?.xhsDraft;
+  useEffect(() => { setDraftAccount(null); setDraftHint(''); }, [task.id, variant?.id]);
+  async function prepareNote() {
+    if (!task.profileId || !variant || filling) return;
+    setFilling(true);
+    setDraftHint('');
+    try {
+      const result = await window.gravity.browserWorkspace.xhsDraft(task.profileId, task.id, variant.id, draftAccount?.id);
+      setDraftAccount(result.count ? null : result);
+      if (result.count) setDraftHint('已填入 ' + result.count + ' 张配图和文案，未发布。');
+    } catch (e) {
+      setDraftAccount(null);
+      setDraftHint(e instanceof Error ? e.message : '请检查小红书登录状态');
+    } finally { setFilling(false); }
+  }
   const gatePublish = task.status === "ready" && connection.readiness.known;
   const currentCompliance = variant ? assessVariantCompliance(variant, task.channel) : null;
   const utmLink = profileUrl
@@ -859,7 +878,23 @@ export default function TaskDetail({ task, onClose, onChanged, onTaskReplaced, o
           {!editing && (task.status === "ready" || task.status === "published") && (
             <div className="space-y-2.5 rounded-lg border border-border p-3.5">
               <div className="text-sm font-semibold">发布助手</div>
-              {task.status === "ready" && canPluginPublish && <PublishReadinessChecklist
+              {localNote && <div className="space-y-2 text-sm">
+                <strong>本地模式 · 小红书图文</strong>
+                <p>使用当前档案内置浏览器的登录账号。只填入已审核图文，不点击发布。自动提交需连接服务端并绑定账号。</p>
+                {draftAccount && <p>当前账号「{draftAccount.name}」 · {content?.usedAssetIds.length} 张图片</p>}
+                <div className="flex flex-wrap gap-2">
+                  <Button size="sm" variant="outline" disabled={filling} onClick={() => {
+                    setDraftAccount(null);
+                    if (task.profileId) void window.gravity.browserWorkspace.command(task.profileId, {kind:'open',url:CHANNEL_PUBLISH_URLS.xiaohongshu})
+                      .catch((e: Error) => setDraftHint(e.message));
+                  }}>打开小红书登录页</Button>
+                  <Button size="sm" disabled={filling || !task.profileId} onClick={() => void prepareNote()}>
+                    {filling ? '处理中…' : draftAccount ? '仅上传图片并填写文案' : '核对当前登录账号'}
+                  </Button>
+                </div>
+                {draftHint && <p role="status">{draftHint}</p>}
+              </div>}
+              {!localNote && task.status === "ready" && canPluginPublish && <PublishReadinessChecklist
                 readiness={connection.readiness}
                 onOpenWizard={() => setWizardOpen(true)}
                 onOpenAccounts={onOpenAccounts}
@@ -871,8 +906,8 @@ export default function TaskDetail({ task, onClose, onChanged, onTaskReplaced, o
               />}
                 {/* 入口按**能力**判断,不按渠道名。原先写死 `=== "xiaohongshu"`,于是知乎的
                     extensionPublish 能力位是 true、扩展侧实现也在,界面上却只有小红书进得去。 */}
-                {(!gatePublish || connection.readiness.ready || isScript || variant?.mediaKind === "video") && canPluginPublish && variant && <ExtensionPublishPanel productionRequirements={[task.goal,task.angle,referenceIntent.text].filter(Boolean).join("\n")} onReviseVideo={()=>{setStudioOpen(true);setStage("media");setEditDestination("media");}} onOpenWizard={() => setWizardOpen(true)} mediaHandoff={mediaHandoff?.variantId===variant.id?mediaHandoff:undefined} key={`${task.id}:${variant.id}`} taskId={task.id} channel={task.channel} format={contentFormat} variant={variant} zhihuImages={task.channel === "zhihu" ? zhihuImages : undefined} assetsRevision={assetsRevision} records={records} onLocateDeletionConfirm={locateDeletionConfirm} onRecorded={() => { void window.gravity.publish.listForTask(task.id).then(r => setRecords(r as PublishRecord[])); onChanged(); }} />}
-                {gatePublish && !isScript && variant?.mediaKind !== "video" && canPluginPublish && !connection.readiness.ready && <p className="rounded-md border border-dashed border-border bg-muted/30 p-2.5 text-xs text-muted-foreground">准备完成后，这里会出现“通过插件发布”。也可以先用下面的手动方式发布并回填链接。</p>}
+                {!localNote && (!gatePublish || connection.readiness.ready || isScript || variant?.mediaKind === "video") && canPluginPublish && variant && <ExtensionPublishPanel productionRequirements={[task.goal,task.angle,referenceIntent.text].filter(Boolean).join("\n")} onReviseVideo={()=>{setStudioOpen(true);setStage("media");setEditDestination("media");}} onOpenWizard={() => setWizardOpen(true)} mediaHandoff={mediaHandoff?.variantId===variant.id?mediaHandoff:undefined} key={`${task.id}:${variant.id}`} taskId={task.id} channel={task.channel} format={contentFormat} variant={variant} zhihuImages={task.channel === "zhihu" ? zhihuImages : undefined} assetsRevision={assetsRevision} records={records} onLocateDeletionConfirm={locateDeletionConfirm} onRecorded={() => { void window.gravity.publish.listForTask(task.id).then(r => setRecords(r as PublishRecord[])); onChanged(); }} />}
+                {!localNote && gatePublish && !isScript && variant?.mediaKind !== "video" && canPluginPublish && !connection.readiness.ready && <p className="rounded-md border border-dashed border-border bg-muted/30 p-2.5 text-xs text-muted-foreground">准备完成后，这里会出现“通过插件发布”。也可以先用下面的手动方式发布并回填链接。</p>}
               <details open={!canExtensionPublish}><summary className="cursor-pointer text-xs text-muted-foreground">手动发布与链接补录（备用）</summary>
               <p className="text-xs text-muted-foreground">
                 手动流程:复制全部 → 打开发布页 → 粘贴 + 添加配图 → 发出 → 把链接记录到下方。

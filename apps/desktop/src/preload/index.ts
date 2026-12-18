@@ -140,6 +140,9 @@ const api = {
     openMedia: (profileId:string,id:string,mediaId:string):Promise<void> => ipcRenderer.invoke('creative-work:open-media',profileId,id,mediaId),
   },
   browserWorkspace: {
+    xhsDraft: (profileId: string, taskId: string, variantId: string, expectedId?: string):
+      Promise<{ name: string; id: string; count: number }> =>
+      ipcRenderer.invoke('browser-workspace:xhs-draft', profileId, taskId, variantId, expectedId),
     onReveal: (callback: (request: { profileId: string }) => void) => {
       const listener = (_event: Electron.IpcRendererEvent, request: { profileId: string }) => callback(request);
       ipcRenderer.on('browser-workspace:reveal', listener);
