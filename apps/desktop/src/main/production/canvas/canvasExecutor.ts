@@ -903,6 +903,10 @@ async function executeFinalCutNode(
 
   try {
     const params = node.data?.params ?? {};
+    const inputs = new Set(canvas.edges.filter(edge => edge.target === nodeId).map(edge => edge.source));
+    const missing = canvas.nodes.filter(n => inputs.has(n.id) &&
+      (n.type === 'VideoGenNode' || n.type === 'VideoCard') && !getNodeVideoUrl(n));
+    if (missing.length) throw Error('还有 ' + missing.length + ' 段视频未完成，请补齐后再合成');
     await exportCanvasReelAction(canvasId, {
       clipPaths: upstream.videoUrls,
       audioPaths: upstream.audioUrls,
@@ -959,7 +963,7 @@ async function executeAudioNode(canvasId: string, nodeId: string): Promise<boole
   try {
     const profileId = (await getActiveProfileId()) || canvas.profileId || 'default';
     const dir = await canvasMediaDir(profileId, canvasId);
-    const filename = `tts_${nodeId.slice(0, 10)}_${Date.now()}.mp3`;
+    const filename = `tts_${randomUUID()}.mp3`;
     const filePath = join(dir, filename);
 
     const access = getMiniMaxAccess();
@@ -1038,7 +1042,7 @@ export async function synthesizeCanvasClipTtsAction(
   const voice: 'male' | 'female' = input.voice === 'male' ? 'male' : 'female';
   const profileId = (await getActiveProfileId()) || canvas.profileId || 'default';
   const dir = await canvasMediaDir(profileId, canvasId);
-  const filename = `tts_clip_${input.nodeId.slice(0, 10)}_${Date.now()}.mp3`;
+  const filename = `tts_clip_${randomUUID()}.mp3`;
   const filePath = join(dir, filename);
 
   const access = getMiniMaxAccess();
