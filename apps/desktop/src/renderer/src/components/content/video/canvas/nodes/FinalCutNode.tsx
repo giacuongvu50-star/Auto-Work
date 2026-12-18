@@ -154,9 +154,9 @@ export function FinalCutNode({ id, data, selected }: NodeProps) {
                 </span>
                 <button
                   type="button"
-                  onClick={() => void window.gravity.canvas.openMedia(finalPath)}
+                  onClick={() => canvasStore.openLightbox(id, false)}
                   className="nodrag absolute left-1/2 top-1/2 flex h-11 w-11 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-emerald-600/95 text-white shadow-xl transition-transform hover:scale-110"
-                  title="用系统播放器播放最终成片"
+                  title="在画布中播放" aria-label="预览视频"
                 >
                   <Play className="ml-0.5 h-5 w-5 fill-current" />
                 </button>

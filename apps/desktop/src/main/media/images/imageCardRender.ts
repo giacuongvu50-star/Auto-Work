@@ -20,6 +20,9 @@ export function imageCardHtml(value:ImageCardCopy,portrait=false,artDataUrl?:str
 }
 export async function renderImageCard(card:ImageCardCopy,portrait=false,artDataUrl?:string):Promise<Uint8Array> {
  const html=imageCardHtml(card,portrait,artDataUrl),width=portrait?1080:1600,height=portrait?1920:1200;
+ return renderCardDocument(html,width,height);
+}
+export async function renderCardDocument(html:string,width:number,height:number,note=false):Promise<Uint8Array>{
  const directory=await mkdtemp(join(tmpdir(),'gravity-image-card-'));
  let window:BrowserWindow|undefined;
  try {
@@ -27,13 +30,22 @@ export async function renderImageCard(card:ImageCardCopy,portrait=false,artDataU
   // embedded image in a private temporary document, never in the page URL.
   const documentPath=join(directory,'card.html');
   await writeFile(documentPath,html,{encoding:'utf8',mode:0o600});
-  window=new BrowserWindow({show:false,width,height,useContentSize:true,webPreferences:{offscreen:true,sandbox:true,nodeIntegration:false,contextIsolation:true,backgroundThrottling:false}});
+  window=new BrowserWindow({show:false,width,height,...(note?{enableLargerThanScreen:true,frame:false}:{}),useContentSize:true,webPreferences:{...(note?{partition:"note-render"}:{}),offscreen:true,sandbox:true,nodeIntegration:false,contextIsolation:true,backgroundThrottling:false}});
+  if(note)window.setContentSize(width,height);
   await window.loadFile(documentPath);
+  if(note){
+    const viewport=await window.webContents.executeJavaScript('[innerWidth,innerHeight]');
+    if(Math.abs(viewport[0]-width)>1||Math.abs(viewport[1]-height)>1)throw Error('图文视口尺寸异常 '+viewport);
+  }
   await window.webContents.executeJavaScript("Promise.all([document.fonts.ready, ...Array.from(document.images).map(img => img.decode())]).then(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))))");
-  await window.webContents.executeJavaScript(`for(let size=72;size>=46;size-=2){const header=document.querySelector('header');if(header.clientHeight<innerHeight*.32)break;document.querySelector('h1').style.fontSize=size+'px';document.querySelector('.takeaway').style.fontSize=Math.max(26,size/2)+'px';}`);
-  const overflow=await window.webContents.executeJavaScript(`Array.from(document.querySelectorAll('main,h1,.takeaway,.points,.points li')).some(el=>el.scrollHeight>el.clientHeight+8 || el.scrollWidth>el.clientWidth+8) || document.querySelector('.art').clientHeight<innerHeight*.50`);
+  if(!note)await window.webContents.executeJavaScript(`for(let size=72;size>=46;size-=2){const header=document.querySelector('header');if(header.clientHeight<innerHeight*.32)break;document.querySelector('h1').style.fontSize=size+'px';document.querySelector('.takeaway').style.fontSize=Math.max(26,size/2)+'px';}`);
+  const overflow=await window.webContents.executeJavaScript(note?`Array.from(document.querySelectorAll('.quote')).some(el=>el.scrollHeight>el.clientHeight+1) || document.querySelector('main').scrollHeight>1441 || document.querySelector('main').scrollWidth>1081 || document.querySelector('.art').clientHeight<470 || document.querySelector('footer').getBoundingClientRect().bottom>1440`:`Array.from(document.querySelectorAll('main,h1,.takeaway,.points,.points li')).some(el=>el.scrollHeight>el.clientHeight+8 || el.scrollWidth>el.clientWidth+8) || document.querySelector('.art').clientHeight<innerHeight*.50`);
   if(overflow)throw new Error('标题或观点过长，请精简文字，让插画成为主体');
-  return (await window.webContents.capturePage()).toPNG();
+  const shot=await window.webContents.capturePage();
+  if(note&&shot.isEmpty())throw Error('无法生成图片预览');
+  if(!note)return shot.toPNG();
+  const result=shot.resize({width,height,quality:'best'});
+  return result.toPNG({scaleFactor:1});
  }finally{
   try {if(window && !window.isDestroyed())window.destroy();}
   finally {await rm(directory,{recursive:true,force:true});}

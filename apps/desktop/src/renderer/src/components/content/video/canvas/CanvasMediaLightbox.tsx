@@ -42,6 +42,25 @@ interface DisplayVersion {
   isRealVersion: boolean;
 }
 
+function PreviewVideo({ ver, compact }: { ver: DisplayVersion; compact: boolean }) {
+  const [failed, setFailed] = useState(false);
+  if (failed) return <p role="alert" className="p-4 text-sm">视频无法加载，请检查文件或使用系统播放器打开。</p>;
+  return (
+    <video
+      aria-label={`视频预览 ${ver.label}`}
+      src={toPreviewSrc(ver.url) ?? undefined}
+      poster={ver.previewSrc ?? undefined}
+      controls
+      playsInline
+      autoPlay={!compact}
+      preload="metadata"
+      className="h-full w-full object-contain"
+      onError={() => setFailed(true)}
+      onKeyDown={(e) => { if (e.key !== 'Escape') e.stopPropagation(); }}
+    />
+  );
+}
+
 export function CanvasMediaLightbox() {
   const lightbox = useCanvasSelector((s) => s.lightbox);
   const nodes = useCanvasSelector((s) => s.nodes);
@@ -159,7 +178,9 @@ export function CanvasMediaLightbox() {
           compact ? 'h-[52vh]' : 'h-[62vh]'
         }`}
       >
-        {imgToDisplay ? (
+        {ver.isVideo && (compact || !showTail || !ver.tailPreviewSrc) ? (
+          <PreviewVideo key={ver.url} ver={ver} compact={compact} />
+        ) : imgToDisplay ? (
           <img
             src={imgToDisplay}
             alt={`${title} ${ver.label}`}
@@ -173,7 +194,7 @@ export function CanvasMediaLightbox() {
         )}
 
         {ver.isVideo && (
-          <div className="absolute bottom-3 left-1/2 flex -translate-x-1/2 items-center gap-2">
+          <div className="absolute top-3 left-1/2 flex -translate-x-1/2 items-center gap-2">
             <button
               type="button"
               onClick={() => void window.gravity.canvas.openMedia(ver.url)}
@@ -188,7 +209,7 @@ export function CanvasMediaLightbox() {
                 onClick={() => setShowTail((v) => !v)}
                 className="rounded-full border border-white/25 bg-black/70 px-3 py-1.5 text-xs font-medium text-white hover:bg-black/85"
               >
-                {showTail ? '看首帧封面' : '看自动尾帧'}
+                {showTail ? '返回视频' : '看自动尾帧'}
               </button>
             )}
           </div>
@@ -228,7 +249,7 @@ export function CanvasMediaLightbox() {
                   mode === 'single' ? 'bg-white text-slate-900 font-semibold' : 'text-white/75 hover:text-white'
                 }`}
               >
-                单图精看
+                {isVideoNode ? '视频预览' : '单图精看'}
               </button>
               <button
                 type="button"

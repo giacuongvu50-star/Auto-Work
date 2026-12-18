@@ -58,7 +58,7 @@ export function ImageGenNode({ id, data, selected }: NodeProps) {
   const isRunning = task?.status === 'running' || task?.status === 'queued';
   const isFailed = task?.status === 'failed';
   const imgSrc = toPreviewSrc(activeVer?.url || cardData.snapshot?.media_url);
-  const score = cardData.snapshot?.consistency_score;
+  const checks = activeVer?.checks;
 
   const connectedRefIds = useMemo(
     () =>
@@ -242,13 +242,13 @@ export function ImageGenNode({ id, data, selected }: NodeProps) {
                 {upstream.imageUrls.length} 参考图
               </span>
             )}
-            {typeof score === 'number' && (
+            {checks && (
               <span
-                className="flex items-center gap-0.5 rounded-md bg-emerald-500/15 px-1.5 py-0.5 font-medium text-emerald-700 dark:text-emerald-300"
-                title={cardData.snapshot?.consistency_note || '画面质量评分'}
+                className={checks.includes("需复核")?"rounded-md bg-amber-100 px-1.5 text-amber-900":"flex items-center gap-0.5 rounded-md bg-emerald-500/15 px-1.5 py-0.5 font-medium text-emerald-700 dark:text-emerald-300"}
+                title={checks}
               >
                 <ShieldCheck className="h-2.5 w-2.5" />
-                {score}
+                {checks.includes('需复核')?'需复核':'已检查'}
               </span>
             )}
           </div>
@@ -258,7 +258,9 @@ export function ImageGenNode({ id, data, selected }: NodeProps) {
           <div className="relative h-56 w-full overflow-hidden rounded-xl bg-[var(--gc-media-bg)] ring-1 ring-inset ring-black/[0.06] dark:ring-white/[0.08]">
             {imgSrc ? (
               <>
-                <img src={imgSrc} alt={cardData.snapshot?.name || '生成图'} className="h-full w-full object-cover" />
+                <button type="button" aria-label="预览图片" className="nodrag block h-full w-full cursor-zoom-in" onClick={() => canvasStore.openLightbox(id, false)}>
+                  <img src={imgSrc} alt={cardData.snapshot?.name || '生成图'} className="h-full w-full object-contain" />
+                </button>
                 <div className="pointer-events-none absolute inset-x-0 bottom-0 h-11 bg-gradient-to-t from-black/45 via-black/10 to-transparent" />
                 <span className="pointer-events-none absolute bottom-2 left-2 rounded-md bg-black/55 px-1.5 py-0.5 text-[9.5px] font-medium tabular-nums text-white/95 backdrop-blur-sm">
                   {params.aspect_ratio || '9:16'}
@@ -301,7 +303,7 @@ export function ImageGenNode({ id, data, selected }: NodeProps) {
                 <button
                   type="button"
                   onClick={() => canvasStore.openLightbox(id, false)}
-                  className="nodrag absolute right-2 top-2 flex h-7 w-7 items-center justify-center rounded-lg bg-black/55 text-white opacity-0 backdrop-blur-sm transition-opacity hover:bg-black/80 group-hover:opacity-100"
+                  className="nodrag absolute right-2 top-2 flex h-7 w-7 items-center justify-center rounded-lg bg-black/55 text-white opacity-90 backdrop-blur-sm transition-opacity hover:bg-black/80 group-hover:opacity-100"
                   title="大图预览 / 抽卡对比（也可双击节点）"
                   aria-label="大图预览"
                 >

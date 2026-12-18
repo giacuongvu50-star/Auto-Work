@@ -266,7 +266,6 @@ export function VideoGenNode({ id, data, selected }: NodeProps) {
         </header>
 
         <div className="space-y-1.5 p-2">
-          {/* Electron Chromium 缺少 H.264 codec，统一展示首帧高清封面 + 系统播放器播放按钮 */}
           <div className="relative h-56 w-full overflow-hidden rounded-xl bg-[var(--gc-media-bg)] ring-1 ring-inset ring-black/[0.06] dark:ring-white/[0.08]">
             {posterSrc ? (
               <>
@@ -313,9 +312,9 @@ export function VideoGenNode({ id, data, selected }: NodeProps) {
             {videoPath && !isRunning && (
               <button
                 type="button"
-                onClick={() => void window.gravity.canvas.openMedia(videoPath)}
+                onClick={() => canvasStore.openLightbox(id, false)}
                 className="nodrag absolute left-1/2 top-1/2 flex h-10 w-10 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-rose-600/95 text-white shadow-xl transition-transform hover:scale-110"
-                title="用系统播放器播放该视频片段"
+                title="在画布中播放" aria-label="预览视频"
               >
                 <Play className="ml-0.5 h-4 w-4 fill-current" />
               </button>

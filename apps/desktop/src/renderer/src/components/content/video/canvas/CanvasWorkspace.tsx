@@ -50,6 +50,7 @@ import {
   collectOrderedVideoClips,
   createNodeId,
   getNodeImageUrl,
+  getActiveNodeVersion,
   getNodeVideoUrl,
   isConnectionAllowed,
   type CanvasEdgeRecord,
@@ -469,7 +470,7 @@ function CanvasWorkspaceInner({ canvasId, onBack, onNavigateReview, onOpenSettin
     }
     try {
       await canvasStore.flushSave();
-      await window.gravity.canvas.deliverToReview(canvasId, { title: state.name });
+      await window.gravity.canvas.deliverToReview(canvasId, {});
       canvasStore.showToast(finalPath ? '已将视频成片送入 Gravity 内容审核中心' : '已将图文套图送入 Gravity 内容审核中心', 'success');
       onNavigateReview?.();
     } catch (err) {
@@ -485,7 +486,10 @@ function CanvasWorkspaceInner({ canvasId, onBack, onNavigateReview, onOpenSettin
         .filter((e) => e.targetHandle === 'ref_images' || e.data?.role === 'reference')
         .map((e) => e.source)
     );
+    const active=(node:typeof state.nodes[number])=>getActiveNodeVersion(node as unknown as CanvasNodeRecord);
+    const plan=state.nodes.map(n=>active(n)?.notePlan).find(Boolean);
     const candidates = state.nodes
+      .filter(n=>!plan||!!active(n)?.notePlan)
       .filter(
         (n) =>
           n.type === 'ImageGenNode' ||
@@ -510,6 +514,13 @@ function CanvasWorkspaceInner({ canvasId, onBack, onNavigateReview, onOpenSettin
       if (Math.abs(dy) > 120) return dy;
       return (a.node.position?.x ?? 0) - (b.node.position?.x ?? 0);
     });
+    if(plan&&(candidates.length!==plan.pages.length||candidates.some(({node},idx)=>{
+      const version=active(node);
+      return version?.notePage!==idx||JSON.stringify(version.notePlan)!==JSON.stringify(plan)||node.data.task?.status==='failed';
+    }))){
+      canvasStore.showToast('套图缺页或版本不一致，请先完成全部页面','error');
+      return;
+    }
     const textSnippets = state.nodes
       .filter((n) => n.type === 'TextNote' && (n.data?.params?.prompt || '').trim())
       .map((n) => (n.data?.params?.prompt || '').trim());
@@ -519,7 +530,7 @@ function CanvasWorkspaceInner({ canvasId, onBack, onNavigateReview, onOpenSettin
           (node.data?.params?.prompt || '').trim() ? `：${(node.data?.params?.prompt || '').trim()}` : ''
         }`
     );
-    const copyText = [
+    const copyText = plan?[plan.title,plan.body,plan.hashtags.map(t=>'#'+t).join(' ')].join('\n\n'):[
       state.name || '创作画布套图',
       '',
       ...(textSnippets.length > 0 ? textSnippets : ['【套图画面说明】', ...slideNotes]),
@@ -527,7 +538,7 @@ function CanvasWorkspaceInner({ canvasId, onBack, onNavigateReview, onOpenSettin
 
     try {
       const res = await window.gravity.content.exportBundle({
-        title: state.name || '创作画布套图',
+        title: plan?.title || state.name || '创作画布套图',
         copyText,
         mediaItems: candidates.map(({ node, url }, idx) => ({
           path: url,
@@ -817,7 +828,7 @@ function CanvasWorkspaceInner({ canvasId, onBack, onNavigateReview, onOpenSettin
                       className="flex h-8 items-center gap-1.5 rounded-xl border border-[var(--gc-border)] bg-[var(--gc-card-bg)] px-2.5 text-xs font-medium text-[var(--gc-text)] transition-colors hover:border-purple-500/50 hover:bg-purple-500/10"
                     >
                       <Sparkles className="h-3.5 w-3.5 text-purple-600 dark:text-purple-300" />
-                      AI 配文
+                      {nodes.some(n=>n.data.versions?.some(v=>v.notePlan))?"笔记文案":"AI 配文"}
                     </button>
                     <button
                       type="button"

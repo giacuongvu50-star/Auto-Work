@@ -1,3 +1,4 @@
+import {getActiveNodeVersion,type CanvasNodeRecord} from '@gravity/core';
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Check, CheckCircle2, Copy, Layers, Loader2, RefreshCw, Send, Sparkles, X } from 'lucide-react';
@@ -27,7 +28,8 @@ const CHANNEL_BADGE: Record<CopyPackChannel, string> = {
 
 export function CanvasCopyPackModal({ open, onClose, onNavigateReview }: CanvasCopyPackModalProps) {
   const canvasId = useCanvasSelector((s) => s.canvasId);
-  const [variants, setVariants] = useState<CanvasPlatformCopyVariant[]>([]);
+  const saved=canvasStore.getState().nodes.map(n=>getActiveNodeVersion(n as unknown as CanvasNodeRecord)?.notePlan).find(Boolean);
+  const [variants, setVariants] = useState<CanvasPlatformCopyVariant[]>(()=>saved?[{channel:'xiaohongshu',label:'小红书',title:saved.title,body:saved.body,hashtags:saved.hashtags}]:[]);
   const [activeChannel, setActiveChannel] = useState<CopyPackChannel>('xiaohongshu');
   const [selectedChannels, setSelectedChannels] = useState<Record<CopyPackChannel, boolean>>({
     xiaohongshu: true,

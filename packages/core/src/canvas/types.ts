@@ -36,6 +36,9 @@ export interface CanvasNodeTask {
 }
 
 export interface CanvasNodeVersion {
+  notePlan?: {key:string;brand?:string;title:string;body:string;hashtags:string[];pages:{heading:string;line:string;scene:string}[]};
+  notePage?: number;
+  checks?: string;
   id: string;
   /** 相对于 userData/assets/<profileId>/ 的受控路径或资产 URL */
   url: string;

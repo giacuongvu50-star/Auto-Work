@@ -1,3 +1,8 @@
+import {isStyle,noteSlides,planNote,noteHtml,type NotePlan} from './notePlan';
+import {renderCardDocument} from '../../media/images/imageCardRender';
+import {assertNoGeneratedText} from '../../media/images/imageTextInspection';
+import {assertUsableGeneratedImage} from '../../media/images/imageQuality';
+import {createMiniMaxImageReviewer,visualReviewNotice} from '../../imageProviders/minimaxReview';
 import {matchWebsiteReferences} from './websiteMatching';
 import { canvasH3References } from './canvasH3References';
 import { randomUUID } from 'node:crypto';
@@ -50,6 +55,7 @@ import {
   createIndependentCreation,
   getActiveProfileId,
   listAssets,
+  listProfiles,
   getPlanTask,
   saveContent,
   setTaskStatus,
@@ -287,10 +293,86 @@ export async function draftCanvasDirectorPlan(input: {
   return fallbackDirectorPlan(brief, style, shotCount);
 }
 
+type NoteContext={plan:NotePlan;ids:string[];assets:Asset[];owner:string};
+async function prepareNote(canvas:CanvasDetail,refresh=false):Promise<NoteContext|undefined>{
+ const slides=noteSlides(canvas);
+ if(!canvas.taskId||!slides.length||slides.some(n=>n.data.params?.aspect_ratio&&n.data.params.aspect_ratio!=='3:4'))return;
+ const task=await getPlanTask(canvas.taskId);
+ if(task?.channel!=='xiaohongshu'||task.format!=='note')return;
+ const owner=getActiveProfileId();
+ if(!owner||owner!==canvas.profileId||(task.profileId&&task.profileId!==owner))throw Error('任务工作空间已切换');
+ const assets=(await listAssets('real')).filter(a=>a.profileId===owner&&!a.deletedAt&&a.id.startsWith('web_')&&a.tags.includes('官网素材'));
+ const profile=(await listProfiles()).find(p=>p.id===owner);
+ const brand=profile?.kind==='product'?profile.name.trim().slice(0,18):'';
+ const intro=assets.find(a=>a.title==='官网产品介绍')?.body||'';
+ const plan=await planNote(task,slides,intro,async prompt=>{
+   if(!hasRealProvider())throw Error('请先配置文字模型，再生成小红书图文');
+   const result=await Promise.race([currentProvider().complete({messages:[{role:'user',content:prompt}],tier:'flash',temperature:0.3}),new Promise<never>((_,reject)=>setTimeout(()=>reject(Error('图文策划超时，请重试')),60000))]);
+   return result.content;
+ },refresh,brand);
+ return {plan,ids:slides.map(n=>n.id),assets,owner};
+}
+
+async function composeNote(ctx:NoteContext,canvas:CanvasDetail,node:CanvasNodeRecord,signal:AbortSignal){
+ const index=ctx.ids.indexOf(node.id),page=ctx.plan.pages[index];
+ const sources=new Set(canvas.edges.filter(e=>e.target===node.id&&e.targetHandle==='ref_images').map(e=>e.source));
+ const direct=canvas.nodes.filter(n=>sources.has(n.id));
+ for(const style of direct.filter(isStyle))for(const e of canvas.edges)if(e.target===style.id)sources.add(e.source);
+ const linked=canvas.nodes.filter(n=>sources.has(n.id)&&n.data.websiteReference).map(n=>{
+   const asset=ctx.assets.find(a=>a.id===n.data.ref_id);
+   if(!asset?.filePath)throw Error('官网原图已失效，请重新关联');
+   return asset;
+ });
+ const mark=(a:Asset)=>/标志|品牌图标|logo/i.test(a.title);
+ const logo=linked.find(mark)??(linked.length&&!node.data.websiteMode?ctx.assets.find(mark):undefined);
+ const screen=linked.find(a=>!mark(a)&&!/二维码|客服/.test(a.title));
+ const safe=async(a:Asset)=>{
+   const file=await checkedAssetPath(join(app.getPath('userData'),'assets',ctx.owner),a.filePath!,'media');
+   const url=await fileToDataUrl(file);
+   if(!url)throw Error('读取官网素材失败，请重新采集');
+   return url;
+ };
+ const badge=logo?await safe(logo):'';
+ let art:string,checks:string,model:string;
+ if(screen){
+   art=await safe(screen);model='官网原图';checks='官网原图已解码';
+ }else{
+   const access=getMiniMaxAccess();
+   if(!access)throw Error('请先配置 MiniMax 图片服务');
+   const modelId=normalizeImageModel(node.data.params?.model);
+   model=modelId;
+   const prompt='仅画一幅横向生活场景插画。暖白纸张质感，深青与橘色，主体居中，画面四周留白。'+page.scene+'。画面绝对无文字、数字、品牌、标识、界面、排版、海报、分栏、水印或人物肖像。';
+   const review=createMiniMaxImageReviewer(access);
+   try{
+   const generated=await generateReviewedImage(createMiniMaxImageProvider(access),{modelId,prompt,aspectRatio:'4:3'},async bytes=>{
+     assertUsableGeneratedImage(bytes);
+     await assertNoGeneratedText(bytes,false);
+   },async(bytes,mime,brief)=>{
+     const verdict=await review(bytes,mime,brief);
+     if(verdict.defects.some(d=>d.category==='relevance'))throw Error('配图偏离主题，请检查场景描述后重试');
+     return verdict;
+   },undefined,undefined,async()=>{if(signal.aborted||getActiveProfileId()!==ctx.owner)throw Error('已停止');recordUsage(modelId)});
+   art='data:'+generated.mimeType+';base64,'+Buffer.from(generated.buffer).toString('base64');
+   const warning=visualReviewNotice(generated.visualReview);
+   checks=warning?'需复核 · '+warning:'配图已完成视觉检查';
+   }catch(error){
+     if(signal.aborted||!badge)throw error;
+     const reason=formatCanvasMediaError(error,'image');
+     if(!/主题|文字|检查|网络|超时|解析|画面|空白|读取|限流/.test(reason))throw error;
+     art='';model='品牌文字卡';checks='需复核 · 改用品牌文字卡 · '+reason;
+   }
+ }
+ if(signal.aborted||getActiveProfileId()!==ctx.owner)throw Error('已停止');
+ const buffer=await renderCardDocument(noteHtml(ctx.plan,index,art,badge,!!screen),1080,1440,true);
+ assertUsableGeneratedImage(buffer);
+ return {buffer,mimeType:'image/png',checks:checks+' · 版面已检查，请核对文案',model,attempts:1};
+}
+
 async function executeImageNode(
   canvasId: string,
   nodeId: string,
-  signal: AbortSignal
+  signal: AbortSignal,
+  context?:NoteContext
 ): Promise<boolean> {
   const canvas = await getCanvasRepo(canvasId);
   if (!canvas || signal.aborted) return false;
@@ -330,9 +412,10 @@ async function executeImageNode(
   try {
     const access = getMiniMaxAccess();
     const provider = access ? createMiniMaxImageProvider(access) : createImageProvider('mock');
-    const primaryRef = upstream.imageUrls[0] ? await fileToDataUrl(upstream.imageUrls[0]) : undefined;
+    const note=context?.ids.includes(nodeId)?context:undefined;
+    const primaryRef = !note&&upstream.imageUrls[0] ? await fileToDataUrl(upstream.imageUrls[0]) : undefined;
 
-    const generated = await generateReviewedImage(
+    const generated = note ? await composeNote(note,canvas,node,signal) : await generateReviewedImage(
       provider,
       {
         prompt,
@@ -345,7 +428,7 @@ async function executeImageNode(
       }
     );
 
-    if (signal.aborted) return false;
+    if (signal.aborted || (note&&note.owner!==getActiveProfileId())) return false;
 
     const activeProfileId = await getActiveProfileId();
     const profileId = activeProfileId || canvas.profileId || 'default';
@@ -353,10 +436,10 @@ async function executeImageNode(
     const ext = access && generated.mimeType.includes('jpeg') ? 'jpg' : 'png';
     const filename = `img_${nodeId.slice(-10)}_${Date.now()}.${ext}`;
     const filePath = join(dir, filename);
-    if (access) {
+    if (access||note) {
       await writeFile(filePath, generated.buffer);
       try {
-        recordUsage(modelId);
+        if(!note)recordUsage(modelId);
       } catch {
         // 非关键记账不阻断主流程
       }
@@ -381,18 +464,19 @@ async function executeImageNode(
       type: 'image',
       title: node.data?.snapshot?.name || '画布生成画面',
       filePath,
-      tags: ['canvas', `canvas:${canvasId}`, ...(access ? [] : ['placeholder'])],
+      tags: ['canvas', `canvas:${canvasId}`, ...(access||note ? [] : ['placeholder'])],
       taskId: canvas.taskId ?? undefined,
       createdAt: Date.now(),
     };
-    await addAsset(asset, { shared: !activeProfileId }).catch(() => {});
+    await addAsset(asset, { shared: !activeProfileId });
 
     const ver = {
       id: createVersionId(),
       url: filePath,
       asset_id: assetId,
       thumbnail_url: filePath,
-      model: access ? modelId : 'mock-placeholder',
+      model: 'checks' in generated ? generated.model : access ? modelId : 'mock-placeholder',
+      ...(note && 'checks' in generated ? {notePlan:note.plan,notePage:note.ids.indexOf(nodeId),checks:generated.checks}:{}),
       prompt: rawPrompt,
       aspect_ratio: aspectRatio,
       created_at: new Date().toISOString(),
@@ -406,8 +490,8 @@ async function executeImageNode(
         ...n.data.snapshot,
         media_url: filePath,
         thumbnail_url: filePath,
-        consistency_score: generated.attempts === 1 ? 94 : 86,
-        consistency_note: generated.attempts > 1 ? '已自动重绘修复画面缺陷' : '画面质检通过',
+        consistency_score: undefined,
+        consistency_note: ver.checks,
       };
       n.data.task = { status: 'completed', progress: 100 };
     });
@@ -993,7 +1077,7 @@ export async function runSingleCanvasNode(canvasId: string, nodeId: string): Pro
   if (node.type === 'VideoGenNode') return executeVideoNode(canvasId, nodeId, controller.signal);
   if (node.type === 'FinalCutNode') return executeFinalCutNode(canvasId, nodeId, controller.signal);
   if (node.type === 'AudioCard') return executeAudioNode(canvasId, nodeId);
-  return executeImageNode(canvasId, nodeId, controller.signal);
+  return executeImageNode(canvasId, nodeId, controller.signal,await prepareNote(canvas));
 }
 
 /** 异步执行整张画布或从指定节点起向下游重跑（支持按节点白名单分阶段执行） */
@@ -1069,6 +1153,20 @@ export async function startCanvasDagRun(
     let completedCount = 0;
     let failedCount = 0;
     try {
+      let context:NoteContext|undefined;
+      try{
+        if(canvas.taskId&&noteSlides(canvas).length){
+          await persistRunState(canvasId,{...initialState,label:'正在策划图文与笔记文案…'});
+          context=await prepareNote(canvas,!!opts.forceRerun&& !targetNodeIds);
+        }
+      }catch(error){
+        const message=error instanceof Error?error.message:'图文策划失败';
+        if(!controller.signal.aborted){
+          for(const id of affectedNodeIds)await mutateNode(canvasId,id,n=>{n.data.task={status:'failed',error:message}});
+          await persistRunState(canvasId,{...initialState,status:'failed',failedCount:totalCount,label:message,finishedAt:Date.now()});
+          return;
+        }
+      }
       for (let i = 0; i < layers.length; i += 1) {
         if (controller.signal.aborted) break;
         const layer = layers[i];
@@ -1091,7 +1189,7 @@ export async function startCanvasDagRun(
             } else if (ntype === 'AudioCard') {
               ok = await executeAudioNode(canvasId, nid);
             } else {
-              ok = await executeImageNode(canvasId, nid, controller.signal);
+              ok = await executeImageNode(canvasId, nid, controller.signal,context);
             }
             if (!controller.signal.aborted) {
               if (ok) completedCount += 1;
@@ -1317,7 +1415,11 @@ export async function deliverCanvasFinalCutToReview(
   let boundTask = canvas.taskId ? await getPlanTask(canvas.taskId).catch(() => null) : null;
   const contentId = `content_${randomUUID().slice(0, 12)}`;
   const now = Date.now();
-  const title = opts.title?.trim() || boundTask?.topic || canvas.name;
+  const slides=noteSlides(canvas);
+  const planned=slides.map(n=>getActiveNodeVersion(n));
+  const copy=planned.find(v=>v?.notePlan)?.notePlan;
+  if(copy&&(slides.length!==copy.pages.length||planned.some((v,i)=>v?.notePage!==i||JSON.stringify(v.notePlan)!==JSON.stringify(copy)||slides[i].data.task?.status==='failed')))throw Error('套图缺页或版本不一致，请先完成全部页面');
+  const title = opts.title?.trim() || copy?.title || boundTask?.topic || canvas.name;
 
   if (!boundTask) {
     boundTask = await createIndependentCreation({
@@ -1341,7 +1443,7 @@ export async function deliverCanvasFinalCutToReview(
         .filter((e) => e.targetHandle === 'ref_images' || e.data?.role === 'reference')
         .map((e) => e.source)
     );
-    const orderedImages = [...imageCandidates].sort((a, b) => {
+    const orderedImages = imageCandidates.filter(({node})=>(!slides.length||!isStyle(node))&&(!copy||slides.some(n=>n.id===node.id))).sort((a, b) => {
       const aIsPureRef = refSourceIds.has(a.node.id) && !canvas.edges.some((e) => e.target === a.node.id);
       const bIsPureRef = refSourceIds.has(b.node.id) && !canvas.edges.some((e) => e.target === b.node.id);
       if (aIsPureRef !== bIsPureRef) return aIsPureRef ? 1 : -1;
@@ -1350,6 +1452,8 @@ export async function deliverCanvasFinalCutToReview(
       return (a.node.position?.x ?? 0) - (b.node.position?.x ?? 0);
     });
 
+    if(copy&&orderedImages.length!==copy.pages.length)throw Error('套图包含空白页，请先重新生成');
+    if(!orderedImages.length)throw Error('请先完成图文内页');
     const assetIds: string[] = [];
     for (let idx = 0; idx < orderedImages.length; idx += 1) {
       const { node, url } = orderedImages[idx];
@@ -1387,11 +1491,11 @@ export async function deliverCanvasFinalCutToReview(
       bilibili: ['图文动态', '经验分享'],
       zhihu: ['经验分享', '实用工具'],
     };
-    const body = opts.body?.trim() || defaultNoteBody;
+    const body = opts.body?.trim() || copy?.body || defaultNoteBody;
     const hashtags =
       opts.hashtags && opts.hashtags.length > 0
         ? opts.hashtags
-        : defaultNoteTags[effectiveChannel] ?? ['图文笔记'];
+        : copy?.hashtags ?? defaultNoteTags[effectiveChannel] ?? ['图文笔记'];
     const variants: GeneratedContent['variants'] = [
       {
         id: `var_${randomUUID().slice(0, 8)}`,

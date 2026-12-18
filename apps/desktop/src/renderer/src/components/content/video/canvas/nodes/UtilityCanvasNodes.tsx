@@ -407,9 +407,9 @@ export function AssetCardNode({ id, data, selected, type }: NodeProps) {
         {isVideo && mediaPath && (
           <button
             type="button"
-            onClick={() => void window.gravity.canvas.openMedia(mediaPath)}
+            onClick={() => canvasStore.openLightbox(id, false)}
             className="nodrag absolute left-1/2 top-1/2 flex h-9 w-9 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-rose-600/90 text-white shadow-lg hover:bg-rose-500"
-            title="播放本地视频"
+            title="在画布中播放" aria-label="预览本地视频"
           >
             <Play className="ml-0.5 h-4 w-4 fill-current" />
           </button>
@@ -427,7 +427,7 @@ export function AssetCardNode({ id, data, selected, type }: NodeProps) {
                 <>
                   <button
                     type="button"
-                    onClick={() => void window.gravity.canvas.openMedia(mediaPath)}
+                    onClick={() => canvasStore.openLightbox(id, false)}
                     className="flex items-center gap-1 rounded-lg bg-rose-600 px-2.5 py-1 font-medium text-white hover:bg-rose-500"
                   >
                     <Play className="h-3 w-3 fill-current" />
