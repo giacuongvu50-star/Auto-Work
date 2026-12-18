@@ -37,6 +37,8 @@ export interface CanvasNodeTask {
 
 export interface CanvasNodeVersion {
   audioGuided?: boolean;
+  lipSyncAttempted?: boolean;
+  lipSync?: { offsetMs: number; correlation: number; holdAt?: number };
   notePlan?: {key:string;brand?:string;title:string;body:string;hashtags:string[];pages:{heading:string;line:string;scene:string}[]};
   notePage?: number;
   checks?: string;
@@ -213,6 +215,7 @@ export interface DirectorPlanShot {
   image_prompt: string;
   video_prompt: string;
   duration_seconds?: number;
+  cast?: string[];
   dialogue?: string | null;
   speaker?: string;
   voiceover?: boolean;
@@ -380,13 +383,13 @@ export function getNodeImageUrl(node: CanvasNodeRecord): string | null {
     const active = getActiveNodeVersion(node);
     if (active?.url) return active.url;
   }
-  if (node.type === 'VideoGenNode') {
+  if (node.type === 'VideoGenNode' || node.type === 'FinalCutNode') {
     const active = getActiveNodeVersion(node);
     if (active?.thumbnail_url) return active.thumbnail_url;
   }
   const snap = node.data?.snapshot;
   if (!snap) return null;
-  if (node.type === 'VideoCard' || node.type === 'VideoGenNode') {
+  if (node.type === 'VideoCard' || node.type === 'VideoGenNode' || node.type === 'FinalCutNode') {
     return snap.first_frame_url || snap.thumbnail_url || null;
   }
   return snap.media_url || snap.thumbnail_url || null;

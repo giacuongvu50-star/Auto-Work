@@ -7,7 +7,6 @@ import {
   Circle,
   Clapperboard,
   Copy,
-  ExternalLink,
   Film,
   Frame,
   Image as ImageIcon,
@@ -309,7 +308,11 @@ export function CanvasStudioDock({
             {/* Preview Box */}
             {(selectedImg || selectedVideo) && (
               <div className="relative overflow-hidden rounded-xl border border-[var(--gc-border)] bg-[var(--gc-media-bg)]">
-                {selectedImg ? (
+                {selectedVideo ? (
+                  <video key={selectedVideo} src={toPreviewSrc(selectedVideo) ?? undefined}
+                    poster={selectedImg ?? undefined} controls playsInline preload="metadata"
+                    aria-label="节点视频预览" className="max-h-72 w-full object-contain" />
+                ) : selectedImg ? (
                   <img src={selectedImg} alt="节点预览" className="h-36 w-full object-contain" />
                 ) : (
                   <div className="flex h-28 items-center justify-center text-[var(--gc-muted)]">
@@ -319,11 +322,11 @@ export function CanvasStudioDock({
                 {selectedVideo && (
                   <button
                     type="button"
-                    onClick={() => void window.gravity.canvas.openMedia(selectedVideo)}
-                    className="absolute bottom-2 right-2 flex items-center gap-1 rounded-lg bg-black/70 px-2 py-1 text-[10px] font-medium text-white backdrop-blur-sm hover:bg-black/85"
+                    onClick={() => canvasStore.openLightbox(selectedNode.id, false)}
+                    className="absolute top-2 right-2 flex items-center gap-1 rounded-lg bg-black/70 px-2 py-1 text-[10px] font-medium text-white backdrop-blur-sm hover:bg-black/85"
                   >
-                    <ExternalLink className="h-3 w-3" />
-                    系统播放
+                    <Play className="h-3 w-3" />
+                    放大预览
                   </button>
                 )}
               </div>

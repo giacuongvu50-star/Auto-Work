@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import {
   ArrowDown,
@@ -6,6 +6,7 @@ import {
   CheckCircle2,
   Clapperboard,
   Download,
+  Play,
   ExternalLink,
   Film,
   Loader2,
@@ -18,6 +19,7 @@ import {
 import {
   collectOrderedVideoClips,
   getNodeAudioUrl,
+  getNodeVideoUrl,
   type CanvasEdgeRecord,
   type CanvasNodeRecord,
   type CanvasReelTransition,
@@ -89,7 +91,7 @@ export function ReelExportModal({ onNavigateReview }: { onNavigateReview?: () =>
 
   const existingFinalPath = useMemo(() => {
     const finalNode = nodes.find((n) => n.type === 'FinalCutNode');
-    return finalNode?.data?.snapshot?.media_url || null;
+    return finalNode ? getNodeVideoUrl(finalNode as CanvasNodeRecord) : null;
   }, [nodes]);
 
   const [clips, setClips] = useState<EditableReelClip[]>([]);
@@ -109,6 +111,8 @@ export function ReelExportModal({ onNavigateReview }: { onNavigateReview?: () =>
   const [exporting, setExporting] = useState(false);
   const [exportProgress, setExportProgress] = useState<{ percent: number; stage: string } | null>(null);
   const [cancelingExport, setCancelingExport] = useState(false);
+  const player = useRef<HTMLDialogElement>(null);
+  const [previewFailed, setPreviewFailed] = useState(false);
   const [mergedPath, setMergedPath] = useState<string | null>(null);
   const [mergedDuration, setMergedDuration] = useState<number | null>(null);
 
@@ -745,12 +749,46 @@ export function ReelExportModal({ onNavigateReview }: { onNavigateReview?: () =>
             <div className="flex items-center gap-2">
               <button
                 type="button"
-                onClick={() => void window.gravity.canvas.openMedia(mergedPath)}
+                onClick={() => {
+                  const dialog = player.current;
+                  if (!dialog) return;
+                  setPreviewFailed(false);
+                  dialog.showModal();
+                  const video = dialog.querySelector('video');
+                  if (video) {
+                    video.src = fileUrl(mergedPath);
+                    void video.play().catch(() => { /* Controls allow manual playback. */ });
+                  }
+                }}
                 className="flex items-center gap-1 rounded-md bg-emerald-600 px-2.5 py-1 text-[11px] font-medium text-white hover:bg-emerald-500"
               >
-                <ExternalLink className="h-3 w-3" />
+                <Play className="h-3 w-3" />
                 播放完整成片
               </button>
+              <dialog ref={player} aria-label="完整成片预览"
+                className="m-auto rounded-xl bg-slate-950 text-white backdrop:bg-black/70"
+                onKeyDown={e => e.stopPropagation()}
+                onClick={e => { if (e.target === e.currentTarget) e.currentTarget.close(); }}
+                onClose={e => {
+                  const video = e.currentTarget.querySelector('video');
+                  video?.pause();
+                  video?.removeAttribute('src');
+                  video?.load();
+                }}>
+                <div className="flex items-center justify-between gap-5 px-4 py-3">
+                  <span>完整成片预览</span>
+                  <button type="button" className="ml-auto flex items-center gap-1"
+                    onClick={() => void window.gravity.canvas.openMedia(mergedPath)}>
+                    <ExternalLink className="h-3 w-3" />系统播放
+                  </button>
+                  <button type="button" aria-label="关闭成片预览" onClick={() => player.current?.close()}>
+                    <X className="h-5 w-5" />
+                  </button>
+                </div>
+                {previewFailed && <p role="alert" className="p-4">无法加载成片，请检查文件或尝试系统播放。</p>}
+                <video key={mergedPath} aria-label="完整成片" controls playsInline
+                  className="mx-auto max-h-[78vh] max-w-[88vw]" onError={() => setPreviewFailed(true)} />
+              </dialog>
               <button
                 type="button"
                 onClick={() =>

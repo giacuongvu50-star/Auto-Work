@@ -71,3 +71,18 @@ it('blocks stale dialogue and overlong takes before generation', async () => {
   audio.data.versions![0].duration = 16;
   await expect(run()).rejects.toThrow('拆分镜头');
 });
+
+it('selects only visible characters in cast order, including solo and empty shots', () => {
+  const graph = buildGraphFromDirectorPlan({
+    title: '群戏', source: 'llm', characters: ['甲','乙'].map(name => ({ name, prompt: name })), scenes: [],
+    shots: [['乙','甲'], ['甲'], []].map(cast => ({ title: '拍摄', image_prompt: '画面', video_prompt: '动作', cast })),
+  });
+  const actors = graph.nodes.filter(n => n.data.characterName);
+  for (const n of actors) n.data.snapshot!.media_url = String(n.data.characterName);
+  const refs = graph.nodes.filter(n => n.type === 'VideoGenNode').map(n => {
+    const frame = graph.edges.find(e => e.target === n.id && e.targetHandle === 'first_frame')!;
+    graph.nodes.find(m => m.id === frame.source)!.data.snapshot!.media_url = 'frame';
+    return planPerformance(graph, n.id, '', ['frame']).portraits.map(actor => actor.name);
+  });
+  expect(refs).toEqual([['乙','甲'], ['甲'], []]);
+});

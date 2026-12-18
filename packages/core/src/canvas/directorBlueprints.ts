@@ -150,6 +150,7 @@ export function buildGraphFromDirectorPlan(
       type: 'ImageGenNode',
       position: { x: assetX, y: origin.y + idx * assetStepY },
       data: {
+        characterName: item.kind === 'character' ? plan.characters[idx].name : undefined,
         snapshot: { name: item.name },
         params: {
           prompt: item.prompt,
@@ -199,7 +200,12 @@ export function buildGraphFromDirectorPlan(
       },
     });
 
-    assetNodeIds.forEach((srcId) => {
+    const visible = shot.cast?.map(name => name.trim()).filter(name => plan.characters.some(c => c.name === name));
+    const restrict = visible && (visible.length > 0 || shot.cast?.length === 0);
+    const castIds = restrict
+      ? [...new Set(visible)].map(name => assetNodeIds[plan.characters.findIndex(c => c.name === name)])
+      : assetNodeIds.slice(0, plan.characters.length);
+    [...castIds, ...assetNodeIds.slice(plan.characters.length)].forEach((srcId) => {
       edges.push({
         id: createEdgeId(srcId, imgNodeId),
         source: srcId,

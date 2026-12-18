@@ -4,6 +4,7 @@ import {assertNoGeneratedText} from '../../media/images/imageTextInspection';
 import {assertUsableGeneratedImage} from '../../media/images/imageQuality';
 import {createMiniMaxImageReviewer,visualReviewNotice} from '../../imageProviders/minimaxReview';
 import {matchWebsiteReferences} from './websiteMatching';
+import { syncDialogue } from './canvasLipSync';
 import { performanceInputs } from './canvasPerformance';
 import { canvasH3References } from './canvasH3References';
 import { randomUUID } from 'node:crypto';
@@ -282,6 +283,7 @@ export async function draftCanvasDirectorPlan(input: {
               : 5,
           image_prompt: String(sh.image_prompt || brief),
           video_prompt: String(sh.video_prompt || brief),
+          cast: Array.isArray(sh.cast) ? sh.cast.filter(s => typeof s === 'string').slice(0, 3) : undefined,
           speaker: typeof sh.speaker === 'string' ? sh.speaker.trim().slice(0, 32) : undefined,
           voiceover: typeof sh.voiceover === 'boolean' ? sh.voiceover : undefined,
           dialogue: sh.dialogue ? String(sh.dialogue) : null,
@@ -552,12 +554,14 @@ async function executeVideoNode(
     let refSources = [upstream.firstFrameUrl, ...upstream.imageUrls].filter(
       (u): u is string => Boolean(u)
     );
+    let voicePath: string | undefined;
+    let isOff = false;
     let referenceAudioUrl: string | undefined;
     if (access && isH3Model(modelId)) {
       const owner = (await getActiveProfileId()) || canvas.profileId || 'default';
       const performance = await performanceInputs(canvas, nodeId, prompt, refSources, duration,
         join(app.getPath('userData'), 'assets', owner), canvasId);
-      ({ prompt, duration, referenceAudioUrl, refs: refSources } = performance);
+      ({ prompt, duration, referenceAudioUrl, voicePath, isOff, refs: refSources } = performance);
       await mutateNode(canvasId, nodeId, n => {
         n.data.task = { ...n.data.task, status: 'running', prompt, duration };
       });
@@ -600,9 +604,16 @@ async function executeVideoNode(
     const dir = await canvasMediaDir(profileId, canvasId);
     const ts = Date.now();
     const filename = `vid_${nodeId.slice(-10)}_${ts}.mp4`;
-    const filePath = join(dir, filename);
+    let filePath = join(dir, filename);
+    let lipSync;
     if (access) {
       await writeFile(filePath, result.buffer);
+      if (voicePath) {
+        const aligned = join(dir, 'sync_' + filename);
+        lipSync = await syncDialogue(filePath, voicePath, aligned, duration, signal).catch(() => undefined);
+        if (signal.aborted) return false;
+        if (lipSync) filePath = aligned;
+      }
       try {
         recordVideoUsage(modelId);
       } catch {
@@ -650,10 +661,12 @@ async function executeVideoNode(
       asset_id: assetId,
       thumbnail_url: posterPath,
       last_frame_url: tailPath,
-      audioGuided: Boolean(referenceAudioUrl),
+      audioGuided: Boolean(referenceAudioUrl) || isOff,
+      lipSyncAttempted: Boolean(voicePath),
+      lipSync,
       model: access ? modelId : 'mock-placeholder',
       prompt,
-      duration: result.durationSec || duration,
+      duration: lipSync ? duration : result.durationSec || duration,
       created_at: new Date().toISOString(),
     };
 

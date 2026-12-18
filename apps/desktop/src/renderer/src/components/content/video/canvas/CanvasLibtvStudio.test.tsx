@@ -325,6 +325,26 @@ describe('Gravity LibTV 风格三栏工作台与悬浮创作栏', () => {
     expect(canvasStore.getState().nodes[0].data.active_version_id).toBe('ver-2');
   });
 
+  it('成片检视播放当前版本，不能把 MP4 当作图片封面', () => {
+    hydrateSampleNodes([{
+      id: 'final-1', type: 'FinalCutNode', position: { x: 0, y: 0 },
+      data: {
+        snapshot: { name: '成片', media_url: '/tmp/old.mp4' },
+        versions: [{ id: 'v2', url: '/tmp/current.mp4', created_at: '2026-01-01' }],
+        active_version_id: 'v2',
+      },
+    }]);
+    canvasStore.selectOnlyNode('final-1');
+    render(<CanvasStudioDock open activeTab="inspector" onChangeTab={vi.fn()} onClose={vi.fn()}
+      onFocusNode={vi.fn()} onAppliedPlan={vi.fn()} onRunAll={vi.fn()} onOpenReelEditor={vi.fn()}
+      onAutoLayout={vi.fn()} onSaveTemplate={vi.fn()} onQuickAdd={vi.fn()} />);
+    const video = screen.getByLabelText('节点视频预览');
+    expect(video.getAttribute('src')).toContain('current.mp4');
+    expect(video).not.toHaveAttribute('poster');
+    fireEvent.click(screen.getByRole('button', { name: '放大预览' }));
+    expect(canvasStore.getState().lightbox?.nodeId).toBe('final-1');
+  });
+
   it('单选生图节点与生视频节点展开底部悬浮创作栏，预设词点击后写入节点 prompt', () => {
     const imgNode: FlowCanvasNode = {
       id: 'img-1',

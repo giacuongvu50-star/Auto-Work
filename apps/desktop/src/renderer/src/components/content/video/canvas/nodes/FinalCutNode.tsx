@@ -155,10 +155,10 @@ export function FinalCutNode({ id, data, selected }: NodeProps) {
                 <button
                   type="button"
                   onClick={() => canvasStore.openLightbox(id, false)}
-                  className="nodrag absolute left-1/2 top-1/2 flex h-11 w-11 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-emerald-600/95 text-white shadow-xl transition-transform hover:scale-110"
+                  className="nodrag nopan absolute inset-0 flex items-center justify-center text-white group/play"
                   title="在画布中播放" aria-label="预览视频"
                 >
-                  <Play className="ml-0.5 h-5 w-5 fill-current" />
+                  <span className="flex h-11 w-11 items-center justify-center rounded-full bg-emerald-600/95 shadow-xl transition-transform group-hover/play:scale-110"><Play className="ml-0.5 h-5 w-5 fill-current" /></span>
                 </button>
               </>
             )}

@@ -251,6 +251,15 @@ export function VideoGenNode({ id, data, selected }: NodeProps) {
             </span>
           </div>
           <div className="flex items-center gap-1 text-[9.5px] tabular-nums">
+            {(activeVer?.lipSyncAttempted || activeVer?.lipSync) && (
+              <span className="whitespace-nowrap rounded-md bg-sky-500/15 px-1.5 py-0.5"
+                title={activeVer.lipSync
+                  ? '视频原声与配音时间差 ' + activeVer.lipSync.offsetMs + ' ms' +
+                    (activeVer.lipSync.holdAt ? '，已定格多余尾音' : '')
+                  : '无法可靠匹配音轨，已保留原画面，请检查口型'}>
+                {activeVer.lipSync ? '对白已对齐' : '口型待核对'}
+              </span>
+            )}
             {upstream.firstFrameUrl && (
               <span className="rounded-md bg-purple-500/15 px-1.5 py-0.5 font-medium text-purple-700 dark:text-purple-200">首帧</span>
             )}

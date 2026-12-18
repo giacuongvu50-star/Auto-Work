@@ -29,7 +29,7 @@ export function buildCanvasDirectorPrompt(input: CanvasDirectorPromptInput): {
 {
   "title": "简短项目名（不超过16字）",
   "characters": [
-    { "name": "角色名", "prompt": "用于生成角色定妆照的详细中文视觉提示词（明确外貌、服装、光线、纯画面无文字）" }
+    { "name": "角色名", "prompt": "每个出镜人物或动物独立一项，仅一个主体，写明脸型、体型、身高、配饰、斑纹位置，正面全身，无文字" }
   ],
   "scenes": [
     { "name": "场景名", "prompt": "用于生成核心场景概念图的详细中文视觉提示词（明确空间结构、光影、氛围）" }
@@ -38,6 +38,7 @@ export function buildCanvasDirectorPrompt(input: CanvasDirectorPromptInput): {
     {
       "title": "镜1·简短标题",
       "duration_seconds": 5,
+      "cast": ["本镜可见的角色名，逐项与 characters.name 一致，主角优先，不含画外音，空镜填空数组"],
       "image_prompt": "用于生成该镜头首帧画面的详细中文视觉提示词（保持角色外貌服装与场景一致，画面不出现文字水印）",
       "video_prompt": "用于图生视频的运镜方式、人物动作与物理动态提示词",
       "dialogue": "仅填写一句可在镜头时长内说完的台词，不含角色名，无则为 null",

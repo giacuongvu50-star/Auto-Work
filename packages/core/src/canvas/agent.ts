@@ -187,7 +187,7 @@ export function buildCanvasAgentSystemPrompt(input: {
     '   - { "type": "create_node", "tempId": "tmp_1", "nodeType": "PromptCard"|"ImageGenNode"|"VideoGenNode"|"SequenceGridNode"|"AudioCard"|"FinalCutNode", "name": "节点名", "prompt": "...", "text": "...", "aspectRatio": "9:16"|"16:9", "durationSeconds": 6, "voice": "female"|"male", "connectFromNodeId": "已有节点id或前序tempId", "sourceHandle": "image"|"text"|"video"|"audio", "targetHandle": "ref_images"|"prompt"|"first_frame"|"last_frame"|"ref_audio"|"clips" }',
     '   - { "type": "update_node_prompt", "nodeId": "必须来自当前画布真实 id", "name": "可选新名称", "prompt": "优化后的视觉/运镜提示词", "text": "仅 PromptCard/AudioCard 使用" }',
     '   - { "type": "connect_nodes", "sourceId": "真实节点id或tempId", "targetId": "真实节点id或tempId", "sourceHandle": "...", "targetHandle": "..." }',
-    '   - { "type": "apply_director_plan", "aspectRatio": "9:16"|"16:9", "continuityChain": false, "plan": { "title": "方案标题", "characters": [{"name":"...", "prompt":"..."}], "scenes": [{"name":"...", "prompt":"..."}], "shots": [{"title":"镜1", "image_prompt":"...", "video_prompt":"...", "duration_seconds": 5, "dialogue": null, "speaker": "说话角色名", "voiceover": false}], "source": "llm" } }',
+    '   - { "type": "apply_director_plan", "aspectRatio": "9:16"|"16:9", "continuityChain": false, "plan": { "title": "方案标题", "characters": [{"name":"...", "prompt":"独立单角色定妆，全身，固定特征和体型"}], "scenes": [{"name":"...", "prompt":"..."}], "shots": [{"title":"镜1", "cast":["本镜出镜角色名"], "image_prompt":"...", "video_prompt":"...", "duration_seconds": 5, "dialogue": null, "speaker": "说话角色名", "voiceover": false}], "source": "llm" } }',
     '   - { "type": "auto_layout" }',
     '   - { "type": "open_reel_editor" }',
     '4. 绝不虚构不存在的 nodeId；如果用户说“优化当前选中节点”，请直接引用上下文里标有【当前选中】的 id。',
@@ -326,6 +326,7 @@ function sanitizeAction(
           typeof item.duration_seconds === 'number' && item.duration_seconds >= 2
             ? Math.min(15, Math.round(item.duration_seconds))
             : 5,
+        cast: Array.isArray(item.cast) ? item.cast.filter((s): s is string => typeof s === 'string').slice(0, 3) : undefined,
         speaker: typeof item.speaker === 'string' ? item.speaker.trim().slice(0, 32) : undefined,
         voiceover: typeof item.voiceover === 'boolean' ? item.voiceover : undefined,
         dialogue: typeof item.dialogue === 'string' && item.dialogue.trim() ? item.dialogue.trim() : null,
