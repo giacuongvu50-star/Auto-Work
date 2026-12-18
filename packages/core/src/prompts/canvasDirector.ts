@@ -40,10 +40,13 @@ export function buildCanvasDirectorPrompt(input: CanvasDirectorPromptInput): {
       "duration_seconds": 5,
       "image_prompt": "用于生成该镜头首帧画面的详细中文视觉提示词（保持角色外貌服装与场景一致，画面不出现文字水印）",
       "video_prompt": "用于图生视频的运镜方式、人物动作与物理动态提示词",
-      "dialogue": "可选台词或旁白，无则为 null"
+      "dialogue": "仅填写一句可在镜头时长内说完的台词，不含角色名，无则为 null",
+      "speaker": "说话角色名，旁白填旁白，无台词填空字符串",
+      "voiceover": false
     }
   ]
-}`;
+}
+voiceover 为布尔值，旁白或说话者不在画面中时必须设为 true，出镜对白设为 false。`;
 
   return { system, user };
 }

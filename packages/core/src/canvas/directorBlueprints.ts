@@ -256,7 +256,9 @@ export function buildGraphFromDirectorPlan(
         position: { x: audioX + 20, y: rowY + 370 },
         data: {
           text: shot.dialogue.trim(),
-          snapshot: { name: `${shot.title} · 配音` },
+          speaker: shot.speaker,
+          voiceover: shot.voiceover,
+          snapshot: { name: `${shot.title} · 配音${shot.speaker ? " · " + shot.speaker : ""}` },
         },
       });
       edges.push({

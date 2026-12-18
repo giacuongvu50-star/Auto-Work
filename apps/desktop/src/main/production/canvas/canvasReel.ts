@@ -23,6 +23,7 @@ export interface CanvasReelClipSpec {
   trimEnd?: number;
   subtitle?: string;
   audioPath?: string | null;
+  muteGeneratedVoice?: boolean;
 }
 
 const REEL_SIZES: Record<string, [number, number]> = {
@@ -491,7 +492,10 @@ export async function renderCanvasReelMp4(
       }
 
       const baseAudioStream = meta.audio ? '[0:a]' : `[${nullAudioIdx}:a]`;
-      if (voiceIdx !== null) {
+      if (voiceIdx !== null && spec.muteGeneratedVoice) {
+        // 音频引导生成的视频可能复述台词，合成只保留原配音。
+        filters.push(`[${voiceIdx}:a]aresample=48000,atrim=start=${start},asetpts=PTS-STARTPTS,aformat=channel_layouts=stereo,apad[aout]`);
+      } else if (voiceIdx !== null) {
         // 原声压低至 0.35（闪避），清晰叠加单镜配音
         filters.push(`${baseAudioStream}aresample=48000:async=1:first_pts=0,aformat=channel_layouts=stereo,volume=0.35,apad[abed]`);
         filters.push(`[${voiceIdx}:a]aresample=48000,aformat=channel_layouts=stereo,volume=1.0,apad[avoice]`);

@@ -36,6 +36,7 @@ export interface CanvasNodeTask {
 }
 
 export interface CanvasNodeVersion {
+  audioGuided?: boolean;
   notePlan?: {key:string;brand?:string;title:string;body:string;hashtags:string[];pages:{heading:string;line:string;scene:string}[]};
   notePage?: number;
   checks?: string;
@@ -213,6 +214,8 @@ export interface DirectorPlanShot {
   video_prompt: string;
   duration_seconds?: number;
   dialogue?: string | null;
+  speaker?: string;
+  voiceover?: boolean;
 }
 
 export interface DirectorPlan {

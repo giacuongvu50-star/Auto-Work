@@ -4,6 +4,7 @@ import {assertNoGeneratedText} from '../../media/images/imageTextInspection';
 import {assertUsableGeneratedImage} from '../../media/images/imageQuality';
 import {createMiniMaxImageReviewer,visualReviewNotice} from '../../imageProviders/minimaxReview';
 import {matchWebsiteReferences} from './websiteMatching';
+import { performanceInputs } from './canvasPerformance';
 import { canvasH3References } from './canvasH3References';
 import { randomUUID } from 'node:crypto';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
@@ -281,6 +282,8 @@ export async function draftCanvasDirectorPlan(input: {
               : 5,
           image_prompt: String(sh.image_prompt || brief),
           video_prompt: String(sh.video_prompt || brief),
+          speaker: typeof sh.speaker === 'string' ? sh.speaker.trim().slice(0, 32) : undefined,
+          voiceover: typeof sh.voiceover === 'boolean' ? sh.voiceover : undefined,
           dialogue: sh.dialogue ? String(sh.dialogue) : null,
         })),
         source: 'llm',
@@ -517,10 +520,7 @@ async function executeVideoNode(
 
   const upstream = resolveUpstreamInputs(nodeId, canvas.nodes, canvas.edges);
   const params = node.data?.params ?? {};
-  const prompt = [...upstream.prompts, (params.prompt ?? '').trim()]
-    .filter(Boolean)
-    .join('，')
-    .trim();
+  let prompt = [...upstream.prompts, (params.prompt ?? '').trim()].filter(Boolean).join('，').trim();
 
   if (!prompt) {
     await mutateNode(canvasId, nodeId, (n) => {
@@ -531,7 +531,7 @@ async function executeVideoNode(
 
   const modelId = resolveVideoModel(params.model);
   const ratio = normalizeVideoRatio(params.aspect_ratio);
-  const duration =
+  let duration =
     typeof params.duration_seconds === 'number' && params.duration_seconds >= 4
       ? Math.min(15, Math.round(params.duration_seconds))
       : 6;
@@ -549,13 +549,22 @@ async function executeVideoNode(
 
   try {
     const access = getMiniMaxAccess();
-    const provider = access
-      ? createRealVideoProvider(modelId, access)
-      : createVideoProvider('mock');
-
-    const refSources = [upstream.firstFrameUrl, ...upstream.imageUrls].filter(
+    let refSources = [upstream.firstFrameUrl, ...upstream.imageUrls].filter(
       (u): u is string => Boolean(u)
     );
+    let referenceAudioUrl: string | undefined;
+    if (access && isH3Model(modelId)) {
+      const owner = (await getActiveProfileId()) || canvas.profileId || 'default';
+      const performance = await performanceInputs(canvas, nodeId, prompt, refSources, duration,
+        join(app.getPath('userData'), 'assets', owner), canvasId);
+      ({ prompt, duration, referenceAudioUrl, refs: refSources } = performance);
+      await mutateNode(canvasId, nodeId, n => {
+        n.data.task = { ...n.data.task, status: 'running', prompt, duration };
+      });
+    }
+    const provider = access
+      ? createRealVideoProvider(modelId, access, { referenceAudioUrl })
+      : createVideoProvider('mock');
     const refDataUrls = isH3Model(modelId) ? await canvasH3References(refSources) : [];
     if (!isH3Model(modelId)) {
       for (const src of refSources.slice(0, 3)) {
@@ -641,6 +650,7 @@ async function executeVideoNode(
       asset_id: assetId,
       thumbnail_url: posterPath,
       last_frame_url: tailPath,
+      audioGuided: Boolean(referenceAudioUrl),
       model: access ? modelId : 'mock-placeholder',
       prompt,
       duration: result.durationSec || duration,
@@ -743,7 +753,13 @@ export async function exportCanvasReelAction(
   let rendered;
   try {
     rendered = await renderCanvasReelMp4({
-      clips: clipSpecs,
+      clips: clipSpecs.map(clip => ({
+        ...clip,
+        muteGeneratedVoice: canvas.nodes.some(n => {
+          const version = getActiveNodeVersion(n);
+          return version?.audioGuided && version.url === clip.path;
+        }),
+      })),
       audioPaths: opts.audioPaths,
       outputDir: dir,
       outputFilename: filename,
